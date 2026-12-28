@@ -1,5 +1,20 @@
 # Worklog
 
+## Goals
+
+- Migrate the codebase to C23 (currently pinned to `-std=gnu17`). Known
+  blockers: the `bool` typedef in `merc.h`, and any remaining `()`
+  declarations that rely on unspecified arguments.
+
+## 2026-12-28: Single Linux Makefile
+
+- Remove `Makefile.linux`, `Makefile.normal` and `Makefile.solaris`;
+  `src/Makefile` is now the only one.
+- Use the conventional `CFLAGS`/`CPPFLAGS`/`LDFLAGS`/`LDLIBS` names in place of
+  `C_FLAGS`, `L_FLAGS`, `PROF` and `NOCRYPT`. The old `NOCRYPT` switch is now
+  `make CPPFLAGS=-DNOCRYPT`.
+- Track header dependencies automatically, and add a `clean` target.
+
 ## 2026-12-28: Compile on modern 64-bit Linux
 
 Goal: the smallest set of changes that gets the original source to build with a
