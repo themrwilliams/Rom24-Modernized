@@ -14,6 +14,12 @@
  *  benefitting.  We hope that you share your changes too.  What goes	   *
  *  around, comes around.						   *
  ***************************************************************************/
+
+#ifndef TABLES_H
+#define TABLES_H
+
+#include "merc.h"
+
  
 /***************************************************************************
 *	ROM 2.4 is copyright 1993-1998 Russ Taylor			   *
@@ -78,3 +84,5 @@ extern	const	struct	flag_type	container_flags[];
 extern	const	struct	flag_type	portal_flags[];
 extern	const	struct	flag_type	room_flags[];
 extern	const	struct	flag_type	exit_flags[];
+
+#endif /* TABLES_H */

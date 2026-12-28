@@ -27,7 +27,6 @@
 
 #include <stdio.h>
 #include <string.h>
-#include <time.h>
 #include "merc.h"
 #include "interp.h"
 #include "music.h"

@@ -28,9 +28,7 @@
 /* Password hashing. */
 
 #include <crypt.h>
-#include <stdio.h>
 #include <string.h>
-#include <time.h>
 #include "merc.h"
 
 /*

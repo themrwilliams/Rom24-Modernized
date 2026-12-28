@@ -14,6 +14,12 @@
  *  benefitting.  We hope that you share your changes too.  What goes	   *
  *  around, comes around.						   *
  ***************************************************************************/
+
+#ifndef MAGIC_H
+#define MAGIC_H
+
+#include "merc.h"
+
  
 /***************************************************************************
 *	ROM 2.4 is copyright 1993-1998 Russ Taylor			   *
@@ -128,3 +134,5 @@ SPELL_FUN	spell_gas_breath;
 SPELL_FUN	spell_lightning_breath;
 SPELL_FUN	spell_general_purpose;
 SPELL_FUN	spell_high_explosive;
+
+#endif /* MAGIC_H */

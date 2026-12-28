@@ -18,15 +18,26 @@ OBJECTS = act_comm.o act_enter.o act_info.o act_move.o act_obj.o act_wiz.o \
 
 O_FILES = $(addprefix $(BUILD)/,$(OBJECTS))
 
+COMPILE = $(CC) $(CPPFLAGS) $(GLIB_CFLAGS) $(CFLAGS)
+
+all: $(BUILD)/rom compile_commands.json
+
 $(BUILD)/rom: $(O_FILES)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(O_FILES) $(LDLIBS)
 
 # -MMD records which headers each object uses, so header edits trigger rebuilds.
 $(BUILD)/%.o: %.c Makefile | $(BUILD)
-	$(CC) $(CPPFLAGS) $(GLIB_CFLAGS) $(CFLAGS) -MMD -MP -c -o $@ $<
+	$(COMPILE) -MMD -MP -c -o $@ $<
 
 $(BUILD):
 	mkdir -p $@
+
+# Tells editors that use clangd how each file is compiled.
+compile_commands.json: Makefile
+	@{ sep='['; for f in $(OBJECTS:.o=.c); do \
+	    printf '%s\n{"directory": "%s", "file": "%s", "command": "%s"}' \
+	        "$$sep" '$(CURDIR)' "$$f" '$(COMPILE) -c '"$$f"; sep=','; \
+	done; printf '\n]\n'; } > $@
 
 # Run the integration tests in ../tests. To run some of them: make test T=pit
 test: $(BUILD)/rom
@@ -49,6 +60,6 @@ clean:
 	rm -f rom $(OBJECTS) $(OBJECTS:.o=.d)
 	rm -rf sanitize-build
 
-.PHONY: test sanitize stress clean
+.PHONY: all test sanitize stress clean
 
 -include $(O_FILES:.o=.d)

@@ -1,5 +1,15 @@
 # Worklog
 
+## 2026-12-28: Editor support
+
+- `make` writes `src/compile_commands.json`, so clangd knows the compiler flags.
+  `make compile_commands.json` writes only that file.
+- `src/.clangd` turns off one check that ROM's layout always sets off.
+  `.editorconfig` sets the indentation and stops editors from trimming trailing
+  spaces. `.clang-format` is for formatting new code, not whole files.
+- Every header has an include guard and includes what it needs. Unused includes
+  are gone. The compiled code did not change.
+
 ## 2026-12-28: Safe file writes
 
 - Notes, bans and player files are written to a temporary file that replaces the

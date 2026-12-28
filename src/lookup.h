@@ -14,6 +14,11 @@
  *  benefitting.  We hope that you share your changes too.  What goes	   *
  *  around, comes around.						   *
  ***************************************************************************/
+
+#ifndef LOOKUP_H
+#define LOOKUP_H
+
+
  
 /***************************************************************************
 *	ROM 2.4 is copyright 1993-1998 Russ Taylor			   *
@@ -30,3 +35,5 @@ int	clan_lookup	(const char *name);
 int	position_lookup	(const char *name);
 int 	sex_lookup	(const char *name);
 int 	size_lookup	(const char *name);
+
+#endif /* LOOKUP_H */

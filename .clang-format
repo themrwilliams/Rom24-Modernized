@@ -1,0 +1,15 @@
+# Close to ROM's style, for formatting a selection of new code. Do not format
+# whole files: the old code does not follow any formatter exactly.
+BasedOnStyle: LLVM
+IndentWidth: 4
+TabWidth: 8
+UseTab: Always
+ColumnLimit: 80
+BreakBeforeBraces: Allman
+IndentCaseLabels: false
+SpaceBeforeParens: ControlStatements
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+PointerAlignment: Right
+SortIncludes: Never

@@ -14,6 +14,12 @@
  *  benefitting.  We hope that you share your changes too.  What goes	   *
  *  around, comes around.						   *
  ***************************************************************************/
+
+#ifndef RECYCLE_H
+#define RECYCLE_H
+
+#include "merc.h"
+
  
 /***************************************************************************
 *	ROM 2.4 is copyright 1993-1998 Russ Taylor			   *
@@ -85,3 +91,5 @@ void	free_pcdata (PC_DATA *pcdata);
 /* mob id and memory procedures */
 long 	get_pc_id (void);
 long	get_mob_id (void);
+
+#endif /* RECYCLE_H */

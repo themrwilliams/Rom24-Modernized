@@ -14,6 +14,11 @@
  *  benefitting.  We hope that you share your changes too.  What goes	   *
  *  around, comes around.						   *
  ***************************************************************************/
+
+#ifndef MUSIC_H
+#define MUSIC_H
+
+
  
 /***************************************************************************
 *	ROM 2.4 is copyright 1993-1998 Russ Taylor			   *
@@ -41,3 +46,5 @@ extern struct song_data song_table[MAX_SONGS];
 
 void song_update (void);
 void load_songs	(void);
+
+#endif /* MUSIC_H */

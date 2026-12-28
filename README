@@ -74,6 +74,9 @@ credit for their work.
 	telnet localhost 9000
 
     To run the tests, which need Python 3.10 or later, use 'make test' in 'src'.
+
+For editors that use clangd, 'make' also writes src/compile_commands.json, which
+tells clangd how each file is compiled.
     'make stress' plays random games for a minute, looking for crashes.
 
 (6) To make your first immortal character, just start as a mortal

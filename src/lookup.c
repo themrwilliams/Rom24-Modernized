@@ -25,8 +25,6 @@
 *	ROM license, in the file Rom24/doc/rom.license			   *
 ***************************************************************************/
 
-#include <stdio.h>
-#include <time.h>
 #include "merc.h"
 #include "tables.h"
 

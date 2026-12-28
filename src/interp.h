@@ -14,6 +14,12 @@
  *  benefitting.  We hope that you share your changes too.  What goes	   *
  *  around, comes around.						   *
  ***************************************************************************/
+
+#ifndef INTERP_H
+#define INTERP_H
+
+#include "merc.h"
+
  
 /***************************************************************************
 *	ROM 2.4 is copyright 1993-1998 Russ Taylor			   *
@@ -290,3 +296,5 @@ DO_FUN	do_worth;
 DO_FUN	do_yell;
 DO_FUN	do_zap;
 DO_FUN	do_zecho;
+
+#endif /* INTERP_H */

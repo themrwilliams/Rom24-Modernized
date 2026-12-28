@@ -14,6 +14,12 @@
  *  benefitting.  We hope that you share your changes too.  What goes	   *
  *  around, comes around.						   *
  ***************************************************************************/
+
+#ifndef DB_H
+#define DB_H
+
+#include "merc.h"
+
  
 /***************************************************************************
 *	ROM 2.4 is copyright 1993-1998 Russ Taylor			   *
@@ -38,3 +44,5 @@ extern AREA_DATA 	* area_first;
 
 /* from db2.c */
 extern int	social_count;
+
+#endif /* DB_H */

@@ -32,7 +32,6 @@
 #include "merc.h"
 #include "interp.h"
 #include "magic.h"
-#include "recycle.h"
 
 /* used to get new skills */
 void do_gain(CHAR_DATA *ch, char *argument)

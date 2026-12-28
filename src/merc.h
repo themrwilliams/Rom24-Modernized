@@ -15,6 +15,9 @@
  *  around, comes around.                                                  *
  ***************************************************************************/
 
+#ifndef MERC_H
+#define MERC_H
+
 /***************************************************************************
 *	ROM 2.4 is copyright 1993-1998 Russ Taylor			   *
 *	ROM has been brought to you by the ROM consortium		   *
@@ -28,7 +31,9 @@
 
 
 #include <glib.h>
+#include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 #include <unistd.h>
 
 
@@ -2129,3 +2134,5 @@ void	update_handler	( void );
 #undef	RID
 #undef	SF
 #undef AD
+
+#endif /* MERC_H */

@@ -27,12 +27,8 @@
 
 #include <sys/time.h>
 #include <stdio.h>
-#include <string.h>
-#include <stdlib.h>
-#include <time.h>
 #include "merc.h"
 #include "music.h"
-#include "recycle.h"
 
 int channel_songs[MAX_GLOBAL + 1];
 struct song_data song_table[MAX_SONGS];

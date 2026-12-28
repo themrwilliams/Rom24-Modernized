@@ -25,10 +25,7 @@
 *	ROM license, in the file Rom24/doc/rom.license			   *
 ***************************************************************************/
 
-#include <ctype.h>
 #include <stdio.h>
-#include <string.h>
-#include <time.h>
 #include "merc.h"
 #include "recycle.h"
 #include "lookup.h"
