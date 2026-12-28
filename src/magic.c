@@ -3541,7 +3541,7 @@ void spell_lightning_bolt(int sn,int level,CHAR_DATA *ch,void *vo,int target)
 void spell_locate_object( int sn, int level, CHAR_DATA *ch, void *vo,int target)
 {
     char buf[MAX_INPUT_LENGTH];
-    BUFFER *buffer;
+    GString *buffer;
     OBJ_DATA *obj;
     OBJ_DATA *in_obj;
     bool found;
@@ -3551,7 +3551,7 @@ void spell_locate_object( int sn, int level, CHAR_DATA *ch, void *vo,int target)
     number = 0;
     max_found = IS_IMMORTAL(ch) ? 200 : 2 * level;
 
-    buffer = new_buf();
+    buffer = g_string_new(NULL);
  
     for ( obj = object_list; obj != NULL; obj = obj->next )
     {
@@ -3583,7 +3583,7 @@ void spell_locate_object( int sn, int level, CHAR_DATA *ch, void *vo,int target)
 	}
 
 	buf[0] = UPPER(buf[0]);
-	add_buf(buffer,buf);
+	g_string_append(buffer,buf);
 
     	if (number >= max_found)
 	    break;
@@ -3592,9 +3592,9 @@ void spell_locate_object( int sn, int level, CHAR_DATA *ch, void *vo,int target)
     if ( !found )
 	send_to_char( "Nothing like that in heaven or earth.\n\r", ch );
     else
-	page_to_char(buf_string(buffer),ch);
+	page_to_char(buffer->str,ch);
 
-    free_buf(buffer);
+    g_string_free(buffer,true);
 
     return;
 }

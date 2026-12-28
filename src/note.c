@@ -527,7 +527,7 @@ void update_read(CHAR_DATA *ch, NOTE_DATA *pnote)
 
 void parse_note( CHAR_DATA *ch, char *argument, int type )
 {
-    BUFFER *buffer;
+    GString *buffer;
     char buf[MAX_STRING_LENGTH];
     char arg[MAX_INPUT_LENGTH];
     NOTE_DATA *pnote;
@@ -776,14 +776,14 @@ void parse_note( CHAR_DATA *ch, char *argument, int type )
 	    return;
 	}
 
- 	buffer = new_buf();
+ 	buffer = g_string_new(NULL);
 
-	add_buf(buffer,ch->pnote->text);
-	add_buf(buffer,argument);
-	add_buf(buffer,"\n\r");
+	g_string_append(buffer,ch->pnote->text);
+	g_string_append(buffer,argument);
+	g_string_append(buffer,"\n\r");
 	free_string( ch->pnote->text );
-	ch->pnote->text = str_dup( buf_string(buffer) );
-	free_buf(buffer);
+	ch->pnote->text = str_dup( buffer->str );
+	g_string_free(buffer,true);
 	send_to_char( "Ok.\n\r", ch );
 	return;
     }

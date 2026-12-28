@@ -236,12 +236,12 @@ void do_play(CHAR_DATA *ch, char *argument)
 
     if (!str_cmp(arg,"list"))
     {
-	BUFFER *buffer;
+	GString *buffer;
   	char buf[MAX_STRING_LENGTH];
 	int col = 0;
 	bool artist = false, match = false;
 
-	buffer = new_buf();
+	buffer = g_string_new(NULL);
 	argument = str;
 	argument = one_argument(argument,arg);
 
@@ -253,7 +253,7 @@ void do_play(CHAR_DATA *ch, char *argument)
 
 	sprintf(buf,"%s has the following songs available:\n\r",
 	    juke->short_descr);
-	add_buf(buffer,capitalize(buf));
+	g_string_append(buffer,capitalize(buf));
 
 	for (i = 0; i < MAX_SONGS; i++)
 	{
@@ -269,15 +269,15 @@ void do_play(CHAR_DATA *ch, char *argument)
 	    	sprintf(buf,"%-35s ",song_table[i].name);
 	    else
 		continue;
-	    add_buf(buffer,buf);
+	    g_string_append(buffer,buf);
 	    if (!artist && ++col % 2 == 0)
-		add_buf(buffer,"\n\r");
+		g_string_append(buffer,"\n\r");
         }
         if (!artist && col % 2 != 0)
-	    add_buf(buffer,"\n\r");
+	    g_string_append(buffer,"\n\r");
 
-	page_to_char(buf_string(buffer),ch);
-	free_buf(buffer);
+	page_to_char(buffer->str,ch);
+	g_string_free(buffer,true);
 	return;
     }
 

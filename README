@@ -52,10 +52,11 @@ credit for their work.
 [Steps 1 to 5 were rewritten for this repository, which builds only on modern
 64-bit Linux.]
 
-(1) Install GNU make, the libcrypt headers, and GCC 14 or later:
+(1) Install GNU make, pkg-config, the libcrypt and GLib 2 headers, and GCC 14
+    or later:
 
-	Debian/Ubuntu	apt install gcc make libcrypt-dev
-	Fedora		dnf install gcc make libxcrypt-devel
+	Debian/Ubuntu	apt install gcc make pkg-config libcrypt-dev libglib2.0-dev
+	Fedora		dnf install gcc make pkgconf libxcrypt-devel glib2-devel
 
 (2) Get this repository.
 

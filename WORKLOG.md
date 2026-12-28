@@ -1,5 +1,15 @@
 # Worklog
 
+## 2026-12-28: GLib strings
+
+- The game now needs GLib 2, for its growing strings (`GString`). They replace
+  ROM's `BUFFER`, which cut text off at 16 KB. Prefer `g_string_append_printf`
+  to `sprintf` into a fixed array and then appending that.
+- `show_string` sends pages straight from the text, not through a fixed array
+  that longer text could overflow. A page is at most `MAX_PAGE` bytes even for
+  players with paging off, as sending over 32,000 at once disconnects them.
+- Tells saved for someone who is away are limited to `MAX_REPLAY` bytes.
+
 ## 2026-12-28: New songs for the jukebox
 
 - Replace the lyrics in `area/music.txt`, which were from commercial songs, with

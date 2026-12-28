@@ -279,7 +279,7 @@ PC_DATA *new_pcdata(void)
     pcdata = alloc_mem(sizeof(*pcdata));
 
 
-    pcdata->buffer = new_buf();
+    pcdata->buffer = g_string_new(NULL);
     
     VALIDATE(pcdata);
     return pcdata;
@@ -295,7 +295,7 @@ void free_pcdata(PC_DATA *pcdata)
     free_string(pcdata->bamfin);
     free_string(pcdata->bamfout);
     free_string(pcdata->title);
-    free_buf(pcdata->buffer);
+    g_string_free(pcdata->buffer,true);
     free(pcdata);
 
     return;
@@ -322,113 +322,3 @@ long get_mob_id(void)
     last_mob_id++;
     return last_mob_id;
 }
-
-
-/* procedures and constants needed for buffering */
-
-/* buffer sizes */
-const int buf_size[MAX_BUF_LIST] =
-{
-    16,32,64,128,256,1024,2048,4096,8192,16384
-};
-
-/* local procedure for finding the next acceptable size */
-/* -1 indicates out-of-boundary error */
-int get_size (int val)
-{
-    int i;
-
-    for (i = 0; i < MAX_BUF_LIST; i++)
-	if (buf_size[i] >= val)
-	{
-	    return buf_size[i];
-	}
-    
-    return -1;
-}
-
-BUFFER *new_buf( void )
-{
-    BUFFER *buffer;
-
-    buffer = alloc_mem(sizeof(*buffer));
-
-    buffer->state	= BUFFER_SAFE;
-    buffer->size	= get_size(BASE_BUF);
-
-    buffer->string	= alloc_mem(buffer->size);
-    buffer->string[0]	= '\0';
-    VALIDATE(buffer);
-
-    return buffer;
-}
-
-void free_buf(BUFFER *buffer)
-{
-    if (!IS_VALID(buffer))
-	return;
-
-    free(buffer->string);
-    free(buffer);
-}
-
-
-bool add_buf(BUFFER *buffer, char *string)
-{
-    int len;
-    char *oldstr;
-    int oldsize;
-
-    oldstr = buffer->string;
-    oldsize = buffer->size;
-
-    if (buffer->state == BUFFER_OVERFLOW) /* don't waste time on bad strings! */
-	return false;
-
-    len = strlen(buffer->string) + strlen(string) + 1;
-
-    while (len >= buffer->size) /* increase the buffer size */
-    {
-	buffer->size 	= get_size(buffer->size + 1);
-	{
-	    if (buffer->size == -1) /* overflow */
-	    {
-		buffer->size = oldsize;
-		buffer->state = BUFFER_OVERFLOW;
-		bug("buffer overflow past size %d",buffer->size);
-		return false;
-	    }
-  	}
-    }
-
-    if (buffer->size != oldsize)
-    {
-	buffer->string	= alloc_mem(buffer->size);
-
-	strcpy(buffer->string,oldstr);
-	free(oldstr);
-    }
-
-    strcat(buffer->string,string);
-    return true;
-}
-
-
-void clear_buf(BUFFER *buffer)
-{
-    buffer->string[0] = '\0';
-    buffer->state     = BUFFER_SAFE;
-}
-
-
-char *buf_string(BUFFER *buffer)
-{
-    return buffer->string;
-}
-
-    
-
-	
-
-
-

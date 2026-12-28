@@ -250,14 +250,14 @@ void do_replay (CHAR_DATA *ch, char *argument)
 	return;
     }
 
-    if (buf_string(ch->pcdata->buffer)[0] == '\0')
+    if (ch->pcdata->buffer->len == 0)
     {
 	send_to_char("You have no tells to replay.\n\r",ch);
 	return;
     }
 
-    page_to_char(buf_string(ch->pcdata->buffer),ch);
-    clear_buf(ch->pcdata->buffer);
+    page_to_char(ch->pcdata->buffer->str,ch);
+    g_string_truncate(ch->pcdata->buffer,0);
 }
 
 /* RT auction rewritten in ROM style */
@@ -803,6 +803,18 @@ void do_shout( CHAR_DATA *ch, char *argument )
 
 
 
+/*
+ * Keep a tell for someone who is away, to see with 'replay'.
+ * There is a limit, so that nobody can use up memory with them.
+ */
+static void save_tell( CHAR_DATA *victim, const char *txt )
+{
+    GString *tells = victim->pcdata->buffer;
+
+    if ( tells->len + strlen( txt ) < MAX_REPLAY )
+	g_string_append( tells, txt );
+}
+
 void do_tell( CHAR_DATA *ch, char *argument )
 {
     char arg[MAX_INPUT_LENGTH],buf[MAX_STRING_LENGTH];
@@ -851,7 +863,7 @@ void do_tell( CHAR_DATA *ch, char *argument )
 	    ch,NULL,victim,TO_CHAR);
         sprintf(buf,"%s tells you '%s'\n\r",PERS(ch,victim),argument);
         buf[0] = UPPER(buf[0]);
-        add_buf(victim->pcdata->buffer,buf);
+        save_tell(victim,buf);
 	return;
     }
 
@@ -880,7 +892,7 @@ void do_tell( CHAR_DATA *ch, char *argument )
 	    ch,NULL,victim,TO_CHAR);
 	sprintf(buf,"%s tells you '%s'\n\r",PERS(ch,victim),argument);
 	buf[0] = UPPER(buf[0]);
-	add_buf(victim->pcdata->buffer,buf);
+	save_tell(victim,buf);
 	return;
     }
 
@@ -916,7 +928,7 @@ void do_reply( CHAR_DATA *ch, char *argument )
             ch,NULL,victim,TO_CHAR);
         sprintf(buf,"%s tells you '%s'\n\r",PERS(ch,victim),argument);
         buf[0] = UPPER(buf[0]);
-        add_buf(victim->pcdata->buffer,buf);
+        save_tell(victim,buf);
         return;
     }
 
@@ -952,7 +964,7 @@ void do_reply( CHAR_DATA *ch, char *argument )
             ch,NULL,victim,TO_CHAR,POS_DEAD);
         sprintf(buf,"%s tells you '%s'\n\r",PERS(ch,victim),argument);
 	buf[0] = UPPER(buf[0]);
-        add_buf(victim->pcdata->buffer,buf);
+        save_tell(victim,buf);
         return;
     }
 

@@ -1855,7 +1855,7 @@ void do_ofind( CHAR_DATA *ch, char *argument )
 void do_owhere(CHAR_DATA *ch, char *argument )
 {
     char buf[MAX_INPUT_LENGTH];
-    BUFFER *buffer;
+    GString *buffer;
     OBJ_DATA *obj;
     OBJ_DATA *in_obj;
     bool found;
@@ -1871,7 +1871,7 @@ void do_owhere(CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    buffer = new_buf();
+    buffer = g_string_new(NULL);
  
     for ( obj = object_list; obj != NULL; obj = obj->next )
     {
@@ -1898,7 +1898,7 @@ void do_owhere(CHAR_DATA *ch, char *argument )
             sprintf( buf, "%3d) %s is somewhere\n\r",number, obj->short_descr);
  
         buf[0] = UPPER(buf[0]);
-        add_buf(buffer,buf);
+        g_string_append(buffer,buf);
  
         if (number >= max_found)
             break;
@@ -1907,16 +1907,16 @@ void do_owhere(CHAR_DATA *ch, char *argument )
     if ( !found )
         send_to_char( "Nothing like that in heaven or earth.\n\r", ch );
     else
-        page_to_char(buf_string(buffer),ch);
+        page_to_char(buffer->str,ch);
 
-    free_buf(buffer);
+    g_string_free(buffer,true);
 }
 
 
 void do_mwhere( CHAR_DATA *ch, char *argument )
 {
     char buf[MAX_STRING_LENGTH];
-    BUFFER *buffer;
+    GString *buffer;
     CHAR_DATA *victim;
     bool found;
     int count = 0;
@@ -1927,7 +1927,7 @@ void do_mwhere( CHAR_DATA *ch, char *argument )
 
 	/* show characters logged */
 
-	buffer = new_buf();
+	buffer = g_string_new(NULL);
 	for (d = descriptor_list; d != NULL; d = d->next)
 	{
 	    if (d->character != NULL && d->connected == CON_PLAYING
@@ -1944,17 +1944,17 @@ void do_mwhere( CHAR_DATA *ch, char *argument )
 		    sprintf(buf,"%3d) %s is in %s [%d]\n\r",
 			count, victim->name,victim->in_room->name,
 			victim->in_room->vnum);
-		add_buf(buffer,buf);
+		g_string_append(buffer,buf);
 	    }
 	}
 
-        page_to_char(buf_string(buffer),ch);
-	free_buf(buffer);
+        page_to_char(buffer->str,ch);
+	g_string_free(buffer,true);
 	return;
     }
 
     found = false;
-    buffer = new_buf();
+    buffer = g_string_new(NULL);
     for ( victim = char_list; victim != NULL; victim = victim->next )
     {
 	if ( victim->in_room != NULL
@@ -1962,21 +1962,20 @@ void do_mwhere( CHAR_DATA *ch, char *argument )
 	{
 	    found = true;
 	    count++;
-	    sprintf( buf, "%3d) [%5d] %-28s [%5d] %s\n\r", count,
+	    g_string_append_printf(buffer, "%3d) [%5d] %-28s [%5d] %s\n\r", count,
 		IS_NPC(victim) ? victim->pIndexData->vnum : 0,
 		IS_NPC(victim) ? victim->short_descr : victim->name,
 		victim->in_room->vnum,
 		victim->in_room->name );
-	    add_buf(buffer,buf);
 	}
     }
 
     if ( !found )
 	act( "You didn't find any $T.", ch, NULL, argument, TO_CHAR );
     else
-    	page_to_char(buf_string(buffer),ch);
+    	page_to_char(buffer->str,ch);
 
-    free_buf(buffer);
+    g_string_free(buffer,true);
 
     return;
 }

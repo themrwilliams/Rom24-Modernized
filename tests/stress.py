@@ -33,7 +33,6 @@ MAX_LOG = 200_000_000           # stop if the server floods its log
 HARMLESS_BUGS = (
     "Fix_exits",                        # mismatched exits in the stock areas
     "Reset_area: 'E' or 'G': null mob",   # Moria: a map for a mob not reset
-    "buffer overflow past size",        # a very long list was cut short
 )
 
 HEROES = ["Heroa", "Herob", "Heroc", "Herod"]

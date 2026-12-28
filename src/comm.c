@@ -1872,7 +1872,7 @@ void page_to_char( const char *txt, CHAR_DATA *ch )
     if ( txt == NULL || ch->desc == NULL)
 	return;
 
-    if (ch->lines == 0 )
+    if (ch->lines == 0 && strlen(txt) <= MAX_PAGE)
     {
 	send_to_char(txt,ch);
 	return;
@@ -1890,9 +1890,8 @@ void page_to_char( const char *txt, CHAR_DATA *ch )
 /* string pager */
 void show_string(struct descriptor_data *d, char *input)
 {
-    char buffer[4*MAX_STRING_LENGTH];
     char buf[MAX_INPUT_LENGTH];
-    char *scan, *chk;
+    char *start, *scan, *chk;
     int lines = 0, toggle = 1;
     int show_lines;
 
@@ -1913,32 +1912,39 @@ void show_string(struct descriptor_data *d, char *input)
     else
 	show_lines = 0;
 
-    for (scan = buffer; ; scan++, d->showstr_point++)
+    /* find the end of the page */
+    start = d->showstr_point;
+    for (scan = start; *scan != '\0'; scan++)
     {
-	if (((*scan = *d->showstr_point) == '\n' || *scan == '\r')
-	    && (toggle = -toggle) < 0)
-	    lines++;
-
-	else if (!*scan || (show_lines > 0 && lines >= show_lines))
+	if (scan - start >= MAX_PAGE)
 	{
-	    *scan = '\0';
-	    write_to_buffer(d,buffer,strlen(buffer));
-	    for (chk = d->showstr_point; isspace(*chk); chk++)
-		;
-
-	    if (!*chk)
-	    {
-		if (d->showstr_head)
-		{
-		    free( d->showstr_head );
-		    d->showstr_head = 0;
-		}
-		d->showstr_point  = 0;
-	    }
-	    return;
+	    /* too much to send at once: stop after the last whole line */
+	    while (scan > start && scan[-1] != '\r')
+		scan--;
+	    if (scan == start)
+		scan = start + MAX_PAGE;
+	    break;
 	}
+
+	if ((*scan == '\n' || *scan == '\r') && (toggle = -toggle) < 0)
+	    lines++;
+	else if (show_lines > 0 && lines >= show_lines)
+	    break;
     }
-    return;
+
+    if (scan > start)
+	write_to_buffer(d,start,scan - start);
+    d->showstr_point = scan;
+
+    for (chk = scan; isspace(*chk); chk++)
+	;
+
+    if (!*chk)
+    {
+	free( d->showstr_head );
+	d->showstr_head  = NULL;
+	d->showstr_point = NULL;
+    }
 }
 	
 

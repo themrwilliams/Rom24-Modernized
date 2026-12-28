@@ -2,7 +2,9 @@
 
 CC      = gcc
 CFLAGS  = -std=gnu23 -Wall -O -g
-LDLIBS  = -lcrypt
+LDLIBS  = -lcrypt $(shell pkg-config --libs glib-2.0)
+
+GLIB_CFLAGS := $(shell pkg-config --cflags glib-2.0)
 
 # Where object files and the server are built.
 BUILD   = .
@@ -20,7 +22,7 @@ $(BUILD)/rom: $(O_FILES)
 
 # -MMD records which headers each object uses, so header edits trigger rebuilds.
 $(BUILD)/%.o: %.c Makefile | $(BUILD)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c -o $@ $<
+	$(CC) $(CPPFLAGS) $(GLIB_CFLAGS) $(CFLAGS) -MMD -MP -c -o $@ $<
 
 $(BUILD):
 	mkdir -p $@

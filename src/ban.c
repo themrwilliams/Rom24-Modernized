@@ -135,7 +135,7 @@ void ban_site(CHAR_DATA *ch, char *argument, bool fPerm)
     char buf[MAX_STRING_LENGTH],buf2[MAX_INPUT_LENGTH + 2];
     char arg1[MAX_INPUT_LENGTH], arg2[MAX_INPUT_LENGTH];
     char *name;
-    BUFFER *buffer;
+    GString *buffer;
     BAN_DATA *pban, *prev;
     bool prefix = false,suffix = false;
     int type;
@@ -150,9 +150,9 @@ void ban_site(CHAR_DATA *ch, char *argument, bool fPerm)
 	    send_to_char("No sites banned at this time.\n\r",ch);
 	    return;
   	}
-	buffer = new_buf();
+	buffer = g_string_new(NULL);
 
-        add_buf(buffer,"Banned sites  level  type     status\n\r");
+        g_string_append(buffer,"Banned sites  level  type     status\n\r");
         for (pban = ban_list;pban != NULL;pban = pban->next)
         {
 	    snprintf(buf2,sizeof(buf2),"%s%s%s",
@@ -165,11 +165,11 @@ void ban_site(CHAR_DATA *ch, char *argument, bool fPerm)
 		IS_SET(pban->ban_flags,BAN_PERMIT)  ? "permit"  :
 		IS_SET(pban->ban_flags,BAN_ALL)     ? "all"	: "",
 	    	IS_SET(pban->ban_flags,BAN_PERMANENT) ? "perm" : "temp");
-	    add_buf(buffer,buf);
+	    g_string_append(buffer,buf);
         }
 
-        page_to_char( buf_string(buffer), ch );
-	free_buf(buffer);
+        page_to_char( buffer->str, ch );
+	g_string_free(buffer,true);
         return;
     }
 

@@ -139,10 +139,10 @@ class WorldTest(GameTest):
         titles = client.run("scroll 0", "play list")
         self.assertIn("Never Split the Party", titles)
         self.assertIn("Out of Spells", titles)
-        client.run("play never split")
+        client.send_line("play never split")
         client.expect("starts playing The Rusty Flagons, Never Split the Party")
         client.expect("bops: 'The hallway forked to left and right")
-        client.run("play loud moonwell")
+        client.send_line("play loud moonwell")
         client.expect("Music: Lady Wren, Moonwell")
 
     def test_buy_from_a_shop(self):
@@ -187,3 +187,35 @@ class WorldTest(GameTest):
         self.assertRegex(spells, r"Level  \d: armor +\d+ mana")
         self.assertRegex(spells, r"Level 22: fireball +n/a")
         self.assertRegex(client.run("skills all"), r"Level  1: dagger +100%")
+
+
+class LongOutputTest(GameTest):
+    pulse_ms = 2            # these need a lot of commands
+
+    def test_very_long_list_without_paging(self):
+        client = self.server.login("Tester", level=60, room=VOID)
+        for _ in range(30):     # the server hangs up on too much input
+            client.run(*["load mob 3060"] * 10)
+        client.run("scroll 0")
+        client.send_line("mwhere cityguard")
+        output = client.expect(r"  1\) \[")
+        output += client.expect(r"Hit Return to continue|\dmv> ")
+        self.assertIn("Hit Return", output)     # over the limit for one page
+        while "Hit Return" in output[-40:]:
+            client.send_line()
+            output += client.expect(r"Hit Return to continue|\dmv> ")
+        numbers = [int(n) for n in re.findall(r"(\d+)\) \[", output)]
+        self.assertGreaterEqual(len(numbers), 300)
+        self.assertEqual(numbers, list(range(1, len(numbers) + 1)))
+
+    def test_saved_tells_are_limited(self):
+        boss = self.server.login("Boss", level=60)
+        player = self.server.login("Tester", level=5)
+        player.run("afk", "scroll 0")
+        boss.run("tell tester first")
+        for _ in range(30):
+            boss.run(*["tell tester " + "x" * 200] * 4)
+        output = player.run("replay")
+        self.assertIn("Boss tells you 'first'", output)
+        self.assertIn(output.count("Boss tells you"), range(50, 90))
+        self.assertIn("no tells", player.run("replay"))

@@ -29,16 +29,6 @@
 extern char str_empty[1];
 extern int mobile_count;
 
-/* stuff for providing a crash-proof buffer */
-
-#define MAX_BUF		16384
-#define MAX_BUF_LIST 	10
-#define BASE_BUF 	1024
-
-/* valid states */
-#define BUFFER_SAFE	0
-#define BUFFER_OVERFLOW	1
-
 /* note recycling */
 #define ND NOTE_DATA
 ND	*new_note (void);
@@ -95,11 +85,3 @@ void	free_pcdata (PC_DATA *pcdata);
 /* mob id and memory procedures */
 long 	get_pc_id (void);
 long	get_mob_id (void);
-
-/* buffer procedures */
-
-BUFFER	*new_buf (void);
-void	free_buf (BUFFER *buffer);
-bool	add_buf (BUFFER *buffer, char *string);
-void	clear_buf (BUFFER *buffer);
-char	*buf_string (BUFFER *buffer);

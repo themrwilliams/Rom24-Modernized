@@ -27,6 +27,7 @@
 
 
 
+#include <glib.h>
 #include <stdlib.h>
 #include <unistd.h>
 
@@ -38,7 +39,6 @@
 typedef struct	affect_data		AFFECT_DATA;
 typedef struct	area_data		AREA_DATA;
 typedef struct	ban_data		BAN_DATA;
-typedef struct 	buf_type	 	BUFFER;
 typedef struct	char_data		CHAR_DATA;
 typedef struct	descriptor_data		DESCRIPTOR_DATA;
 typedef struct	exit_data		EXIT_DATA;
@@ -75,6 +75,8 @@ typedef void SPELL_FUN	( int sn, int level, CHAR_DATA *ch, void *vo,
 #define	MAX_KEY_HASH		 1024
 #define MAX_STRING_LENGTH	 4608
 #define MAX_INPUT_LENGTH	  256
+#define MAX_REPLAY		15000	/* saved tells for one player */
+#define MAX_PAGE		16000	/* longest text sent at once */
 #define PAGELEN			   22
 
 
@@ -134,14 +136,6 @@ struct	ban_data
     short	ban_flags;
     short	level;
     char *	name;
-};
-
-struct buf_type
-{
-    bool        valid;
-    short      state;  /* error state of the buffer */
-    short      size;   /* size in k */
-    char *      string; /* buffer's string */
 };
 
 
@@ -1385,7 +1379,7 @@ struct	char_data
  */
 struct	pc_data
 {
-    BUFFER * 		buffer;
+    GString *		buffer;		/* tells to replay */
     bool		valid;
     char *		pwd;
     char *		bamfin;

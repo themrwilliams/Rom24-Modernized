@@ -121,8 +121,7 @@ char *format_obj_to_char( OBJ_DATA *obj, CHAR_DATA *ch, bool fShort )
  */
 void show_list_to_char( OBJ_DATA *list, CHAR_DATA *ch, bool fShort, bool fShowNothing )
 {
-    char buf[MAX_STRING_LENGTH];
-    BUFFER *output;
+    GString *output;
     char **prgpstrShow;
     int *prgnShow;
     char *pstrShow;
@@ -138,7 +137,7 @@ void show_list_to_char( OBJ_DATA *list, CHAR_DATA *ch, bool fShort, bool fShowNo
     /*
      * Alloc space for output lines.
      */
-    output = new_buf();
+    output = g_string_new(NULL);
 
     count = 0;
     for ( obj = list; obj != NULL; obj = obj->next_content )
@@ -202,16 +201,15 @@ void show_list_to_char( OBJ_DATA *list, CHAR_DATA *ch, bool fShort, bool fShowNo
 	{
 	    if ( prgnShow[iShow] != 1 )
 	    {
-		sprintf( buf, "(%2d) ", prgnShow[iShow] );
-		add_buf(output,buf);
+		g_string_append_printf(output, "(%2d) ", prgnShow[iShow] );
 	    }
 	    else
 	    {
-		add_buf(output,"     ");
+		g_string_append(output,"     ");
 	    }
 	}
-	add_buf(output,prgpstrShow[iShow]);
-	add_buf(output,"\n\r");
+	g_string_append(output,prgpstrShow[iShow]);
+	g_string_append(output,"\n\r");
 	free_string( prgpstrShow[iShow] );
     }
 
@@ -221,12 +219,12 @@ void show_list_to_char( OBJ_DATA *list, CHAR_DATA *ch, bool fShort, bool fShowNo
 	    send_to_char( "     ", ch );
 	send_to_char( "Nothing.\n\r", ch );
     }
-    page_to_char(buf_string(output),ch);
+    page_to_char(output->str,ch);
 
     /*
      * Clean up.
      */
-    free_buf(output);
+    g_string_free(output,true);
     free( prgpstrShow );
     free( prgnShow );
 
@@ -1745,12 +1743,12 @@ void do_weather( CHAR_DATA *ch, char *argument )
 void do_help( CHAR_DATA *ch, char *argument )
 {
     HELP_DATA *pHelp;
-    BUFFER *output;
+    GString *output;
     bool found = false;
     char argall[MAX_INPUT_LENGTH],argone[MAX_INPUT_LENGTH];
     int level;
 
-    output = new_buf();
+    output = g_string_new(NULL);
 
     if ( argument[0] == '\0' )
 	argument = "summary";
@@ -1776,21 +1774,21 @@ void do_help( CHAR_DATA *ch, char *argument )
 	{
 	    /* add seperator if found */
 	    if (found)
-		add_buf(output,
+		g_string_append(output,
     "\n\r============================================================\n\r\n\r");
 	    if ( pHelp->level >= 0 && str_cmp( argall, "imotd" ) )
 	    {
-		add_buf(output,pHelp->keyword);
-		add_buf(output,"\n\r");
+		g_string_append(output,pHelp->keyword);
+		g_string_append(output,"\n\r");
 	    }
 
 	    /*
 	     * Strip leading '.' to allow initial blanks.
 	     */
 	    if ( pHelp->text[0] == '.' )
-		add_buf(output,pHelp->text+1);
+		g_string_append(output,pHelp->text+1);
 	    else
-		add_buf(output,pHelp->text);
+		g_string_append(output,pHelp->text);
 	    found = true;
 	    /* small hack :) */
 	    if (ch->desc != NULL && ch->desc->connected != CON_PLAYING 
@@ -1802,8 +1800,8 @@ void do_help( CHAR_DATA *ch, char *argument )
     if (!found)
     	send_to_char( "No help on that word.\n\r", ch );
     else
-	page_to_char(buf_string(output),ch);
-    free_buf(output);
+	page_to_char(output->str,ch);
+    g_string_free(output,true);
 }
 
 
@@ -1811,8 +1809,7 @@ void do_help( CHAR_DATA *ch, char *argument )
 void do_whois (CHAR_DATA *ch, char *argument)
 {
     char arg[MAX_INPUT_LENGTH];
-    BUFFER *output;
-    char buf[MAX_STRING_LENGTH];
+    GString *output;
     DESCRIPTOR_DATA *d;
     bool found = false;
 
@@ -1824,7 +1821,7 @@ void do_whois (CHAR_DATA *ch, char *argument)
 	return;
     }
 
-    output = new_buf();
+    output = g_string_new(NULL);
 
     for (d = descriptor_list; d != NULL; d = d->next)
     {
@@ -1859,7 +1856,7 @@ void do_whois (CHAR_DATA *ch, char *argument)
 	    }
     
 	    /* a little formatting */
-	    sprintf(buf, "[%2d %6s %s] %s%s%s%s%s%s%s%s\n\r",
+	    g_string_append_printf(output, "[%2d %6s %s] %s%s%s%s%s%s%s%s\n\r",
 		wch->level,
 		wch->race < MAX_PC_RACE ? pc_race_table[wch->race].who_name
 					: "     ",
@@ -1871,19 +1868,18 @@ void do_whois (CHAR_DATA *ch, char *argument)
              IS_SET(wch->act,PLR_KILLER) ? "(KILLER) " : "",
              IS_SET(wch->act,PLR_THIEF) ? "(THIEF) " : "",
 		wch->name, IS_NPC(wch) ? "" : wch->pcdata->title);
-	    add_buf(output,buf);
 	}
     }
 
     if (!found)
     {
 	send_to_char("No one of that name is playing.\n\r",ch);
-	free_buf(output);
+	g_string_free(output,true);
 	return;
     }
 
-    page_to_char(buf_string(output),ch);
-    free_buf(output);
+    page_to_char(output->str,ch);
+    g_string_free(output,true);
 }
 
 
@@ -1892,9 +1888,7 @@ void do_whois (CHAR_DATA *ch, char *argument)
  */
 void do_who( CHAR_DATA *ch, char *argument )
 {
-    char buf[MAX_STRING_LENGTH];
-    char buf2[MAX_STRING_LENGTH];
-    BUFFER *output;
+    GString *output;
     DESCRIPTOR_DATA *d;
     int iClass;
     int iRace;
@@ -2004,8 +1998,7 @@ void do_who( CHAR_DATA *ch, char *argument )
      * Now show matching chars.
      */
     nMatch = 0;
-    buf[0] = '\0';
-    output = new_buf();
+    output = g_string_new(NULL);
     for ( d = descriptor_list; d != NULL; d = d->next )
     {
         CHAR_DATA *wch;
@@ -2057,7 +2050,7 @@ void do_who( CHAR_DATA *ch, char *argument )
 	/*
 	 * Format it up.
 	 */
-	sprintf( buf, "[%2d %6s %s] %s%s%s%s%s%s%s%s\n\r",
+	g_string_append_printf(output, "[%2d %6s %s] %s%s%s%s%s%s%s%s\n\r",
 	    wch->level,
 	    wch->race < MAX_PC_RACE ? pc_race_table[wch->race].who_name 
 				    : "     ",
@@ -2070,13 +2063,11 @@ void do_who( CHAR_DATA *ch, char *argument )
             IS_SET(wch->act, PLR_THIEF)  ? "(THIEF) "  : "",
 	    wch->name,
 	    IS_NPC(wch) ? "" : wch->pcdata->title );
-	add_buf(output,buf);
     }
 
-    sprintf( buf2, "\n\rPlayers found: %d\n\r", nMatch );
-    add_buf(output,buf2);
-    page_to_char( buf_string(output), ch );
-    free_buf(output);
+    g_string_append_printf( output, "\n\rPlayers found: %d\n\r", nMatch );
+    page_to_char( output->str, ch );
+    g_string_free(output,true);
     return;
 }
 
