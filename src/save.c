@@ -539,7 +539,7 @@ void fwrite_obj( CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest )
 bool load_char_obj( DESCRIPTOR_DATA *d, char *name )
 {
     char strsave[MAX_INPUT_LENGTH];
-    char buf[100];
+    char buf[MAX_INPUT_LENGTH + 32];
     CHAR_DATA *ch;
     FILE *fp;
     bool found;
@@ -577,8 +577,9 @@ bool load_char_obj( DESCRIPTOR_DATA *d, char *name )
     if ( ( fp = fopen( strsave, "r" ) ) != NULL )
     {
 	fclose(fp);
-	sprintf(buf,"gzip -dfq %s",strsave);
-	system(buf);
+	snprintf(buf,sizeof(buf),"gzip -dfq %s",strsave);
+	if (system(buf) != 0)
+	    log_string("Load_char_obj: could not decompress player file.");
     }
     #endif
 

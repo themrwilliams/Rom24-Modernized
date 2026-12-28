@@ -131,7 +131,7 @@ int slot_lookup( int slot )
 void say_spell( CHAR_DATA *ch, int sn )
 {
     char buf  [MAX_STRING_LENGTH];
-    char buf2 [MAX_STRING_LENGTH];
+    char buf2 [MAX_STRING_LENGTH + 32];
     CHAR_DATA *rch;
     char *pName;
     int iSyl;
@@ -194,8 +194,8 @@ void say_spell( CHAR_DATA *ch, int sn )
 	    length = 1;
     }
 
-    sprintf( buf2, "$n utters the words, '%s'.", buf );
-    sprintf( buf,  "$n utters the words, '%s'.", skill_table[sn].name );
+    snprintf( buf2, sizeof(buf2), "$n utters the words, '%s'.", buf );
+    snprintf( buf,  sizeof(buf),  "$n utters the words, '%s'.", skill_table[sn].name );
 
     for ( rch = ch->in_room->people; rch; rch = rch->next_in_room )
     {
@@ -649,22 +649,22 @@ void obj_cast_spell( int sn, int level, CHAR_DATA *ch, CHAR_DATA *victim, OBJ_DA
 		return;
 	    }
 
-	    if (victim != NULL)
+	if (victim != NULL)
+	{
+	    if (is_safe_spell(ch,victim,FALSE) && ch != victim)
 	    {
-		if (is_safe_spell(ch,victim,FALSE) && ch != victim)
-		{
-		    send_to_char("Somehting isn't right...\n\r",ch);
-		    return;
-		}
+		send_to_char("Somehting isn't right...\n\r",ch);
+		return;
+	    }
 
-		vo = (void *) victim;
-		target = TARGET_CHAR;
-	    }
-	    else
-	    {
-	    	vo = (void *) obj;
-	    	target = TARGET_OBJ;
-	    }
+	    vo = (void *) victim;
+	    target = TARGET_CHAR;
+	}
+	else
+	{
+	    vo = (void *) obj;
+	    target = TARGET_OBJ;
+	}
         break;
 
 
@@ -2182,7 +2182,7 @@ void spell_dispel_magic( int sn, int level, CHAR_DATA *ch, void *vo,int target )
         send_to_char("Ok.\n\r",ch);
     else
         send_to_char("Spell failed.\n\r",ch);
-	return;
+    return;
 }
 
 void spell_earthquake( int sn, int level, CHAR_DATA *ch, void *vo,int target )
