@@ -18,6 +18,13 @@ class WorldTest(GameTest):
         return int(re.search(r"Timer: (-?\d+)",
                              client.run(f"stat obj {name}"))[1])
 
+    def test_prompts_end_with_go_ahead(self):
+        client = self.server.login("Tester", level=5)
+        client.run("look")
+        before = client.prompts
+        client.run("look", "look")
+        self.assertGreaterEqual(client.prompts, before + 2)
+
     def test_movement(self):
         client = self.server.login("Tester", room=TEMPLE)
         self.assertIn("altar", client.run("north").lower())

@@ -1210,7 +1210,6 @@ struct	kill_data
 #define COMM_BRIEF		(M)
 #define COMM_PROMPT		(N)
 #define COMM_COMBINE		(O)
-#define COMM_TELNET_GA		(P)
 #define COMM_SHOW_AFFECTS	(Q)
 #define COMM_NOGRATS		(R)
 

@@ -289,7 +289,6 @@ const struct flag_type comm_flags[] =
     {   "brief",		COMM_BRIEF,		true	},
     {   "prompt",		COMM_PROMPT,		true	},
     {   "combine",		COMM_COMBINE,		true	},
-    {   "telnet_ga",		COMM_TELNET_GA,		true	},
     {   "show_affects",		COMM_SHOW_AFFECTS,	true	},
     {   "nograts",		COMM_NOGRATS,		true	},
     {   "noemote",		COMM_NOEMOTE,		false	},

@@ -77,6 +77,8 @@ class Client:
         self.label = label
         self.transcript = ""
         self._unread = ""
+        self._partial = b""
+        self.prompts = 0        # telnet "go ahead" signals received
         self.closed = False
         self.sock = socket.create_connection(("127.0.0.1", port), TIMEOUT)
 
@@ -91,7 +93,11 @@ class Client:
         if not data:
             self.closed = True
             return
-        # Drop telnet option bytes (password echo on and off).
+        # Drop telnet commands, which may be split between reads.
+        data = self._partial + data
+        self._partial = re.search(rb"(\xff[\xfb-\xfe]?)?\Z", data)[0]
+        data = data[:len(data) - len(self._partial)]
+        self.prompts += data.count(b"\xff\xf9")
         text = re.sub(rb"\xff[\xfb-\xfe].|\xff.", b"", data, flags=re.S)
         text = text.decode("latin-1").replace("\r", "")
         self.transcript += text

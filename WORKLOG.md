@@ -1,5 +1,12 @@
 # Worklog
 
+## 2026-12-28: Telnet go ahead
+
+- Send the telnet "go ahead" signal after every in-game and "Hit Return" prompt,
+  so that clients can tell a prompt from other text. Only players with a flag
+  that immortals could set used to get it; `telnet_ga` is gone.
+- Someone snooping no longer gets the other player's signals.
+
 ## 2026-12-28: No hostname lookups
 
 - Players are identified by IP address only. Looking up the host name of each

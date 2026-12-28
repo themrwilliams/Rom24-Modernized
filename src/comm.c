@@ -820,8 +820,6 @@ bool process_output( DESCRIPTOR_DATA *d, bool fPrompt )
         if ( IS_SET(ch->comm, COMM_PROMPT) )
             bust_a_prompt( d->character );
 
-	if (IS_SET(ch->comm,COMM_TELNET_GA))
-	    write_to_buffer(d,go_ahead_str,0);
     }
 
     /*
@@ -840,6 +838,13 @@ bool process_output( DESCRIPTOR_DATA *d, bool fPrompt )
 	write_to_buffer( d->snoop_by, "> ", 2 );
 	write_to_buffer( d->snoop_by, d->outbuf, d->outtop );
     }
+
+    /*
+     * Mark the end of a prompt, so that clients can tell it from other text.
+     */
+    if ( fPrompt && !merc_down
+    &&   ( d->showstr_point || d->connected == CON_PLAYING ) )
+	write_to_buffer( d, go_ahead_str, 0 );
 
     /*
      * OS-dependent output.
