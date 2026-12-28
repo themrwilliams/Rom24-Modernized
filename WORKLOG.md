@@ -1,8 +1,17 @@
 # Worklog
 
-## Goals
+## 2026-12-28: Fix undefined behavior
 
-- Fix the older undefined behavior the sanitizer reports (see the C23 entry).
+- `alloc_mem` and `free_mem`: widen the marker before each block from 4 to 8
+  bytes, so the memory handed out is aligned for pointers. The largest request
+  in the game (a 32000-byte output buffer) still fits the largest block.
+- `print_flags`: use an unsigned shift for bit 31. No change to compiled code.
+
+A longer `-fsanitize=undefined` session now reports nothing.
+
+Not changed: `show_string` frees the paging buffer with a size one byte smaller
+than it was allocated with. At certain lengths the block is recycled as a
+smaller one, which wastes memory but is otherwise harmless.
 
 ## 2026-12-28: Migrate to C23
 
@@ -21,7 +30,7 @@ used because the code relies on POSIX and BSD functions. One commit per step:
   calls glibc's C23 version of `strtol`, which acts the same in base 10.
 
 A test session with `-fsanitize=undefined` found no `bool` problems, but did
-find older issues, harmless on x86-64 and not yet fixed:
+find older issues, harmless on x86-64 (fixed in the entry above):
 
 - Memory from the game's allocator can be misaligned for pointers (seen in
   `show_list_to_char`, `act_info.c`).

@@ -2541,6 +2541,13 @@ char *fread_word( FILE *fp )
 }
 
 /*
+ * Each alloc_mem block starts with a header holding MAGIC_NUM. It is the size
+ *   of a pointer, so that the memory after it is aligned for pointers too.
+ */
+constexpr int MEM_HEADER = sizeof(void *);
+static_assert( sizeof(void *) >= sizeof(int) );
+
+/*
  * Allocate some ordinary memory,
  *   with the expectation of freeing it someday.
  */
@@ -2550,7 +2557,7 @@ void *alloc_mem( int sMem )
     int *magic;
     int iList;
 
-    sMem += sizeof(*magic);
+    sMem += MEM_HEADER;
 
     for ( iList = 0; iList < MAX_MEM_LIST; iList++ )
     {
@@ -2576,7 +2583,7 @@ void *alloc_mem( int sMem )
 
     magic = (int *) pMem;
     *magic = MAGIC_NUM;
-    pMem += sizeof(*magic);
+    pMem += MEM_HEADER;
 
     return pMem;
 }
@@ -2592,18 +2599,18 @@ void free_mem( void *pMem, int sMem )
     int iList;
     int *magic;
 
-    pMem -= sizeof(*magic);
+    pMem -= MEM_HEADER;
     magic = (int *) pMem;
 
     if (*magic != MAGIC_NUM)
     {
         bug("Attempt to recyle invalid memory of size %d.",sMem);
-        bug((char*) pMem + sizeof(*magic),0);
+        bug((char*) pMem + MEM_HEADER,0);
         return;
     }
 
     *magic = 0;
-    sMem += sizeof(*magic);
+    sMem += MEM_HEADER;
 
     for ( iList = 0; iList < MAX_MEM_LIST; iList++ )
     {

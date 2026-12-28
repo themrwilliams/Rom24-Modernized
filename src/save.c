@@ -49,7 +49,7 @@ char *print_flags(int flag)
 
     for (count = 0; count < 32;  count++)
     {
-        if (IS_SET(flag,1<<count))
+        if (IS_SET(flag,1U<<count))
         {
             if (count < 26)
                 buf[pos] = 'A' + count;
