@@ -1,6 +1,7 @@
 """Starting, stopping and restarting through area/startup."""
 
 import os
+import re
 import signal
 import subprocess
 
@@ -24,6 +25,15 @@ class BanTest(GameTest):
 
     def test_part_of_an_address(self):
         self.check_ban("*.0.0.*", True)
+
+    def test_ban_again_replaces_the_ban(self):
+        boss = self.server.login("Boss", level=60)
+        boss.run("ban 10.0.0.1 all", "ban 10.0.0.2 all", "ban 10.0.0.3 all",
+                 "ban 10.0.0.2 newbies", "ban 10.0.0.3 permit")
+        self.assertEqual(
+            re.findall(r"(10\.0\.0\.\d) +\d+ +(\w+)", boss.run("ban")),
+            [("10.0.0.3", "permit"), ("10.0.0.2", "newbies"),
+             ("10.0.0.1", "all")])
 
     def test_similar_address_is_not_banned(self):
         self.check_ban("127.0.0.10", False)

@@ -26,6 +26,7 @@
 ***************************************************************************/
 
 #include <sys/time.h>
+#include <errno.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -34,31 +35,30 @@
 
 BAN_DATA *ban_list;
 
-void save_bans(void)
+static void save_bans( CHAR_DATA *ch )
 {
     BAN_DATA *pban;
-    FILE *fp;
-    bool found = false;
+    GString *out;
+    bool saved;
 
-    if ( ( fp = fopen( BAN_FILE, "w" ) ) == NULL )
-    {
-        perror( BAN_FILE );
-	return;
-    }
-
+    out = g_string_new( NULL );
     for (pban = ban_list; pban != NULL; pban = pban->next)
     {
 	if (IS_SET(pban->ban_flags,BAN_PERMANENT))
-	{
-	    found = true;
-	    fprintf(fp,"%-20s %-2d %s\n",pban->name,pban->level,
+	    g_string_append_printf(out,"%-20s %-2d %s\n",pban->name,pban->level,
 		print_flags(pban->ban_flags));
-	}
-     }
+    }
 
-     fclose(fp);
-     if (!found)
-	unlink(BAN_FILE);
+    if (out->len > 0)
+	saved = save_file(BAN_FILE,out);
+    else
+    {
+	g_string_free(out,true);
+	saved = unlink(BAN_FILE) == 0 || errno == ENOENT;
+    }
+
+    if (!saved)
+	send_to_char("The ban list could not be saved!\n\r",ch);
 }
 
 void load_bans(void)
@@ -136,7 +136,7 @@ void ban_site(CHAR_DATA *ch, char *argument, bool fPerm)
     char arg1[MAX_INPUT_LENGTH], arg2[MAX_INPUT_LENGTH];
     char *name;
     GString *buffer;
-    BAN_DATA *pban, *prev;
+    BAN_DATA *pban, *pban_next, *prev;
     bool prefix = false,suffix = false;
     int type;
 
@@ -208,8 +208,9 @@ void ban_site(CHAR_DATA *ch, char *argument, bool fPerm)
     }
 
     prev = NULL;
-    for ( pban = ban_list; pban != NULL; prev = pban, pban = pban->next )
+    for ( pban = ban_list; pban != NULL; pban = pban_next )
     {
+	pban_next = pban->next;
         if (!str_cmp(name,pban->name))
         {
 	    if (pban->level > get_trust(ch))
@@ -224,8 +225,10 @@ void ban_site(CHAR_DATA *ch, char *argument, bool fPerm)
 		else
 		    prev->next = pban->next;
 		free_ban(pban);
+		continue;
 	    }
         }
+	prev = pban;
     }
 
     pban = new_ban();
@@ -244,7 +247,7 @@ void ban_site(CHAR_DATA *ch, char *argument, bool fPerm)
 
     pban->next  = ban_list;
     ban_list    = pban;
-    save_bans();
+    save_bans( ch );
     printf_to_char( ch, "%s has been banned.\n\r",pban->name );
     return;
 }
@@ -291,7 +294,7 @@ void do_allow( CHAR_DATA *ch, char *argument )
 
             free_ban(curr);
 	    printf_to_char( ch, "Ban on %s lifted.\n\r",arg );
-	    save_bans();
+	    save_bans( ch );
             return;
         }
     }

@@ -2,7 +2,7 @@
 
 import re
 
-from harness import PET, GameTest
+from harness import PET, TIMEOUT, GameTest
 
 VOID = 1                # no exits, so nothing wanders off
 TEMPLE = 3001
@@ -211,6 +211,23 @@ class WorldTest(GameTest):
         self.assertRegex(spells, r"Level  \d: armor +\d+ mana")
         self.assertRegex(spells, r"Level 22: fireball +n/a")
         self.assertRegex(client.run("skills all"), r"Level  1: dagger +100%")
+
+
+class LeakTest(GameTest):
+    """The checking build reports leaks when the server shuts down."""
+    may_exit = True
+
+    def test_switch_after_losing_link_while_switched(self):
+        for name in ("Alice", "Bob"):
+            client = self.server.login(name, level=60, room=VOID)
+            if name == "Alice":
+                client.run("load mob 9308")
+            client.run("switch andromeda")
+            client.close()
+        boss = self.server.login("Boss", level=60)
+        boss.send_line("shutdown")
+        boss.expect_closed()
+        self.assertEqual(self.server.process.wait(TIMEOUT), 0)
 
 
 class LongTextTest(GameTest):

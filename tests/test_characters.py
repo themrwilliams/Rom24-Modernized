@@ -104,31 +104,56 @@ class NormalSpeedTest(GameTest):
 
 
 class FailedSaveTest(GameTest):
+    """A full disk must not damage the files that are already there."""
     allowed_bugs = ("Save_char_obj: could not save",)
 
-    def check_failed_save(self, block, unblock):
-        """Saving while blocked keeps the old file, and works again after."""
+    def test_player_file(self):
         client = self.server.login("Tester", level=60)
         path = self.server.player_path("Tester")
         before = path.read_bytes()
-        temporary = self.server.root / "player" / "romtmp"
-        block(temporary)
+        self.server.limit_file_size(100)
         self.assertIn("could not be saved", client.run("save"))
-        # Reading a link to /dev/full would never end.
-        self.assertFalse(path.is_symlink(), "a failed save replaced the file")
         self.assertEqual(path.read_bytes(), before)
-        unblock(temporary)
+        self.assertEqual(list(path.parent.iterdir()), [path])
+        self.server.limit_file_size(None)
         self.assertIn("Saving.", client.run("save"))
         self.assertNotEqual(path.read_bytes(), before)
 
-    def test_file_cannot_be_opened(self):
-        self.check_failed_save(lambda path: path.mkdir(),
-                               lambda path: path.rmdir())
+    def test_notes(self):
+        client = self.server.login("Tester", level=60)
+        path = self.server.root / "area" / "notes.not"
 
-    def test_disk_is_full(self):
-        # The server removes the link itself when the write fails.
-        self.check_failed_save(lambda path: path.symlink_to("/dev/full"),
-                               lambda path: self.assertFalse(path.is_symlink()))
+        def post(subject):
+            return client.run("note to all", f"note subject {subject}",
+                              "note + " + "text " * 20, "note post")
+
+        self.assertNotIn("could not be saved", post("first") + post("second"))
+        before = path.read_bytes()
+        self.assertEqual(before.count(b"Subject"), 2)
+        self.server.limit_file_size(200)
+        self.assertIn("could not be saved", post("third"))
+        self.assertEqual(path.read_bytes(), before)
+        self.assertIn("could not be saved", client.run("note remove 0"))
+        self.assertEqual(path.read_bytes(), before)
+        self.server.limit_file_size(None)
+        self.assertNotIn("could not be saved", client.run("note remove 0"))
+        self.assertEqual(re.findall(rb"Subject (.*)~", path.read_bytes()),
+                         [b"third"])
+
+    def test_bans(self):
+        client = self.server.login("Tester", level=60)
+        path = self.server.root / "area" / "ban.txt"
+        client.run("permban 10.0.0.1", "permban 10.0.0.2")
+        before = path.read_bytes()
+        self.assertEqual(before.count(b"\n"), 2)
+        self.server.limit_file_size(40)
+        self.assertIn("could not be saved", client.run("permban 10.0.0.3"))
+        self.assertEqual(path.read_bytes(), before)
+        self.server.limit_file_size(None)
+        client.run("allow 10.0.0.1", "allow 10.0.0.2")
+        self.assertIn(b"10.0.0.3", path.read_bytes())
+        client.run("allow 10.0.0.3")
+        self.assertFalse(path.exists())
 
 
 class QuitTest(GameTest):

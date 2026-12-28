@@ -130,9 +130,12 @@ void do_changes(CHAR_DATA *ch,char *argument)
     parse_note(ch,argument,NOTE_CHANGES);
 }
 
-void save_notes(int type)
+/*
+ * Tells the character if it did not work.
+ */
+static void save_notes( CHAR_DATA *ch, int type )
 {
-    FILE *fp;
+    GString *out;
     char *name;
     NOTE_DATA *pnote;
 
@@ -162,24 +165,20 @@ void save_notes(int type)
 	    break;
     }
 
-    if ( ( fp = fopen( name, "w" ) ) == NULL )
+    out = g_string_new( NULL );
+    for ( ; pnote != NULL; pnote = pnote->next )
     {
-	perror( name );
+	g_string_append_printf( out, "Sender  %s~\n", pnote->sender);
+	g_string_append_printf( out, "Date    %s~\n", pnote->date);
+	g_string_append_printf( out, "Stamp   %ld\n", pnote->date_stamp);
+	g_string_append_printf( out, "To      %s~\n", pnote->to_list);
+	g_string_append_printf( out, "Subject %s~\n", pnote->subject);
+	g_string_append_printf( out, "Text\n%s~\n",   pnote->text);
     }
-    else
-    {
-	for ( ; pnote != NULL; pnote = pnote->next )
-	{
-	    fprintf( fp, "Sender  %s~\n", pnote->sender);
-	    fprintf( fp, "Date    %s~\n", pnote->date);
-	    fprintf( fp, "Stamp   %ld\n", pnote->date_stamp);
-	    fprintf( fp, "To      %s~\n", pnote->to_list);
-	    fprintf( fp, "Subject %s~\n", pnote->subject);
-	    fprintf( fp, "Text\n%s~\n",   pnote->text);
-	}
-	fclose( fp );
-   	return;
-    }
+
+    if ( !save_file( name, out ) )
+	send_to_char( "The notes could not be saved!  Tell an immortal.\n\r",
+	    ch );
 }
 void load_notes(void)
 {
@@ -265,10 +264,8 @@ void load_thread(char *name, NOTE_DATA **list, int type, time_t free_time)
     return;
 }
 
-void append_note(NOTE_DATA *pnote)
+static void append_note( CHAR_DATA *ch, NOTE_DATA *pnote )
 {
-    FILE *fp;
-    char *name;
     NOTE_DATA **list;
     NOTE_DATA *last;
 
@@ -277,23 +274,18 @@ void append_note(NOTE_DATA *pnote)
 	default:
 	    return;
 	case NOTE_NOTE:
-	    name = NOTE_FILE;
 	    list = &note_list;
 	    break;
 	case NOTE_IDEA:
-	    name = IDEA_FILE;
 	    list = &idea_list;
 	    break;
 	case NOTE_PENALTY:
-	    name = PENALTY_FILE;
 	    list = &penalty_list;
 	    break;
 	case NOTE_NEWS:
-	     name = NEWS_FILE;
 	     list = &news_list;
 	     break;
 	case NOTE_CHANGES:
-	     name = CHANGES_FILE;
 	     list = &changes_list;
 	     break;
     }
@@ -306,20 +298,7 @@ void append_note(NOTE_DATA *pnote)
 	last->next = pnote;
     }
 
-    if ( ( fp = fopen(name, "a" ) ) == NULL )
-    {
-        perror(name);
-    }
-    else
-    {
-        fprintf( fp, "Sender  %s~\n", pnote->sender);
-        fprintf( fp, "Date    %s~\n", pnote->date);
-        fprintf( fp, "Stamp   %ld\n", pnote->date_stamp);
-        fprintf( fp, "To      %s~\n", pnote->to_list);
-        fprintf( fp, "Subject %s~\n", pnote->subject);
-        fprintf( fp, "Text\n%s~\n", pnote->text);
-        fclose( fp );
-    }
+    save_notes( ch, pnote->type );
 }
 
 bool is_note_to( CHAR_DATA *ch, NOTE_DATA *pnote )
@@ -443,7 +422,7 @@ void note_remove( CHAR_DATA *ch, NOTE_DATA *pnote, bool delete)
 	prev->next = pnote->next;
     }
 
-    save_notes(pnote->type);
+    save_notes( ch, pnote->type );
     free_note(pnote);
     return;
 }
@@ -920,7 +899,7 @@ void parse_note( CHAR_DATA *ch, char *argument, int type )
 	ch->pnote->date			= str_dup( strtime );
 	ch->pnote->date_stamp		= current_time;
 
-	append_note(ch->pnote);
+	append_note( ch, ch->pnote );
 	ch->pnote = NULL;
 	return;
     }

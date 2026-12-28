@@ -1856,7 +1856,6 @@ extern		WEATHER_DATA		weather_info;
 
 
 #define PLAYER_DIR      "../player/"        	/* Player files */
-#define TEMP_FILE	"../player/romtmp"
 
 #define AREA_LIST       "area.lst"  /* List of areas*/
 #define BUG_FILE        "bugs.txt" /* For 'bug' and bug()*/
@@ -1963,6 +1962,7 @@ bool	str_cmp		( const char *astr, const char *bstr );
 bool	str_prefix	( const char *astr, const char *bstr );
 bool	str_suffix	( const char *astr, const char *bstr );
 char *	capitalize	( const char *str );
+bool	save_file	( const char *file, GString *text );
 void	append_file	( CHAR_DATA *ch, char *file, char *str );
 void	bug		( const char *str, int param );
 void	bug_string	( const char *str );

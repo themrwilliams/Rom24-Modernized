@@ -2219,7 +2219,11 @@ void do_switch( CHAR_DATA *ch, char *argument )
     ch->desc            = NULL;
     /* change communications to match */
     if (ch->prompt != NULL)
+    {
+        /* left over if someone lost their link while switched */
+        free_string(victim->prompt);
         victim->prompt = str_dup(ch->prompt);
+    }
     victim->comm = ch->comm;
     victim->lines = ch->lines;
     send_to_char( "Ok.\n\r", victim );

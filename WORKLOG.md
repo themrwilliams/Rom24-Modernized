@@ -1,5 +1,15 @@
 # Worklog
 
+## 2026-12-28: Safe file writes
+
+- Notes, bans and player files are written to a temporary file that replaces the
+  old one only when it is complete (`save_file`, using GLib). A full disk or a
+  crash could leave a cut-off notes or ban file before, and the server does not
+  start with a broken notes file.
+- Whoever posts or removes a note or changes a ban is told if it was not saved.
+- Banning a site that was already banned used the old ban after freeing it.
+- Switching into a mob whose last switched player lost their link leaked memory.
+
 ## 2026-12-28: Safer text formatting
 
 - Chat, prompts, titles, notes, tells and log lines are now formatted without a

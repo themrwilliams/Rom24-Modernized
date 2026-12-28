@@ -2589,6 +2589,28 @@ char *capitalize( const char *str )
 
 
 /*
+ * Replace a file, and free the text. The old file is kept unless all of the
+ * new one could be written.
+ */
+bool save_file( const char *file, GString *text )
+{
+    GError *error = NULL;
+    bool saved;
+
+    saved = g_file_set_contents( file, text->str, text->len, &error );
+    if ( !saved )
+    {
+	log_printf( "Save_file: %s", error->message );
+	g_error_free( error );
+    }
+
+    g_string_free( text, true );
+    return saved;
+}
+
+
+
+/*
  * Append a string to a file.
  */
 void append_file( CHAR_DATA *ch, char *file, char *str )

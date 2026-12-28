@@ -3,6 +3,7 @@
 import itertools
 import os
 import re
+import resource
 import shutil
 import signal
 import socket
@@ -188,15 +189,33 @@ class Server:
         # Not a copy: running a file just written by another thread can fail
         # with "Text file busy".
         (self.root / "src" / "rom").symlink_to(ROM_BIN)
-        with socket.socket() as probe:
-            probe.bind(("127.0.0.1", 0))
-            self.port = probe.getsockname()[1]
+        self.pick_port()
         self.startup = startup
         self.pulse_ms = pulse_ms
         self.process = None
         self.clients = []
 
+    def pick_port(self):
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            self.port = probe.getsockname()[1]
+
     def start(self):
+        for _ in range(5):
+            try:
+                return self._start()
+            except GameError:
+                # Something else may have taken the port since pick_port.
+                log = self.root / "log" / "1000.log"
+                if self.startup or not log.exists() or (
+                        "bind: Address already in use" not in self.log()):
+                    raise
+                self.process.wait()
+                log.unlink()
+                self.pick_port()
+        raise GameError("no free port")
+
+    def _start(self):
         program = "./startup" if self.startup else "../src/rom"
         output = self.root / ("startup.out" if self.startup else "log/1000.log")
         with open(output, "ab") as stream:
@@ -205,7 +224,8 @@ class Server:
                 stdin=subprocess.DEVNULL, stdout=stream, stderr=stream,
                 env=dict(os.environ, ROM_RESTART_DELAY="0",
                          ROM_PULSE_MS=str(self.pulse_ms)),
-                start_new_session=True)
+                start_new_session=True,
+                restore_signals=False)      # for limit_file_size
         self.wait_ready()
 
     def wait_ready(self, boots=1):
@@ -233,6 +253,12 @@ class Server:
             if name == "rom" and int(fields.split()[1]) == self.process.pid:
                 return int(pid)
         return None
+
+    def limit_file_size(self, size):
+        """Make writes past this size fail, like on a full disk. None: any."""
+        hard = resource.prlimit(self.process.pid, resource.RLIMIT_FSIZE)[1]
+        resource.prlimit(self.process.pid, resource.RLIMIT_FSIZE,
+                         (hard if size is None else size, hard))
 
     def player_path(self, name):
         return self.root / "player" / name
