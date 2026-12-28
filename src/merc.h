@@ -1973,7 +1973,6 @@ void	bug		( const char *str, int param );
 void	bug_string	( const char *str );
 void	log_string	( const char *str );
 void	log_printf	( const char *format, ... ) G_GNUC_PRINTF( 1, 2 );
-void	tail_chain	( void );
 
 /* effect.c */
 void	acid_effect	(void *vo, int level, int dam, int target);

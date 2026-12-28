@@ -2,7 +2,9 @@
 
 CC      = gcc
 # _FORTIFY_SOURCE stops the server if a C string function would overflow an array.
-CFLAGS  = -std=gnu23 -Wall -O -g -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3
+# -fno-optimize-sibling-calls keeps backtraces complete, even with -O2.
+CFLAGS  = -std=gnu23 -Wall -O -g -fno-optimize-sibling-calls \
+          -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3
 LDLIBS  = -lcrypt $(shell pkg-config --libs glib-2.0)
 
 GLIB_CFLAGS := $(shell pkg-config --cflags glib-2.0)

@@ -495,7 +495,6 @@ void one_hit( CHAR_DATA *ch, CHAR_DATA *victim, int dt )
     {
 	/* Miss. */
 	damage( ch, victim, 0, dt, dam_type, true );
-	tail_chain( );
 	return;
     }
 
@@ -645,7 +644,6 @@ void one_hit( CHAR_DATA *ch, CHAR_DATA *victim, int dt )
 	    damage(ch,victim,dam,0,DAM_LIGHTNING,false);
 	}
     }
-    tail_chain( );
     return;
 }
 
@@ -966,7 +964,6 @@ bool damage(CHAR_DATA *ch,CHAR_DATA *victim,int dam,int dt,int dam_type,
 	do_function (victim, &do_flee, "" );
     }
 
-    tail_chain( );
     return true;
 }
 

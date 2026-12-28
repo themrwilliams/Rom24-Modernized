@@ -1,5 +1,11 @@
 # Worklog
 
+## 2026-12-28: No more tail_chain
+
+- Remove `tail_chain`, an empty function called last in a few places to keep the
+  debugger's backtrace right. GCC only drops callers from a backtrace at `-O2`
+  and up. `-fno-optimize-sibling-calls` now prevents that everywhere.
+
 ## 2026-12-28: README.md
 
 - `README.md` replaces the original READMEs, and covers building, testing and
