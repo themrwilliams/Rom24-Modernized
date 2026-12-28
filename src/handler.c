@@ -323,7 +323,7 @@ int check_immune(CHAR_DATA *ch, int dam_type)
 
 bool is_clan(CHAR_DATA *ch)
 {
-    return ch->clan;
+    return ch->clan != 0;
 }
 
 bool is_same_clan(CHAR_DATA *ch, CHAR_DATA *victim)

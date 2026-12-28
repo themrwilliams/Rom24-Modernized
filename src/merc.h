@@ -32,6 +32,7 @@
 
 /* system calls */
 #include <crypt.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include <unistd.h>
 
@@ -40,16 +41,11 @@
 /*
  * Short scalar types.
  */
-#if	!defined(FALSE)
-#define FALSE	 0
-#endif
+#define FALSE	 false
 
-#if	!defined(TRUE)
-#define TRUE	 1
-#endif
+#define TRUE	 true
 
 typedef short   int			sh_int;
-typedef unsigned char			bool;
 
 
 
