@@ -2,11 +2,12 @@
 
 import re
 
-from harness import GameTest
+from harness import PET, GameTest
 
 TEMPLE = 3001
 BAKERY = 3009
 ALTAR = 3054            # has the donation pit
+BAD_TERRAIN = 7426      # its terrain type is -1
 MONSTER_ROOM = 3714     # Mud School; has a weak monster
 
 
@@ -20,6 +21,10 @@ class WorldTest(GameTest):
         client = self.server.login("Tester", room=TEMPLE)
         self.assertIn("altar", client.run("north").lower())
         self.assertIn("Temple Of Mota", client.run("south", "look"))
+
+    def test_leave_room_with_invalid_terrain(self):
+        client = self.server.login("Tester", level=20, room=BAD_TERRAIN)
+        self.assertIn("999/1000 movement", client.run("north", "score"))
 
     def test_players_can_talk(self):
         alice = self.server.login("Alice", room=TEMPLE)
@@ -38,6 +43,26 @@ class WorldTest(GameTest):
         client.send_line("kill monster")
         client.expect("monster is DEAD")
         self.assertIn("corpse of the wimpy", client.run("look"))
+
+    def test_kill_with_a_spell(self):
+        """The code after a spell still looks at the dead victim."""
+        client = self.server.login("Tester", level=60, room=MONSTER_ROOM,
+                                   skills=["acid blast"])
+        self.assertIn("monster is DEAD",
+                      client.run("cast 'acid blast' monster"))
+        self.assertIn("corpse of the wimpy", client.run("look"))
+
+    def test_player_death(self):
+        """Dying also removes the player's pet."""
+        boss = self.server.login("Boss", level=60, room=TEMPLE)
+        victim = self.server.login("Victim", level=20, room=TEMPLE, pet=PET)
+        self.assertIn("kitten", victim.run("look"))
+        boss.run("slay victim")
+        victim.expect("in cold blood")
+        victim.run("wake")
+        self.assertNotIn("kitten", victim.run("look"))
+        self.assertNotIn("kitten", boss.run("look"))
+        victim.quit()
 
     def test_cast_a_spell(self):
         client = self.server.login("Tester", level=20, skills=["armor"])

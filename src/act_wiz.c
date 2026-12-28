@@ -4095,7 +4095,7 @@ void do_force( CHAR_DATA *ch, char *argument )
 	{
 	    vch_next = vch->next;
 
-	    if ( !IS_NPC(vch) && get_trust( vch ) < get_trust( ch ) )
+	    if ( IS_VALID(vch) && !IS_NPC(vch) && get_trust( vch ) < get_trust( ch ) )
 	    {
 		act( buf, ch, NULL, vch, TO_VICT );
 		interpret( vch, argument );
@@ -4117,7 +4117,7 @@ void do_force( CHAR_DATA *ch, char *argument )
         {
             vch_next = vch->next;
  
-            if ( !IS_NPC(vch) && get_trust( vch ) < get_trust( ch ) 
+            if ( IS_VALID(vch) && !IS_NPC(vch) && get_trust( vch ) < get_trust( ch ) 
 	    &&	 vch->level < LEVEL_HERO)
             {
                 act( buf, ch, NULL, vch, TO_VICT );
@@ -4140,7 +4140,7 @@ void do_force( CHAR_DATA *ch, char *argument )
         {
             vch_next = vch->next;
  
-            if ( !IS_NPC(vch) && get_trust( vch ) < get_trust( ch )
+            if ( IS_VALID(vch) && !IS_NPC(vch) && get_trust( vch ) < get_trust( ch )
             &&   vch->level >= LEVEL_HERO)
             {
                 act( buf, ch, NULL, vch, TO_VICT );

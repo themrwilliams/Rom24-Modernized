@@ -653,6 +653,20 @@ bool load_char_obj( DESCRIPTOR_DATA *d, char *name )
  * Read in a char.
  */
 
+/*
+ * Read a name and return its index in a table.
+ */
+static int fread_lookup( FILE *fp, int (*lookup)( const char *name ) )
+{
+    char *name = fread_string( fp );
+    int index = lookup( name );
+
+    free_string( name );
+    return index;
+}
+
+
+
 #define KEY( literal, field, value )					\
 				if ( !str_cmp( word, literal ) )	\
 				{					\
@@ -755,13 +769,13 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
 	    break;
 
 	case 'B':
-	    KEY( "Bin",		ch->pcdata->bamfin,	fread_string( fp ) );
-	    KEY( "Bout",	ch->pcdata->bamfout,	fread_string( fp ) );
+	    KEYS( "Bin",		ch->pcdata->bamfin,	fread_string( fp ) );
+	    KEYS( "Bout",	ch->pcdata->bamfout,	fread_string( fp ) );
 	    break;
 
 	case 'C':
 	    KEY( "Cla",		ch->class,		fread_number( fp ) );
-	    KEY( "Clan",	ch->clan,	clan_lookup(fread_string(fp)));
+	    KEY( "Clan",	ch->clan,	fread_lookup( fp, clan_lookup ));
 
             if (!str_cmp(word,"Cnd"))
             {
@@ -778,7 +792,7 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
 
 	case 'D':
 	    KEY( "Dam",		ch->damroll,		fread_number( fp ) );
-	    KEY( "Desc",	ch->description,	fread_string( fp ) );
+	    KEYS( "Desc",	ch->description,	fread_string( fp ) );
 	    break;
 
 	case 'E':
@@ -858,7 +872,7 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
 	    KEY( "LLev",	ch->pcdata->last_level, fread_number( fp ) );
 	    KEY( "Levl",	ch->level,		fread_number( fp ) );
 	    KEY( "LogO",	lastlogoff,		fread_number( fp ) );
-	    KEY( "LnD",		ch->long_descr,		fread_string( fp ) );
+	    KEYS( "LnD",		ch->long_descr,		fread_string( fp ) );
 	    break;
 
 	case 'N':
@@ -876,17 +890,17 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
 	    break;
 
 	case 'P':
-	    KEY( "Pass",	ch->pcdata->pwd,	fread_string( fp ) );
+	    KEYS( "Pass",	ch->pcdata->pwd,	fread_string( fp ) );
 	    KEY( "Plyd",	ch->played,		fread_number( fp ) );
 	    KEY( "Pnts",	ch->pcdata->points,	fread_number( fp ) );
 	    KEY( "Pos",		ch->position,		fread_number( fp ) );
 	    KEY( "Prac",	ch->practice,		fread_number( fp ) );
- 	    KEY( "Prom",	ch->prompt,		fread_string( fp ) );
+ 	    KEYS( "Prom",	ch->prompt,		fread_string( fp ) );
 	    break;
 
 	case 'R':
 	    KEY( "Race",        ch->race,	
-				race_lookup(fread_string( fp )) );
+				fread_lookup( fp, race_lookup ) );
 
 	    if ( !str_cmp( word, "Room" ) )
 	    {
@@ -903,7 +917,7 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
 	    KEY( "Save",	ch->saving_throw,	fread_number( fp ) );
 	    KEY( "Scro",	ch->lines,		fread_number( fp ) );
 	    KEY( "Sex",		ch->sex,		fread_number( fp ) );
-	    KEY( "ShD",		ch->short_descr,	fread_string( fp ) );
+	    KEYS( "ShD",		ch->short_descr,	fread_string( fp ) );
             KEY( "Silv",        ch->silver,             fread_number( fp ) );
 
 
@@ -1078,13 +1092,13 @@ void fread_pet( CHAR_DATA *ch, FILE *fp )
     	    break;
     	     
     	 case 'C':
-             KEY( "Clan",       pet->clan,       clan_lookup(fread_string(fp)));
+             KEY( "Clan",       pet->clan,       fread_lookup( fp, clan_lookup ));
     	     KEY( "Comm",	pet->comm,		fread_flag(fp));
     	     break;
     	     
     	 case 'D':
     	     KEY( "Dam",	pet->damroll,		fread_number(fp));
-    	     KEY( "Desc",	pet->description,	fread_string(fp));
+    	     KEYS( "Desc",	pet->description,	fread_string(fp));
     	     break;
     	     
     	 case 'E':
@@ -1131,12 +1145,12 @@ void fread_pet( CHAR_DATA *ch, FILE *fp )
     	     
      	case 'L':
     	     KEY( "Levl",	pet->level,		fread_number(fp));
-    	     KEY( "LnD",	pet->long_descr,	fread_string(fp));
+    	     KEYS( "LnD",	pet->long_descr,	fread_string(fp));
 	     KEY( "LogO",	lastlogoff,		fread_number(fp));
     	     break;
     	     
     	case 'N':
-    	     KEY( "Name",	pet->name,		fread_string(fp));
+    	     KEYS( "Name",	pet->name,		fread_string(fp));
     	     break;
     	     
     	case 'P':
@@ -1144,13 +1158,13 @@ void fread_pet( CHAR_DATA *ch, FILE *fp )
     	     break;
     	     
 	case 'R':
-    	    KEY( "Race",	pet->race, race_lookup(fread_string(fp)));
+    	    KEY( "Race",	pet->race, fread_lookup( fp, race_lookup ));
     	    break;
  	    
     	case 'S' :
     	    KEY( "Save",	pet->saving_throw,	fread_number(fp));
     	    KEY( "Sex",		pet->sex,		fread_number(fp));
-    	    KEY( "ShD",		pet->short_descr,	fread_string(fp));
+    	    KEYS( "ShD",		pet->short_descr,	fread_string(fp));
             KEY( "Silv",        pet->silver,            fread_number( fp ) );
     	    break;
     	    
@@ -1252,7 +1266,7 @@ void fread_obj( CHAR_DATA *ch, FILE *fp )
 	    break;
 
 	case 'D':
-	    KEY( "Desc",	obj->description,	fread_string( fp ) );
+	    KEYS( "Desc",	obj->description,	fread_string( fp ) );
 	    break;
 
 	case 'E':
@@ -1307,7 +1321,7 @@ void fread_obj( CHAR_DATA *ch, FILE *fp )
 	    break;
 
 	case 'N':
-	    KEY( "Name",	obj->name,		fread_string( fp ) );
+	    KEYS( "Name",	obj->name,		fread_string( fp ) );
 
 	    if ( !str_cmp( word, "Nest" ) )
 	    {
@@ -1326,7 +1340,7 @@ void fread_obj( CHAR_DATA *ch, FILE *fp )
 	    break;
 
 	case 'S':
-	    KEY( "ShD",		obj->short_descr,	fread_string( fp ) );
+	    KEYS( "ShD",		obj->short_descr,	fread_string( fp ) );
 
 	    if ( !str_cmp( word, "Spell" ) )
 	    {

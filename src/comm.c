@@ -328,17 +328,20 @@ void game_loop_unix( int control )
 	    read_from_buffer( d );
 	    if ( d->incomm[0] != '\0' )
 	    {
+		char command[MAX_INPUT_LENGTH];
+
+		/* The command may free d, so be done with it first. */
+		strcpy( command, d->incomm );
+		d->incomm[0]	= '\0';
 		d->fcommand	= true;
 		stop_idling( d->character );
 
 		if (d->showstr_point)
-		    show_string(d,d->incomm);
+		    show_string(d,command);
 		else if ( d->connected == CON_PLAYING )
-		    interpret( d->character, d->incomm );
+		    interpret( d->character, command );
 		else
-		    nanny( d, d->incomm );
-
-		d->incomm[0]	= '\0';
+		    nanny( d, command );
 	    }
 	}
 
@@ -348,6 +351,7 @@ void game_loop_unix( int control )
 	 * Autonomous game motion.
 	 */
 	update_handler( );
+	free_extracted( );
 
 
 
@@ -550,10 +554,13 @@ void close_socket( DESCRIPTOR_DATA *dclose )
 	sprintf( log_buf, "Closing link to %s.", ch->name );
 	log_string( log_buf );
 	/* cut down on wiznet spam when rebooting */
-	if ( dclose->connected == CON_PLAYING && !merc_down)
+	if ( dclose->connected == CON_PLAYING )
 	{
-	    act( "$n has lost $s link.", ch, NULL, NULL, TO_ROOM );
-	    wiznet("Net death has claimed $N.",ch,NULL,WIZ_LINKS,0,0);
+	    if ( !merc_down )
+	    {
+		act( "$n has lost $s link.", ch, NULL, NULL, TO_ROOM );
+		wiznet("Net death has claimed $N.",ch,NULL,WIZ_LINKS,0,0);
+	    }
 	    ch->desc = NULL;
 	}
 	else
@@ -1874,6 +1881,8 @@ void page_to_char( const char *txt, CHAR_DATA *ch )
 	return;
     }
 	
+    if (ch->desc->showstr_head)
+	free_mem(ch->desc->showstr_head,strlen(ch->desc->showstr_head) + 1);
     ch->desc->showstr_head = alloc_mem(strlen(txt) + 1);
     strcpy(ch->desc->showstr_head,txt);
     ch->desc->showstr_point = ch->desc->showstr_head;
@@ -1895,7 +1904,7 @@ void show_string(struct descriptor_data *d, char *input)
     {
 	if (d->showstr_head)
 	{
-	    free_mem(d->showstr_head,strlen(d->showstr_head));
+	    free_mem(d->showstr_head,strlen(d->showstr_head) + 1);
 	    d->showstr_head = 0;
 	}
     	d->showstr_point  = 0;
@@ -1924,7 +1933,7 @@ void show_string(struct descriptor_data *d, char *input)
 	    {
 		if (d->showstr_head)
 		{
-		    free_mem(d->showstr_head,strlen(d->showstr_head));
+		    free_mem(d->showstr_head,strlen(d->showstr_head) + 1);
 		    d->showstr_head = 0;
 		}
 		d->showstr_point  = 0;

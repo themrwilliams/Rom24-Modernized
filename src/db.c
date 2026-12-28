@@ -28,6 +28,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <malloc.h>
 #include <ctype.h>
 #include <time.h>
 #include <sys/time.h>
@@ -403,11 +404,14 @@ void load_helps( FILE *fp )
 
     for ( ; ; )
     {
-	pHelp		= alloc_perm( sizeof(*pHelp) );
-	pHelp->level	= fread_number( fp );
-	pHelp->keyword	= fread_string( fp );
-	if ( pHelp->keyword[0] == '$' )
+	int level	= fread_number( fp );
+	char *keyword	= fread_string( fp );
+
+	if ( keyword[0] == '$' )
 	    break;
+	pHelp		= alloc_perm( sizeof(*pHelp) );
+	pHelp->level	= level;
+	pHelp->keyword	= keyword;
 	pHelp->text	= fread_string( fp );
 
 	if ( !str_cmp( pHelp->keyword, "greeting" ) )
@@ -721,10 +725,12 @@ void load_shops( FILE *fp )
 	MOB_INDEX_DATA *pMobIndex;
 	int iTrade;
 
-	pShop			= alloc_perm( sizeof(*pShop) );
-	pShop->keeper		= fread_number( fp );
-	if ( pShop->keeper == 0 )
+	int keeper		= fread_number( fp );
+
+	if ( keeper == 0 )
 	    break;
+	pShop			= alloc_perm( sizeof(*pShop) );
+	pShop->keeper		= keeper;
 	for ( iTrade = 0; iTrade < MAX_TRADE; iTrade++ )
 	    pShop->buy_type[iTrade]	= fread_number( fp );
 	pShop->profit_buy	= fread_number( fp );
@@ -2098,6 +2104,25 @@ constexpr int MEM_HEADER = sizeof(void *);
 static_assert( sizeof(void *) >= sizeof(int) );
 
 /*
+ * Return the index of the free list for blocks of a size, header included,
+ *   or MAX_MEM_LIST if it is too large.
+ */
+static int mem_list( int sMem )
+{
+    int iList;
+
+    for ( iList = 0; iList < MAX_MEM_LIST; iList++ )
+    {
+	if ( sMem <= rgSizeList[iList] )
+	    break;
+    }
+
+    return iList;
+}
+
+
+
+/*
  * Allocate some ordinary memory,
  *   with the expectation of freeing it someday.
  */
@@ -2108,12 +2133,7 @@ void *alloc_mem( int sMem )
     int iList;
 
     sMem += MEM_HEADER;
-
-    for ( iList = 0; iList < MAX_MEM_LIST; iList++ )
-    {
-        if ( sMem <= rgSizeList[iList] )
-            break;
-    }
+    iList = mem_list( sMem );
 
     if ( iList == MAX_MEM_LIST )
     {
@@ -2121,6 +2141,13 @@ void *alloc_mem( int sMem )
         exit( 1 );
     }
 
+#ifdef SYSTEM_MALLOC
+    if ( ( pMem = malloc( sMem ) ) == NULL )
+    {
+	perror( "Alloc_mem" );
+	exit( 1 );
+    }
+#else
     if ( rgFreeList[iList] == NULL )
     {
         pMem              = alloc_perm( rgSizeList[iList] );
@@ -2130,6 +2157,7 @@ void *alloc_mem( int sMem )
         pMem              = rgFreeList[iList];
         rgFreeList[iList] = * ((void **) rgFreeList[iList]);
     }
+#endif
 
     magic = (int *) pMem;
     *magic = MAGIC_NUM;
@@ -2161,12 +2189,7 @@ void free_mem( void *pMem, int sMem )
 
     *magic = 0;
     sMem += MEM_HEADER;
-
-    for ( iList = 0; iList < MAX_MEM_LIST; iList++ )
-    {
-        if ( sMem <= rgSizeList[iList] )
-            break;
-    }
+    iList = mem_list( sMem );
 
     if ( iList == MAX_MEM_LIST )
     {
@@ -2174,8 +2197,15 @@ void free_mem( void *pMem, int sMem )
         exit( 1 );
     }
 
+#ifdef SYSTEM_MALLOC
+    /* The normal allocator would put this block on the wrong free list. */
+    if ( iList != mem_list( malloc_usable_size( pMem ) ) )
+	bug( "Free_mem: wrong size %d.", sMem - MEM_HEADER );
+    free( pMem );
+#else
     * ((void **) pMem) = rgFreeList[iList];
     rgFreeList[iList]  = pMem;
+#endif
 
     return;
 }
@@ -2188,8 +2218,10 @@ void free_mem( void *pMem, int sMem )
  */
 void *alloc_perm( int sMem )
 {
+#ifndef SYSTEM_MALLOC
     static char *pMemPerm;
     static int iMemPerm;
+#endif
     void *pMem;
 
     while ( sMem % sizeof(long) != 0 )
@@ -2200,6 +2232,13 @@ void *alloc_perm( int sMem )
 	exit( 1 );
     }
 
+#ifdef SYSTEM_MALLOC
+    if ( ( pMem = calloc( 1, sMem ) ) == NULL )
+    {
+	perror( "Alloc_perm" );
+	exit( 1 );
+    }
+#else
     if ( pMemPerm == NULL || iMemPerm + sMem > MAX_PERM_BLOCK )
     {
 	iMemPerm = 0;
@@ -2212,6 +2251,7 @@ void *alloc_perm( int sMem )
 
     pMem        = pMemPerm + iMemPerm;
     iMemPerm   += sMem;
+#endif
     nAllocPerm += 1;
     sAllocPerm += sMem;
     return pMem;

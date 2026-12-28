@@ -4,17 +4,13 @@ import gzip
 import re
 import time
 
-from harness import PASSWORD, PASSWORD_HASH, GameTest, player_file
+from harness import PASSWORD, PASSWORD_HASH, PET, GameTest, player_file
 
 BAG = "#O\nVnum 3010\nNest 0\nWt   7\nEnd\n\n"
 SWORD_IN_BAG = (
     "#O\nVnum 3022\nEnchanted\nNest 1\nName odd sword~\nShD  an odd sword~\n"
     "ExtF 64\nVal  1 3 7 3 0\nCost 99\nLev  20\nTime 33\n"
     "Affc 'reserved' 1 20 -1 2 18 0\nExDe odd~ Very\nodd.\n~\nEnd\n\n")
-PET = (
-    "#PET\nVnum 3090\nName kitten rex~\nLogO 1\nSex  1\n"
-    "HMV  20 20 100 100 100 100\nAct  AISa\nPos  8\nACs  90 90 90 90\n"
-    "Attr 11 11 11 11 11\nAMod 0 0 0 0 0\nEnd\n")
 
 
 class CharacterTest(GameTest):
@@ -104,6 +100,19 @@ class CharacterTest(GameTest):
         self.assertIn("denied access", client.expect_closed())
         self.assertEqual(path.read_bytes(), before)
         self.assertIn("unsupported player file (version 4", self.server.log())
+
+
+class QuitTest(GameTest):
+
+    def test_quit_during_a_second_login(self):
+        """Quitting drops another login that has not entered the game."""
+        first = self.server.login("Tester", level=5, pet=PET)
+        second = self.server.connect("Second")
+        second.send_line("Tester")
+        second.expect("Password: ")
+        first.quit()
+        second.expect_closed()
+        self.server.login("Tester")
 
 
 class PasswordTest(GameTest):

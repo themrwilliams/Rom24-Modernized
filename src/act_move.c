@@ -159,8 +159,8 @@ void move_char( CHAR_DATA *ch, int door, bool follow )
 	    }
 	}
 
-	move = movement_loss[UMIN(SECT_MAX-1, in_room->sector_type)]
-	     + movement_loss[UMIN(SECT_MAX-1, to_room->sector_type)]
+	move = movement_loss[URANGE(0, in_room->sector_type, SECT_MAX-1)]
+	     + movement_loss[URANGE(0, to_room->sector_type, SECT_MAX-1)]
 	     ;
 
         move /= 2;  /* i.e. the average */

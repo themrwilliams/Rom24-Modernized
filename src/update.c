@@ -620,6 +620,9 @@ void char_update( void )
 
 	ch_next = ch->next;
 
+	if ( !IS_VALID(ch) )	/* extracted earlier in this loop */
+	    continue;
+
         if ( ch->timer > 30 )
             ch_quit = ch;
 
@@ -820,6 +823,9 @@ void char_update( void )
     {
         ch_next = ch->next;
 
+	if (!IS_VALID(ch))
+	    continue;
+
 	if (ch->desc != NULL && ch->desc->descriptor % 30 == save_number)
 	{
 	    save_char_obj(ch);
@@ -853,6 +859,9 @@ void obj_update( void )
 	char *message;
 
 	obj_next = obj->next;
+
+	if ( !IS_VALID(obj) )	/* extracted earlier in this loop */
+	    continue;
 
 	/* go through affects and decrement */
         for ( paf = obj->affected; paf != NULL; paf = paf_next )

@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 import time
 import unittest
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -19,6 +20,12 @@ PASSWORD = "secret"
 PASSWORD_HASH = (
     "$y$j9T$yBAI3kYgQW1yQHyyTT7Aw."
     "$phi8oM/tbR7vCDJJZxi7.ApNjBNyLpw9tjGn9QbzSV2")
+
+# A kitten, for the pet field of a player file.
+PET = (
+    "#PET\nVnum 3090\nName kitten rex~\nLogO 1\nSex  1\n"
+    "HMV  20 20 100 100 100 100\nAct  AISa\nPos  8\nACs  90 90 90 90\n"
+    "Attr 11 11 11 11 11\nAMod 0 0 0 0 0\nEnd\n")
 
 # Files the server writes in area/; never copy a developer's own into a test.
 RUNTIME_FILES = shutil.ignore_patterns(
@@ -45,8 +52,10 @@ def player_file(name, level=1, room=3001, version=5, skills=(), objects="",
     """Return the text of a player file. The password is PASSWORD."""
     skill_lines = "".join(f"Sk 100 '{skill}'\n" for skill in skills)
     trust = f"Tru  {level}\n" if level > 51 else ""
+    # Quitting also disconnects every character with the same id.
+    player_id = zlib.crc32(name.encode()) >> 1
     return (
-        f"#PLAYER\nName {name}~\nId   1\nLogO {int(time.time())}\n"
+        f"#PLAYER\nName {name}~\nId   {player_id}\nLogO {int(time.time())}\n"
         f"Vers {version}\nProm <%hhp %mm %vmv> ~\nRace human~\nSex  1\nCla  0\n"
         f"Levl {level}\n{trust}Plyd 0\nNot  0 0 0 0 0\nScro 0\nRoom {room}\n"
         "HMV  1000 1000 1000 1000 1000 1000\nGold 1000\nSilv 1000\n"
@@ -266,7 +275,7 @@ class GameTest(unittest.TestCase):
     """Base class: gives each test a fresh server as self.server.
 
     After each test, fails if the server crashed, logged an unexpected BUG, or
-    reported undefined behavior (in a sanitizer build).
+    reported undefined behavior or a memory error (in a sanitizer build).
     """
 
     startup = False             # run the server through area/startup
@@ -285,7 +294,8 @@ class GameTest(unittest.TestCase):
         self.diagnostics = self._diagnostics(log)
         if code is not None and not self.may_exit:
             self.fail(f"server exited during the test with status {code}")
-        self.assertEqual(re.findall(r".*runtime error.*", log), [])
+        self.assertEqual(
+            re.findall(r".*(?:runtime error|ERROR: \w+Sanitizer).*", log), [])
         # The stock areas contain some mismatched exits.
         allowed = ("Fix_exits", *self.allowed_bugs)
         bugs = [bug for bug in re.findall(r"BUG: (.*)", log)
@@ -295,5 +305,10 @@ class GameTest(unittest.TestCase):
     def _diagnostics(self, log):
         parts = [f"--- {client.label} ---\n{client.transcript[-3000:]}"
                  for client in self.server.clients]
-        parts.append("--- server log ---\n" + "\n".join(log.splitlines()[-15:]))
+        lines = log.splitlines()
+        # A sanitizer report ends with a long dump; its start is what matters.
+        reports = [number for number, line in enumerate(lines)
+                   if "ERROR: AddressSanitizer" in line]
+        start = max(0, reports[0] - 10) if reports else max(0, len(lines) - 15)
+        parts.append("--- server log ---\n" + "\n".join(lines[start:start + 60]))
         return "\n".join(parts)

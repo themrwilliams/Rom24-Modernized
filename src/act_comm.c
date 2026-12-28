@@ -1431,7 +1431,9 @@ void do_quit( CHAR_DATA *ch, char *argument )
 	tch = d->original ? d->original : d->character;
 	if (tch && tch->id == id)
 	{
-	    extract_char(tch,true);
+	    /* a login in progress has not entered the game yet */
+	    if (d->connected == CON_PLAYING)
+		extract_char(tch,true);
 	    close_socket(d);
 	} 
     }

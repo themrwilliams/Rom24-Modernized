@@ -1796,6 +1796,14 @@ void obj_from_obj( OBJ_DATA *obj )
 
 
 /*
+ * Extracted characters and objects.  They are out of the game and no longer
+ * IS_VALID, but are not freed until free_extracted: the code that extracted
+ * them, or a loop above it, often still has a pointer to them.
+ */
+static CHAR_DATA *extracted_chars;
+static OBJ_DATA *extracted_objs;
+
+/*
  * Extract an obj from the world.
  */
 void extract_obj( OBJ_DATA *obj )
@@ -1841,7 +1849,10 @@ void extract_obj( OBJ_DATA *obj )
     }
 
     --obj->pIndexData->count;
-    free_obj(obj);
+
+    INVALIDATE(obj);
+    obj->next_extracted	= extracted_objs;
+    extracted_objs	= obj;
     return;
 }
 
@@ -1929,9 +1940,41 @@ void extract_char( CHAR_DATA *ch, bool fPull )
     }
 
     if ( ch->desc != NULL )
+    {
 	ch->desc->character = NULL;
-    free_char( ch );
+	ch->desc = NULL;
+    }
+
+    INVALIDATE(ch);
+    ch->next_extracted	= extracted_chars;
+    extracted_chars	= ch;
     return;
+}
+
+
+
+/*
+ * Free everything extracted since the last call.  Only call this when no
+ * other function can still be using a character or object.
+ */
+void free_extracted( void )
+{
+    CHAR_DATA *ch;
+    OBJ_DATA *obj;
+
+    while ( ( ch = extracted_chars ) != NULL )
+    {
+	extracted_chars = ch->next_extracted;
+	VALIDATE(ch);
+	free_char( ch );
+    }
+
+    while ( ( obj = extracted_objs ) != NULL )
+    {
+	extracted_objs = obj->next_extracted;
+	VALIDATE(obj);
+	free_obj( obj );
+    }
 }
 
 

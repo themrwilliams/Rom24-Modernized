@@ -1294,6 +1294,7 @@ struct	mob_index_data
  */
 struct	char_data
 {
+    CHAR_DATA *		next_extracted;	/* waiting to be freed */
     CHAR_DATA *		next;
     CHAR_DATA *		next_in_room;
     CHAR_DATA *		master;
@@ -1481,6 +1482,7 @@ struct	obj_index_data
  */
 struct	obj_data
 {
+    OBJ_DATA *		next_extracted;	/* waiting to be freed */
     OBJ_DATA *		next;
     OBJ_DATA *		next_content;
     OBJ_DATA *		contains;
@@ -2057,6 +2059,7 @@ void	obj_to_obj	( OBJ_DATA *obj, OBJ_DATA *obj_to );
 void	obj_from_obj	( OBJ_DATA *obj );
 void	extract_obj	( OBJ_DATA *obj );
 void	extract_char	( CHAR_DATA *ch, bool fPull );
+void	free_extracted	( void );
 CD *	get_char_room	( CHAR_DATA *ch, char *argument );
 CD *	get_char_world	( CHAR_DATA *ch, char *argument );
 OD *	get_obj_type	( OBJ_INDEX_DATA *pObjIndexData );

@@ -1,5 +1,30 @@
 # Worklog
 
+## 2026-12-28: Memory checking
+
+- `make sanitize` now also uses AddressSanitizer. It is built with
+  `SYSTEM_MALLOC`, which replaces ROM's allocator and free lists with plain
+  `malloc` and `free`, as they hide memory errors. The normal build still uses
+  ROM's own.
+- `extract_char` and `extract_obj` no longer free anything. They remove the
+  character or object from the game, and `free_extracted` frees it at the end of
+  the pulse. A lot of code uses a victim after killing it, or loops over a list
+  whose next entry may have been extracted. Such loops can test `IS_VALID`.
+- Fix uses of freed memory: every kill, commands that close their own
+  connection (`quit`, `shutdown`, `reboot`), and players at shutdown.
+- Fix leaks: the material of every mob and object, strings when loading a
+  character, and long output abandoned part way.
+- Fix the size `show_string` passes to `free_mem`.
+- Fix moving to or from the two stock rooms with terrain type -1 (1221 and
+  7426), which read outside the movement cost table.
+- Fix `quit` when another login for the same character is in progress.
+
+Possible bugs, not changed:
+
+- `check_assist` looks for a target with `vch->next`, which walks the whole game
+  from there, instead of `vch->next_in_room`.
+- `gate` cast on your own pet sends the pet to the temple.
+
 ## 2026-12-28: Password hashing
 
 - Hash passwords with yescrypt and a random salt, in the new `password.c`. The

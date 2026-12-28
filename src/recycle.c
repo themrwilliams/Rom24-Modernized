@@ -32,6 +32,17 @@
 #include "merc.h"
 #include "recycle.h"
 
+/*
+ * Put a freed structure on its free list, for new_* to use again.  With
+ * SYSTEM_MALLOC it is really freed, so that AddressSanitizer can detect any
+ * later use, and the free lists stay empty.
+ */
+#ifdef SYSTEM_MALLOC
+#define RECYCLE(item, list)	free(item)
+#else
+#define RECYCLE(item, list)	((item)->next = (list), (list) = (item))
+#endif
+
 /* stuff for recyling notes */
 NOTE_DATA *note_free;
 
@@ -62,8 +73,7 @@ void free_note(NOTE_DATA *note)
     free_string( note->sender  );
     INVALIDATE(note);
 
-    note->next = note_free;
-    note_free   = note;
+    RECYCLE(note, note_free);
 }
 
     
@@ -97,8 +107,7 @@ void free_ban(BAN_DATA *ban)
     free_string(ban->name);
     INVALIDATE(ban);
 
-    ban->next = ban_free;
-    ban_free = ban;
+    RECYCLE(ban, ban_free);
 }
 
 /* stuff for recycling descriptors */
@@ -129,9 +138,10 @@ void free_descriptor(DESCRIPTOR_DATA *d)
 
     free_string( d->host );
     free_mem( d->outbuf, d->outsize );
+    if (d->showstr_head)
+	free_mem( d->showstr_head, strlen(d->showstr_head) + 1 );
     INVALIDATE(d);
-    d->next = descriptor_free;
-    descriptor_free = d;
+    RECYCLE(d, descriptor_free);
 }
 
 /* stuff for recycling gen_data */
@@ -161,8 +171,7 @@ void free_gen_data(GEN_DATA *gen)
 
     INVALIDATE(gen);
 
-    gen->next = gen_data_free;
-    gen_data_free = gen;
+    RECYCLE(gen, gen_data_free);
 } 
 
 /* stuff for recycling extended descs */
@@ -195,8 +204,7 @@ void free_extra_descr(EXTRA_DESCR_DATA *ed)
     free_string(ed->description);
     INVALIDATE(ed);
     
-    ed->next = extra_descr_free;
-    extra_descr_free = ed;
+    RECYCLE(ed, extra_descr_free);
 }
 
 
@@ -229,8 +237,7 @@ void free_affect(AFFECT_DATA *af)
 	return;
 
     INVALIDATE(af);
-    af->next = affect_free;
-    affect_free = af;
+    RECYCLE(af, affect_free);
 }
 
 /* stuff for recycling objects */
@@ -280,10 +287,10 @@ void free_obj(OBJ_DATA *obj)
     free_string( obj->description );
     free_string( obj->short_descr );
     free_string( obj->owner     );
+    free_string( obj->material  );
     INVALIDATE(obj);
 
-    obj->next   = obj_free;
-    obj_free    = obj; 
+    RECYCLE(obj, obj_free);
 }
 
 
@@ -362,13 +369,12 @@ void free_char (CHAR_DATA *ch)
     free_string(ch->long_descr);
     free_string(ch->description);
     free_string(ch->prompt);
+    free_string(ch->material);
     free_note  (ch->pnote);
     free_pcdata(ch->pcdata);
 
-    ch->next = char_free;
-    char_free  = ch;
-
     INVALIDATE(ch);
+    RECYCLE(ch, char_free);
     return;
 }
 
@@ -407,8 +413,7 @@ void free_pcdata(PC_DATA *pcdata)
     free_string(pcdata->title);
     free_buf(pcdata->buffer);
     INVALIDATE(pcdata);
-    pcdata->next = pcdata_free;
-    pcdata_free = pcdata;
+    RECYCLE(pcdata, pcdata_free);
 
     return;
 }
@@ -495,8 +500,7 @@ void free_buf(BUFFER *buffer)
     buffer->state  = BUFFER_FREED;
     INVALIDATE(buffer);
 
-    buffer->next  = buf_free;
-    buf_free      = buffer;
+    RECYCLE(buffer, buf_free);
 }
 
 
