@@ -1,5 +1,11 @@
 # Worklog
 
+## 2026-12-28: README.md
+
+- `README.md` replaces the original READMEs, and covers building, testing and
+  debugging. The originals are in `doc/`, because the ROM license requires them
+  to stay. The Merc one has its original text again.
+
 ## 2026-12-28: Debugging
 
 - `make debug` builds an unoptimized server in `src/debug-build`, and `make gdb`
