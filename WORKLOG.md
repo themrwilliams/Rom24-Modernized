@@ -1,5 +1,13 @@
 # Worklog
 
+## 2026-12-28: No hostname lookups
+
+- Players are identified by IP address only. Looking up the host name of each
+  connection stopped the game until the lookup finished. `ban` therefore no
+  longer matches names, only addresses such as `203.0.113.7` or `203.0.113.*`.
+- `ban` with no `*` never matched anything, and with one at each end it compared
+  the wrong way round. Both now work.
+
 ## 2026-12-28: Use the system allocator
 
 - Replace ROM's allocator and the free lists in `recycle.c` with one function,

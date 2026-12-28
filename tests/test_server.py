@@ -4,7 +4,29 @@ import os
 import signal
 import subprocess
 
-from harness import TIMEOUT, GameTest, wait_until
+from harness import TIMEOUT, Client, GameTest, wait_until
+
+
+class BanTest(GameTest):
+    def check_ban(self, site, banned):
+        boss = self.server.login("Boss", level=60)
+        self.assertIn("127.0.0.1", boss.run("sockets"))
+        boss.run(f"ban {site} all")
+        client = Client(self.server.port, "visitor")
+        self.server.clients.append(client)
+        client.expect("site has been banned" if banned else "By what name")
+
+    def test_exact_address(self):
+        self.check_ban("127.0.0.1", True)
+
+    def test_range(self):
+        self.check_ban("127.0.*", True)
+
+    def test_part_of_an_address(self):
+        self.check_ban("*.0.0.*", True)
+
+    def test_similar_address_is_not_banned(self):
+        self.check_ban("127.0.0.10", False)
 
 
 class StartupTest(GameTest):

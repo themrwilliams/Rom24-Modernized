@@ -109,7 +109,7 @@ bool check_ban(char *site,int type)
 
 	if (IS_SET(pban->ban_flags,BAN_PREFIX) 
 	&&  IS_SET(pban->ban_flags,BAN_SUFFIX)  
-	&&  strstr(pban->name,host) != NULL)
+	&&  strstr(host,pban->name) != NULL)
 	    return true;
 
 	if (IS_SET(pban->ban_flags,BAN_PREFIX)
@@ -118,6 +118,11 @@ bool check_ban(char *site,int type)
 
 	if (IS_SET(pban->ban_flags,BAN_SUFFIX)
 	&&  !str_prefix(pban->name,host))
+	    return true;
+
+	if (!IS_SET(pban->ban_flags,BAN_PREFIX)
+	&&  !IS_SET(pban->ban_flags,BAN_SUFFIX)
+	&&  !str_cmp(pban->name,host))
 	    return true;
     }
 

@@ -829,8 +829,8 @@ the ban list, if the remover is of equal or higher level than the banner.
 
 A site may have all players, new players, or non-permitted players (set
 by editing the player file) banned, by changing the argument after the site.
-*s may be used to ban either by suffix (*.edu), prefix (labmac*), or 
-content (*andrews*), but be careful not to accidently lock out too many
+A site is an IP address, such as 203.0.113.7.  A * may be used at the end to
+ban a range (203.0.113.*), but be careful not to accidently lock out too many
 sites with a wildcard.  Bans do not save unless the permban command is used.
 ~
 

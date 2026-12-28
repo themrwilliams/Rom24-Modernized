@@ -71,8 +71,8 @@
  */
 
 #include <fcntl.h>
-#include <netdb.h>
 #include <netinet/in.h>
+#include <arpa/inet.h>
 #include <sys/socket.h>
 #include <arpa/telnet.h>
 const	char	echo_off_str	[] = { IAC, WILL, TELOPT_ECHO, '\0' };
@@ -437,7 +437,6 @@ void init_descriptor( int control )
     char buf[MAX_STRING_LENGTH];
     DESCRIPTOR_DATA *dnew;
     struct sockaddr_in sock;
-    struct hostent *from;
     int desc;
     socklen_t size;
 
@@ -477,21 +476,12 @@ void init_descriptor( int control )
     else
     {
 	/*
-	 * Would be nice to use inet_ntoa here but it takes a struct arg,
-	 * which ain't very compatible between gcc and system libraries.
+	 * Looking up the host name would stop the game until it finished.
 	 */
-	int addr;
-
-	addr = ntohl( sock.sin_addr.s_addr );
-	sprintf( buf, "%d.%d.%d.%d",
-	    ( addr >> 24 ) & 0xFF, ( addr >> 16 ) & 0xFF,
-	    ( addr >>  8 ) & 0xFF, ( addr       ) & 0xFF
-	    );
+	inet_ntop( AF_INET, &sock.sin_addr, buf, sizeof(buf) );
 	sprintf( log_buf, "Sock.sinaddr:  %s", buf );
 	log_string( log_buf );
-	from = gethostbyaddr( (char *) &sock.sin_addr,
-	    sizeof(sock.sin_addr), AF_INET );
-	dnew->host = str_dup( from ? from->h_name : buf );
+	dnew->host = str_dup( buf );
     }
 	
     /*
