@@ -252,6 +252,7 @@ void do_spells(CHAR_DATA *ch, char *argument)
     char arg[MAX_INPUT_LENGTH];
     char spell_list[LEVEL_HERO + 1][MAX_STRING_LENGTH];
     char spell_columns[LEVEL_HERO + 1];
+    char entry[64];
     int sn, level, min_lev = 1, max_lev = LEVEL_HERO, mana;
     bool fAll = false, found = false;
     char buf[MAX_STRING_LENGTH];
@@ -330,21 +331,21 @@ void do_spells(CHAR_DATA *ch, char *argument)
 	    found = true;
 	    level = skill_table[sn].skill_level[ch->class];
 	    if (ch->level < level)
-	    	sprintf(buf,"%-18s n/a      ", skill_table[sn].name);
+	    	snprintf(entry,sizeof(entry),"%-18s n/a      ", skill_table[sn].name);
 	    else
 	    {
 		mana = UMAX(skill_table[sn].min_mana,
 		    100/(2 + ch->level - level));
-	        sprintf(buf,"%-18s  %3d mana  ",skill_table[sn].name,mana);
+	        snprintf(entry,sizeof(entry),"%-18s  %3d mana  ",skill_table[sn].name,mana);
 	    }
  
 	    if (spell_list[level][0] == '\0')
-          	sprintf(spell_list[level],"\n\rLevel %2d: %s",level,buf);
+          	sprintf(spell_list[level],"\n\rLevel %2d: %s",level,entry);
 	    else /* append */
 	    {
           	if ( ++spell_columns[level] % 2 == 0)
 		    strcat(spell_list[level],"\n\r          ");
-          	strcat(spell_list[level],buf);
+          	strcat(spell_list[level],entry);
 	    }
 	}
     }
@@ -372,6 +373,7 @@ void do_skills(CHAR_DATA *ch, char *argument)
     char arg[MAX_INPUT_LENGTH];
     char skill_list[LEVEL_HERO + 1][MAX_STRING_LENGTH];
     char skill_columns[LEVEL_HERO + 1];
+    char entry[64];
     int sn, level, min_lev = 1, max_lev = LEVEL_HERO;
     bool fAll = false, found = false;
     char buf[MAX_STRING_LENGTH];
@@ -450,18 +452,18 @@ void do_skills(CHAR_DATA *ch, char *argument)
 	    found = true;
 	    level = skill_table[sn].skill_level[ch->class];
 	    if (ch->level < level)
-	    	sprintf(buf,"%-18s n/a      ", skill_table[sn].name);
+	    	snprintf(entry,sizeof(entry),"%-18s n/a      ", skill_table[sn].name);
 	    else
-	    	sprintf(buf,"%-18s %3d%%      ",skill_table[sn].name,
+	    	snprintf(entry,sizeof(entry),"%-18s %3d%%      ",skill_table[sn].name,
 		    ch->pcdata->learned[sn]);
  
 	    if (skill_list[level][0] == '\0')
-          	sprintf(skill_list[level],"\n\rLevel %2d: %s",level,buf);
+          	sprintf(skill_list[level],"\n\rLevel %2d: %s",level,entry);
 	    else /* append */
 	    {
           	if ( ++skill_columns[level] % 2 == 0)
 		    strcat(skill_list[level],"\n\r          ");
-          	strcat(skill_list[level],buf);
+          	strcat(skill_list[level],entry);
 	    }
 	}
     }

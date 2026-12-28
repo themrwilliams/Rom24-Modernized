@@ -78,3 +78,11 @@ class WorldTest(GameTest):
         client.expect("Hit Return to continue")
         client.send_line("")
         client.expect("University of Copenhagen")
+
+    def test_spell_and_skill_lists(self):
+        client = self.server.login(
+            "Tester", level=20, skills=["armor", "fireball", "dagger"])
+        spells = client.run("spells all")
+        self.assertRegex(spells, r"Level  \d: armor +\d+ mana")
+        self.assertRegex(spells, r"Level 22: fireball +n/a")
+        self.assertRegex(client.run("skills all"), r"Level  1: dagger +100%")
