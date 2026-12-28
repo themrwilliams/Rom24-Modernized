@@ -4,7 +4,7 @@ import gzip
 import re
 import time
 
-from harness import PASSWORD, GameTest, player_file
+from harness import PASSWORD, PASSWORD_HASH, GameTest, player_file
 
 BAG = "#O\nVnum 3010\nNest 0\nWt   7\nEnd\n\n"
 SWORD_IN_BAG = (
@@ -104,6 +104,60 @@ class CharacterTest(GameTest):
         self.assertIn("denied access", client.expect_closed())
         self.assertEqual(path.read_bytes(), before)
         self.assertIn("unsupported player file (version 4", self.server.log())
+
+
+class PasswordTest(GameTest):
+
+    def saved_hash(self, name):
+        text = self.server.player_path(name).read_text("latin-1")
+        return re.search(r"(?m)^Pass (.*)~$", text)[1]
+
+    def assert_rejected(self, name, password):
+        client = self.server.connect(name)
+        client.send_line(name)
+        client.expect("Password: ")
+        client.send_line(password)
+        self.assertIn("Wrong password", client.expect_closed())
+
+    def test_change_password(self):
+        """Every character counts, and the hash is salted yescrypt."""
+        password = "correct horse battery"
+        hashes = set()
+        for name in ("Alice", "Bob"):
+            client = self.server.login(name, level=5)
+            output = client.run(f"password {PASSWORD} '{password}'")
+            self.assertIn("Ok.", output)
+            client.quit()
+            hashes.add(self.saved_hash(name))
+        self.assertEqual(len(hashes), 2, "same password, same hash")
+        for value in hashes:
+            self.assertRegex(value, r"^\$y\$")
+
+        self.assert_rejected("Alice", PASSWORD)
+        self.assert_rejected("Alice", password[:-1])
+        self.assert_rejected("Alice", password[:8])
+        self.server.login("Alice", password=password)
+
+    def test_wrong_old_password_changes_nothing(self):
+        client = self.server.login("Tester", level=5)
+        client.send_line("password guess another")
+        client.expect("Wrong password")
+        self.assertEqual(self.saved_hash("Tester"), PASSWORD_HASH)
+
+    def test_mistyped_confirmation_asks_again(self):
+        client = self.server.connect("Newbie")
+        client.send_line("Newbie")
+        client.expect(r"\(Y/N\)\? ")
+        client.send_line("y")
+        client.expect("password for Newbie: ")
+        client.send_line("long password 1")
+        client.expect("retype password: ")
+        client.send_line("long password 2")
+        client.expect("Passwords don't match")
+        client.send_line("long password 3")
+        client.expect("retype password: ")
+        client.send_line("long password 3")
+        client.expect("What is your race")
 
 
 class RemovedFieldTest(GameTest):

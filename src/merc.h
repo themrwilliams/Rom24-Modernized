@@ -27,7 +27,6 @@
 
 
 
-#include <crypt.h>
 #include <stdlib.h>
 #include <unistd.h>
 
@@ -2106,6 +2105,10 @@ int	skill_lookup	( const char *name );
 bool	saves_spell	( int level, CHAR_DATA *victim, int dam_type );
 void	obj_cast_spell	( int sn, int level, CHAR_DATA *ch,
 				    CHAR_DATA *victim, OBJ_DATA *obj );
+/* password.c */
+const char *hash_password ( const char *password );
+bool	check_password	( const char *password, const char *hash );
+
 /* save.c */
 void	save_char_obj	( CHAR_DATA *ch );
 bool	load_char_obj	( DESCRIPTOR_DATA *d, char *name );

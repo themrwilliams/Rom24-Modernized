@@ -16,7 +16,9 @@ ROOT = Path(__file__).resolve().parent.parent
 ROM_BIN = Path(os.environ.get("ROM_BIN", ROOT / "src" / "rom")).resolve()
 TIMEOUT = 20            # seconds to wait for anything before failing
 PASSWORD = "secret"
-PASSWORD_HASH = "TeGI5pfzbOVGw"
+PASSWORD_HASH = (
+    "$y$j9T$yBAI3kYgQW1yQHyyTT7Aw."
+    "$phi8oM/tbR7vCDJJZxi7.ApNjBNyLpw9tjGn9QbzSV2")
 
 # Files the server writes in area/; never copy a developer's own into a test.
 RUNTIME_FILES = shutil.ignore_patterns(
@@ -225,14 +227,14 @@ class Server:
         client.expect(r"By what name do you wish to be known\? ")
         return client
 
-    def login(self, name, **fields):
+    def login(self, name, password=PASSWORD, **fields):
         """Log in, first creating the player file if fields are given."""
         if fields:
             self.add_player(name, **fields)
         client = self.connect(name)
         client.send_line(name)
         client.expect("Password: ")
-        client.send_line(PASSWORD)
+        client.send_line(password)
         client.enter_game()
         return client
 

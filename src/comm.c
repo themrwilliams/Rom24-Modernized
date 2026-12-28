@@ -1082,8 +1082,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
     char buf[MAX_STRING_LENGTH];
     char arg[MAX_INPUT_LENGTH];
     CHAR_DATA *ch;
-    char *pwdnew;
-    char *p;
+    const char *pwdnew;
     int iClass,race,i,weapon;
     bool fOld;
 
@@ -1183,7 +1182,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
     case CON_GET_OLD_PASSWORD:
 	write_to_buffer( d, "\n\r", 2 );
 
-	if ( strcmp( crypt( argument, ch->pcdata->pwd ), ch->pcdata->pwd ))
+	if ( !check_password( argument, ch->pcdata->pwd ) )
 	{
 	    write_to_buffer( d, "Wrong password.\n\r", 0 );
 	    close_socket( d );
@@ -1293,16 +1292,12 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 	    return;
 	}
 
-	pwdnew = crypt( argument, ch->name );
-	for ( p = pwdnew; *p != '\0'; p++ )
+	if ( ( pwdnew = hash_password( argument ) ) == NULL )
 	{
-	    if ( *p == '~' )
-	    {
-		write_to_buffer( d,
-		    "New password not acceptable, try again.\n\rPassword: ",
-		    0 );
-		return;
-	    }
+	    bug( "Nanny: cannot hash password.", 0 );
+	    write_to_buffer( d,
+		"New password not acceptable, try again.\n\rPassword: ", 0 );
+	    return;
 	}
 
 	free_string( ch->pcdata->pwd );
@@ -1314,7 +1309,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
     case CON_CONFIRM_NEW_PASSWORD:
 	write_to_buffer( d, "\n\r", 2 );
 
-	if ( strcmp( crypt( argument, ch->pcdata->pwd ), ch->pcdata->pwd ) )
+	if ( !check_password( argument, ch->pcdata->pwd ) )
 	{
 	    write_to_buffer( d, "Passwords don't match.\n\rRetype password: ",
 		0 );

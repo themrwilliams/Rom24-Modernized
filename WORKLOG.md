@@ -1,5 +1,17 @@
 # Worklog
 
+## 2026-12-28: Password hashing
+
+- Hash passwords with yescrypt and a random salt, in the new `password.c`. The
+  old DES hash ignored everything after the 8th character. Each check takes
+  about 12 ms, during which the game pauses.
+- There is no conversion from old hashes, as there are no existing players.
+
+## 2026-12-28: Spell and skill lists
+
+- Build each entry of `spells` and `skills` in a small bounded buffer. The old
+  one could not overflow in practice, but the sanitizer build warned about it.
+
 ## 2026-12-28: Remove aliases and prefixes
 
 - Remove the `alias`, `unalias` and `prefix` commands, `alias.c`, the alias help
