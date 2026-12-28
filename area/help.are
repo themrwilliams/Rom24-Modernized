@@ -709,9 +709,7 @@ Syntax: QUIT
 Syntax: SAVE
 
 SAVE saves your character and object.  The game saves your character every
-15 minutes regardless, and is the preferred method of saving.  Typing save
-will block all other command for about 20 seconds, so use it sparingly.
-(90+ players all typing save every 30 seconds just generated too much lag)
+15 minutes regardless, and is the preferred method of saving.
 
 Some objects, such as keys and potions, may not be saved.
 

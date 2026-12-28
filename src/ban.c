@@ -43,6 +43,7 @@ void save_bans(void)
     if ( ( fp = fopen( BAN_FILE, "w" ) ) == NULL )
     {
         perror( BAN_FILE );
+	return;
     }
 
     for (pban = ban_list; pban != NULL; pban = pban->next)

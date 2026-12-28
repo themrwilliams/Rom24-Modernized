@@ -8,6 +8,13 @@
   on every save, but never read it.
 - Remove the `rent` command and the name rules protecting "Alander".
 
+## 2026-12-28: Safer saving
+
+- Saving no longer crashes the server when a file cannot be opened. A failed
+  write, such as on a full disk, no longer replaces the player file; the player
+  is told instead. `save_char_obj` returns whether it worked.
+- The same crash is fixed in `save_bans` and `dump`.
+
 ## 2026-12-28: Memory checking
 
 - `make sanitize` now also uses AddressSanitizer. It is built with

@@ -1441,8 +1441,9 @@ void do_save( CHAR_DATA *ch, char *argument )
     if ( IS_NPC(ch) )
 	return;
 
-    save_char_obj( ch );
-    send_to_char("Saving. Remember that ROM has automatic saving now.\n\r", ch);
+    if ( save_char_obj( ch ) )
+	send_to_char("Saving. Remember that ROM has automatic saving now.\n\r",
+	    ch);
     return;
 }
 

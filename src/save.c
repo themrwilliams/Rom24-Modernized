@@ -100,13 +100,14 @@ void	fread_obj	( CHAR_DATA *ch,  FILE *fp );
  * Would be cool to save NPC's too for quest purposes,
  *   some of the infrastructure is provided.
  */
-void save_char_obj( CHAR_DATA *ch )
+bool save_char_obj( CHAR_DATA *ch )
 {
     char strsave[MAX_INPUT_LENGTH];
     FILE *fp;
+    bool failed;
 
     if ( IS_NPC(ch) )
-	return;
+	return true;
 
     if ( ch->desc != NULL && ch->desc->original != NULL )
 	ch = ch->desc->original;
@@ -114,8 +115,8 @@ void save_char_obj( CHAR_DATA *ch )
     sprintf( strsave, "%s%s", PLAYER_DIR, capitalize( ch->name ) );
     if ( ( fp = fopen( TEMP_FILE, "w" ) ) == NULL )
     {
-	bug( "Save_char_obj: fopen", 0 );
-	perror( strsave );
+	perror( TEMP_FILE );
+	failed = true;
     }
     else
     {
@@ -126,10 +127,27 @@ void save_char_obj( CHAR_DATA *ch )
 	if (ch->pet != NULL && ch->pet->in_room == ch->in_room)
 	    fwrite_pet(ch->pet,fp);
 	fprintf( fp, "#END\n" );
+
+	/* Only replace the old file with a complete new one. */
+	failed = ferror( fp );
+	if ( fclose( fp ) != 0 )
+	    failed = true;
+	if ( !failed && rename( TEMP_FILE, strsave ) != 0 )
+	    failed = true;
+	if ( failed )
+	{
+	    perror( strsave );
+	    unlink( TEMP_FILE );
+	}
     }
-    fclose( fp );
-    rename(TEMP_FILE,strsave);
-    return;
+
+    if ( failed )
+    {
+	bug( "Save_char_obj: could not save player file.", 0 );
+	send_to_char( "Your character could not be saved!  Tell an immortal.\n\r",
+	    ch );
+    }
+    return !failed;
 }
 
 

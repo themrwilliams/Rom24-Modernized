@@ -2379,7 +2379,11 @@ void do_dump( CHAR_DATA *ch, char *argument )
     int vnum,nMatch = 0;
 
     /* open file */
-    fp = fopen("mem.dmp","w");
+    if ((fp = fopen("mem.dmp","w")) == NULL)
+    {
+	perror("mem.dmp");
+	return;
+    }
 
     /* report use of data structures */
     
@@ -2470,7 +2474,11 @@ void do_dump( CHAR_DATA *ch, char *argument )
     fclose(fp);
 
     /* start printing out mobile data */
-    fp = fopen("mob.dmp","w");
+    if ((fp = fopen("mob.dmp","w")) == NULL)
+    {
+	perror("mob.dmp");
+	return;
+    }
 
     fprintf(fp,"\nMobile Analysis\n");
     fprintf(fp,  "---------------\n");
@@ -2486,7 +2494,11 @@ void do_dump( CHAR_DATA *ch, char *argument )
     fclose(fp);
 
     /* start printing out object data */
-    fp = fopen("obj.dmp","w");
+    if ((fp = fopen("obj.dmp","w")) == NULL)
+    {
+	perror("obj.dmp");
+	return;
+    }
 
     fprintf(fp,"\nObject Analysis\n");
     fprintf(fp,  "---------------\n");

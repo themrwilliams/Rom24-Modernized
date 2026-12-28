@@ -94,6 +94,32 @@ class CharacterTest(GameTest):
         self.assertIn("unsupported player file (version 4", self.server.log())
 
 
+class FailedSaveTest(GameTest):
+    allowed_bugs = ("Save_char_obj: could not save",)
+
+    def check_failed_save(self, block, unblock):
+        """Saving while blocked keeps the old file, and works again after."""
+        client = self.server.login("Tester", level=60)
+        path = self.server.player_path("Tester")
+        before = path.read_bytes()
+        temporary = self.server.root / "player" / "romtmp"
+        block(temporary)
+        self.assertIn("could not be saved", client.run("save"))
+        self.assertEqual(path.read_bytes(), before)
+        unblock(temporary)
+        self.assertIn("Saving.", client.run("save"))
+        self.assertNotEqual(path.read_bytes(), before)
+
+    def test_file_cannot_be_opened(self):
+        self.check_failed_save(lambda path: path.mkdir(),
+                               lambda path: path.rmdir())
+
+    def test_disk_is_full(self):
+        # The server removes the link itself when the write fails.
+        self.check_failed_save(lambda path: path.symlink_to("/dev/full"),
+                               lambda path: self.assertFalse(path.is_symlink()))
+
+
 class QuitTest(GameTest):
 
     def test_quit_during_a_second_login(self):

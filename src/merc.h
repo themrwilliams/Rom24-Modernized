@@ -2106,7 +2106,7 @@ const char *hash_password ( const char *password );
 bool	check_password	( const char *password, const char *hash );
 
 /* save.c */
-void	save_char_obj	( CHAR_DATA *ch );
+bool	save_char_obj	( CHAR_DATA *ch );
 bool	load_char_obj	( DESCRIPTOR_DATA *d, char *name );
 
 /* skills.c */
