@@ -1,5 +1,14 @@
 # Worklog
 
+## 2026-12-28: Fix donation pit timers and pet positions
+
+- `do_put`: `put all pit` checked whether the item could be taken, not the pit,
+  so it never set a decay timer. Donations made that way stayed forever, and
+  taking a temporary item back out made it permanent. It now matches
+  `put <item> pit`.
+- `fwrite_pet`: an assignment where a comparison was meant made a pet stand up
+  every time its owner was saved.
+
 ## 2026-12-28: Drop legacy formats
 
 - Remove the `#MOBOLD` and `#OBJOLD` area loaders and all code for old-format
@@ -17,9 +26,6 @@ Checked by loading and saving one player file (nested and enchanted objects, a
 pet, an alias, affects) with the old and new servers: the results were identical.
 
 Kept: the "old format" limits in `reset_area`, which several stock areas use.
-
-Possible bug, not changed: `fwrite_pet` assigns to `pet->position` where it
-should compare, so saving a character also makes their pet stand up.
 
 ## 2026-12-28: Remove legacy leftovers
 
@@ -85,10 +91,6 @@ All 41 `-Wall` warnings are fixed. None was hiding a visible gameplay bug.
   variables. The compiled code was identical before and after this group.
 - `violence_update` deliberately does not save `ch->next` before a fight: that
   mob may be killed and freed during the round.
-
-Possible bug, not changed: in `do_put`, `put <item> pit` checks whether the
-*container* can be taken, but `put all pit` checks the *item*, so the two give
-items different decay timers.
 
 ## 2026-12-28: Run from a fresh checkout
 
