@@ -2841,6 +2841,7 @@ void spell_frenzy(int sn, int level, CHAR_DATA *ch, void *vo,int target)
 void spell_gate( int sn, int level, CHAR_DATA *ch, void *vo,int target )
 {
     CHAR_DATA *victim;
+    ROOM_INDEX_DATA *location;
     bool gate_pet;
 
     if ( ( victim = get_char_world( ch, target_name ) ) == NULL
@@ -2865,11 +2866,13 @@ void spell_gate( int sn, int level, CHAR_DATA *ch, void *vo,int target )
 	gate_pet = true;
     else
 	gate_pet = false;
-    
+
+    location = victim->in_room;	/* the victim may be the pet, and move too */
+
     act("$n steps through a gate and vanishes.",ch,NULL,NULL,TO_ROOM);
     send_to_char("You step through a gate and vanish.\n\r",ch);
     char_from_room(ch);
-    char_to_room(ch,victim->in_room);
+    char_to_room(ch,location);
 
     act("$n has arrived through a gate.",ch,NULL,NULL,TO_ROOM);
     do_function(ch, &do_look, "auto");
@@ -2879,7 +2882,7 @@ void spell_gate( int sn, int level, CHAR_DATA *ch, void *vo,int target )
 	act("$n steps through a gate and vanishes.",ch->pet,NULL,NULL,TO_ROOM);
 	send_to_char("You step through a gate and vanish.\n\r",ch->pet);
 	char_from_room(ch->pet);
-	char_to_room(ch->pet,victim->in_room);
+	char_to_room(ch->pet,location);
 	act("$n has arrived through a gate.",ch->pet,NULL,NULL,TO_ROOM);
 	do_function(ch->pet, &do_look, "auto");
     }

@@ -1,5 +1,12 @@
 # Worklog
 
+## 2026-12-28: Fix gate and assisting mobs
+
+- `gate` cast on your own pet no longer sends the pet to the temple.
+- `check_assist`: mobs joining a fight searched the wrong list for a target, and
+  often found none. They now pick evenly from the group they are fighting, so
+  groups of mobs that help each other are more dangerous than before.
+
 ## 2026-12-28: Remove outdated internals
 
 - Remove `fpReserve`, which held a file open in case the system ran out.
@@ -33,12 +40,6 @@
 - Fix moving to or from the two stock rooms with terrain type -1 (1221 and
   7426), which read outside the movement cost table.
 - Fix `quit` when another login for the same character is in progress.
-
-Possible bugs, not changed:
-
-- `check_assist` looks for a target with `vch->next`, which walks the whole game
-  from there, instead of `vch->next_in_room`.
-- `gate` cast on your own pet sends the pet to the temple.
 
 ## 2026-12-28: Password hashing
 

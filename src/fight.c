@@ -151,13 +151,13 @@ void check_assist(CHAR_DATA *ch,CHAR_DATA *victim)
 		
 		    target = NULL;
 		    number = 0;
-		    for (vch = ch->in_room->people; vch; vch = vch->next)
+		    for (vch = ch->in_room->people; vch; vch = vch->next_in_room)
 		    {
 			if (can_see(rch,vch)
-			&&  is_same_group(vch,victim)
-			&&  number_range(0,number) == 0)
+			&&  is_same_group(vch,victim))
 			{
-			    target = vch;
+			    if (number_range(0,number) == 0)
+				target = vch;
 			    number++;
 			}
 		    }

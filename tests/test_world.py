@@ -4,6 +4,7 @@ import re
 
 from harness import PET, GameTest
 
+VOID = 1                # no exits, so nothing wanders off
 TEMPLE = 3001
 BAKERY = 3009
 ALTAR = 3054            # has the donation pit
@@ -68,6 +69,26 @@ class WorldTest(GameTest):
         client = self.server.login("Tester", level=20, skills=["armor"])
         self.assertIn("protecting you", client.run("cast armor"))
         self.assertIn("armor", client.run("affects"))
+
+    def test_gate_to_own_pet(self):
+        client = self.server.login("Tester", level=60, room=BAKERY,
+                                   skills=["gate"], pet=PET)
+        # The pet can resist the spell.
+        for _ in range(10):
+            if "step through a gate" in client.run("cast gate rex"):
+                break
+        else:
+            self.fail("could not cast gate")
+        self.assertIn("kitten", client.run("look"))
+
+    def test_mobs_assist_when_arriving_after_a_player(self):
+        boss = self.server.login("Boss", level=60)
+        boss.run("load mob 9308", "load mob 9308")
+        player = self.server.login("Tester", level=30, room=VOID)
+        # The mobs are older than the player, but enter the room later.
+        boss.run(f"transfer andromeda {VOID}", f"transfer andromeda {VOID}")
+        player.send_line("kill andromeda")
+        player.expect("Andromeda screams and attacks", timeout=45)
 
     def test_buy_from_a_shop(self):
         client = self.server.login("Tester", level=5, room=BAKERY)
