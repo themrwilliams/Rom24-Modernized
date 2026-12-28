@@ -86,7 +86,6 @@ const	char 	go_ahead_str	[] = { IAC, GA, '\0' };
  */
 DESCRIPTOR_DATA *   descriptor_list;	/* All open descriptors		*/
 DESCRIPTOR_DATA *   d_next;		/* Next descriptor in loop	*/
-FILE *		    fpReserve;		/* Reserved file handle		*/
 bool		    merc_down;		/* Shutdown			*/
 bool		    wizlock;		/* Game is wizlocked		*/
 bool		    newlock;		/* Game is newlocked		*/
@@ -134,15 +133,6 @@ int main( int argc, char **argv )
     gettimeofday( &now_time, NULL );
     current_time 	= (time_t) now_time.tv_sec;
     strcpy( str_boot_time, ctime( &current_time ) );
-
-    /*
-     * Reserve one channel for our use.
-     */
-    if ( ( fpReserve = fopen( NULL_FILE, "r" ) ) == NULL )
-    {
-	perror( NULL_FILE );
-	exit( 1 );
-    }
 
     /*
      * Get the port number.
@@ -1691,10 +1681,6 @@ bool check_parse_name( char *name )
 	   return false;
     }
 	
-    if (str_cmp(capitalize(name),"Alander") && (!str_prefix("Alan",name)
-    || !str_suffix("Alander",name)))
-	return false;
-
     /*
      * Length restrictions.
      */

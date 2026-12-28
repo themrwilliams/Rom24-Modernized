@@ -2379,7 +2379,6 @@ void do_dump( CHAR_DATA *ch, char *argument )
     int vnum,nMatch = 0;
 
     /* open file */
-    fclose(fpReserve);
     fp = fopen("mem.dmp","w");
 
     /* report use of data structures */
@@ -2503,7 +2502,6 @@ void do_dump( CHAR_DATA *ch, char *argument )
 
     /* close file */
     fclose(fp);
-    fpReserve = fopen( NULL_FILE, "r" );
 }
 
 
@@ -2756,7 +2754,6 @@ void append_file( CHAR_DATA *ch, char *file, char *str )
     if ( IS_NPC(ch) || str[0] == '\0' )
 	return;
 
-    fclose( fpReserve );
     if ( ( fp = fopen( file, "a" ) ) == NULL )
     {
 	perror( file );
@@ -2769,7 +2766,6 @@ void append_file( CHAR_DATA *ch, char *file, char *str )
 	fclose( fp );
     }
 
-    fpReserve = fopen( NULL_FILE, "r" );
     return;
 }
 
@@ -2818,13 +2814,11 @@ void bug( const char *str, int param )
     sprintf( buf + strlen(buf), str, param );
     log_string( buf );
 /* RT removed due to bug-file spamming 
-    fclose( fpReserve );
     if ( ( fp = fopen( BUG_FILE, "a" ) ) != NULL )
     {
 	fprintf( fp, "%s\n", buf );
 	fclose( fp );
     }
-    fpReserve = fopen( NULL_FILE, "r" );
 */
 
     return;

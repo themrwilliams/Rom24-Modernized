@@ -216,7 +216,6 @@ DO_FUN	do_recall;
 DO_FUN	do_recho;
 DO_FUN	do_recite;
 DO_FUN	do_remove;
-DO_FUN	do_rent;
 DO_FUN	do_replay;
 DO_FUN	do_reply;
 DO_FUN	do_report;

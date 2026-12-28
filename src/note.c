@@ -168,7 +168,6 @@ void save_notes(int type)
 	    break;
     }
 
-    fclose( fpReserve );
     if ( ( fp = fopen( name, "w" ) ) == NULL )
     {
 	perror( name );
@@ -185,7 +184,6 @@ void save_notes(int type)
 	    fprintf( fp, "Text\n%s~\n",   pnote->text);
 	}
 	fclose( fp );
-	fpReserve = fopen( NULL_FILE, "r" );
    	return;
     }
 }
@@ -314,7 +312,6 @@ void append_note(NOTE_DATA *pnote)
 	last->next = pnote;
     }
 
-    fclose(fpReserve);
     if ( ( fp = fopen(name, "a" ) ) == NULL )
     {
         perror(name);
@@ -329,7 +326,6 @@ void append_note(NOTE_DATA *pnote)
         fprintf( fp, "Text\n%s~\n", pnote->text);
         fclose( fp );
     }
-    fpReserve = fopen( NULL_FILE, "r" );
 }
 
 bool is_note_to( CHAR_DATA *ch, NOTE_DATA *pnote )

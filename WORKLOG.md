@@ -1,5 +1,13 @@
 # Worklog
 
+## 2026-12-28: Remove outdated internals
+
+- Remove `fpReserve`, which held a file open in case the system ran out.
+- Remove loading of `.gz` player files, the only use of a shell command.
+- Remove the `gods/` directory. The game wrote a summary of each immortal there
+  on every save, but never read it.
+- Remove the `rent` command and the name rules protecting "Alander".
+
 ## 2026-12-28: Memory checking
 
 - `make sanitize` now also uses AddressSanitizer. It is built with

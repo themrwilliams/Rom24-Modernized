@@ -1,10 +1,9 @@
 """Creating, saving and loading characters."""
 
-import gzip
 import re
 import time
 
-from harness import PASSWORD, PASSWORD_HASH, PET, GameTest, player_file
+from harness import PASSWORD, PASSWORD_HASH, PET, GameTest
 
 BAG = "#O\nVnum 3010\nNest 0\nWt   7\nEnd\n\n"
 SWORD_IN_BAG = (
@@ -83,13 +82,6 @@ class CharacterTest(GameTest):
         client.quit()
         client = self.server.login("Tester")
         self.assertIn("Position: sleeping", client.run("stat mob rex"))
-
-    def test_compressed_player_file(self):
-        path = self.server.root / "player" / "Tester.gz"
-        path.write_bytes(gzip.compress(player_file("Tester", level=7).encode()))
-        client = self.server.login("Tester")
-        self.assertRegex(client.run("score"), r"level 7\b")
-        self.assertFalse(path.exists())
 
     def test_old_player_file_is_refused_and_untouched(self):
         self.server.add_player("Tester", version=4)

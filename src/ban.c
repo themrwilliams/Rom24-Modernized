@@ -40,7 +40,6 @@ void save_bans(void)
     FILE *fp;
     bool found = false;
 
-    fclose( fpReserve ); 
     if ( ( fp = fopen( BAN_FILE, "w" ) ) == NULL )
     {
         perror( BAN_FILE );
@@ -57,7 +56,6 @@ void save_bans(void)
      }
 
      fclose(fp);
-     fpReserve = fopen( NULL_FILE, "r" );
      if (!found)
 	unlink(BAN_FILE);
 }

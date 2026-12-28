@@ -28,7 +28,7 @@ if [[ ! -x ../src/rom ]]; then
     exit 1
 fi
 
-mkdir -p ../player ../gods ../log || exit 1
+mkdir -p ../player ../log || exit 1
 rm -f shutdown.txt
 
 # Stopping this script stops the server too.

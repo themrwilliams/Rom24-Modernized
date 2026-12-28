@@ -175,7 +175,7 @@ class Server:
             raise GameError(f"{ROM_BIN} not found; run 'make' in src first")
         self.root = Path(tempfile.mkdtemp(prefix="rom-test-"))
         shutil.copytree(ROOT / "area", self.root / "area", ignore=RUNTIME_FILES)
-        for name in ("player", "gods", "log", "src"):
+        for name in ("player", "log", "src"):
             (self.root / name).mkdir()
         # Not a copy: running a file just written by another thread can fail
         # with "Text file busy".
