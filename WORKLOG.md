@@ -1,5 +1,17 @@
 # Worklog
 
+## 2026-12-28: Integration tests
+
+- Add `tests/`, which plays a real server over a socket. Each test gets its own
+  server in a temporary directory. Needs only Python's standard library.
+- `make test` runs everything; `make test T=pit` runs tests whose names contain
+  "pit". `make sanitize` runs them on a build that reports undefined behavior.
+- Tests also fail if the server crashes or logs an unexpected `BUG`.
+- To add one, write a method in a `GameTest` class; see `tests/test_world.py`.
+  `Client.run` returns once the commands sent have finished, so tests should
+  not need to sleep.
+- Remove the 12 second delay after `save`. It protected 1990s disks from spam.
+
 ## 2026-12-28: Fix donation pit timers and pet positions
 
 - `do_put`: `put all pit` checked whether the item could be taken, not the pit,

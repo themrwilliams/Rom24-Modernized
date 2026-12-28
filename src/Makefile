@@ -4,22 +4,40 @@ CC      = gcc
 CFLAGS  = -std=gnu23 -Wall -O -g
 LDLIBS  = -lcrypt
 
-O_FILES = act_comm.o act_enter.o act_info.o act_move.o act_obj.o act_wiz.o \
+# Where object files and the server are built.
+BUILD   = .
+
+OBJECTS = act_comm.o act_enter.o act_info.o act_move.o act_obj.o act_wiz.o \
           alias.o ban.o comm.o const.o db.o db2.o effects.o fight.o flags.o \
           handler.o healer.o interp.o note.o lookup.o magic.o magic2.o \
           music.o recycle.o save.o scan.o skills.o special.o tables.o \
           update.o
 
-rom: $(O_FILES)
+O_FILES = $(addprefix $(BUILD)/,$(OBJECTS))
+
+$(BUILD)/rom: $(O_FILES)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(O_FILES) $(LDLIBS)
 
 # -MMD records which headers each object uses, so header edits trigger rebuilds.
-%.o: %.c Makefile
+$(BUILD)/%.o: %.c Makefile | $(BUILD)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c -o $@ $<
 
-clean:
-	rm -f rom $(O_FILES) $(O_FILES:.o=.d)
+$(BUILD):
+	mkdir -p $@
 
-.PHONY: clean
+# Run the integration tests in ../tests. To run some of them: make test T=pit
+test: $(BUILD)/rom
+	ROM_BIN=$(abspath $(BUILD)/rom) python3 ../tests/run.py $(T)
+
+# The same tests, on a build that reports undefined behavior.
+sanitize:
+	$(MAKE) test BUILD=sanitize-build \
+	    CFLAGS='-std=gnu23 -Wall -O1 -g -fsanitize=undefined'
+
+clean:
+	rm -f rom $(OBJECTS) $(OBJECTS:.o=.d)
+	rm -rf sanitize-build
+
+.PHONY: test sanitize clean
 
 -include $(O_FILES:.o=.d)

@@ -1,6 +1,8 @@
 *.o
 *.d
 /src/rom
+/src/sanitize-build/
+__pycache__/
 
 # Runtime data
 /player/*

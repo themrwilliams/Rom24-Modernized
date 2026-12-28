@@ -1,0 +1,80 @@
+"""Playing the game."""
+
+import re
+
+from harness import GameTest
+
+TEMPLE = 3001
+BAKERY = 3009
+ALTAR = 3054            # has the donation pit
+MONSTER_ROOM = 3714     # Mud School; has a weak monster
+
+
+class WorldTest(GameTest):
+
+    def timer(self, client, name):
+        return int(re.search(r"Timer: (-?\d+)",
+                             client.run(f"stat obj {name}"))[1])
+
+    def test_movement(self):
+        client = self.server.login("Tester", room=TEMPLE)
+        self.assertIn("altar", client.run("north").lower())
+        self.assertIn("Temple Of Mota", client.run("south", "look"))
+
+    def test_players_can_talk(self):
+        alice = self.server.login("Alice", room=TEMPLE)
+        bob = self.server.login("Bob", room=TEMPLE)
+        alice.run("say hello there")
+        bob.expect("Alice says? 'hello there'")
+        bob.run("tell alice hi yourself")
+        alice.expect("Bob tells you 'hi yourself'")
+
+    def test_kill_a_monster(self):
+        # Affects 18 and 19 are hit roll and damage roll, to keep this short.
+        client = self.server.login(
+            "Tester", level=20, room=MONSTER_ROOM,
+            extra="Affc 'bless' 0 20 500 100 18 0\n"
+                  "Affc 'bless' 0 20 500 100 19 0\n")
+        client.send_line("kill monster")
+        client.expect("monster is DEAD")
+        self.assertIn("corpse of the wimpy", client.run("look"))
+
+    def test_cast_a_spell(self):
+        client = self.server.login("Tester", level=20, skills=["armor"])
+        self.assertIn("protecting you", client.run("cast armor"))
+        self.assertIn("armor", client.run("affects"))
+
+    def test_buy_from_a_shop(self):
+        client = self.server.login("Tester", level=5, room=BAKERY)
+
+        def money():
+            gold, silver = re.search(
+                r"(\d+) gold, (\d+) silver", client.run("worth")).groups()
+            return int(silver) + 100 * int(gold)
+
+        before = money()
+        self.assertIn("You buy", client.run("buy bread"))
+        self.assertIn("bread", client.run("inventory"))
+        self.assertLess(money(), before)
+
+    def test_put_all_in_pit_sets_decay_timer(self):
+        client = self.server.login("Tester", level=60, room=ALTAR)
+        client.run("load obj 3022", "put all.long pit")
+        self.assertGreater(self.timer(client, "long"), 0)
+        client.run("get long pit")
+        self.assertEqual(self.timer(client, "long"), 0)
+
+    def test_pit_does_not_make_temporary_items_permanent(self):
+        client = self.server.login("Tester", level=60, room=ALTAR)
+        client.run("load obj 3060", "set obj jerkin timer 40",
+                   "put all.jerkin pit", "get jerkin pit")
+        # A game hour may pass during the test.
+        self.assertIn(self.timer(client, "jerkin"), (39, 40))
+
+    def test_long_output_is_paged(self):
+        client = self.server.login("Tester", level=5)
+        client.run("scroll 10")
+        client.send_line("help diku")
+        client.expect("Hit Return to continue")
+        client.send_line("")
+        client.expect("University of Copenhagen")
