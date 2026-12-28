@@ -1,5 +1,17 @@
 # Worklog
 
+## 2026-12-28: Safer text formatting
+
+- Chat, prompts, titles, notes, tells and log lines are now formatted without a
+  size limit, or cut off safely at the end of the array. Use `printf_to_char`
+  to send formatted text, `log_printf` to log it, and `bug_string` for bug
+  reports that include names. `log_buf` is gone.
+- The `%e` prompt code used memory it had not set in rooms with no exits. It now
+  shows `none`, as intended.
+- Long names could overflow the message logged for a death.
+- The normal build uses `_FORTIFY_SOURCE`: the C library stops the server if one
+  of the remaining `sprintf` or `strcat` calls would overflow its array.
+
 ## 2026-12-28: GLib hash tables
 
 - The mob, object and room prototypes are looked up by vnum in GLib hash tables

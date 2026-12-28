@@ -26,7 +26,7 @@ PASSWORD_HASH = (
 # A kitten, for the pet field of a player file.
 PET = (
     "#PET\nVnum 3090\nName kitten rex~\nLogO 1\nSex  1\n"
-    "HMV  20 20 100 100 100 100\nAct  AISa\nPos  8\nACs  90 90 90 90\n"
+    "HMV  20 20 100 100 100 100\nAct  AISa\nAfBy S\nPos  8\nACs  90 90 90 90\n"
     "Attr 11 11 11 11 11\nAMod 0 0 0 0 0\nEnd\n")
 
 # Files the server writes in area/; never copy a developer's own into a test.

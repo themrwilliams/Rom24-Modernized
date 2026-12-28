@@ -887,8 +887,7 @@ void do_prompt(CHAR_DATA *ch, char *argument)
  
    free_string( ch->prompt );
    ch->prompt = str_dup( buf );
-   sprintf(buf,"Prompt set to %s\n\r",ch->prompt );
-   send_to_char(buf,ch);
+   printf_to_char( ch, "Prompt set to %s\n\r",ch->prompt );
    return;
 }
 
@@ -2349,26 +2348,17 @@ void do_consider( CHAR_DATA *ch, char *argument )
 
 void set_title( CHAR_DATA *ch, char *title )
 {
-    char buf[MAX_STRING_LENGTH];
-
     if ( IS_NPC(ch) )
     {
 	bug( "Set_title: NPC.", 0 );
 	return;
     }
 
-    if ( title[0] != '.' && title[0] != ',' && title[0] != '!' && title[0] != '?' )
-    {
-	buf[0] = ' ';
-	strcpy( buf+1, title );
-    }
-    else
-    {
-	strcpy( buf, title );
-    }
-
     free_string( ch->pcdata->title );
-    ch->pcdata->title = str_dup( buf );
+    if ( title[0] != '.' && title[0] != ',' && title[0] != '!' && title[0] != '?' )
+	ch->pcdata->title = g_strconcat( " ", title, NULL );
+    else
+	ch->pcdata->title = str_dup( title );
     return;
 }
 

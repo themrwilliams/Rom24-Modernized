@@ -428,9 +428,11 @@ void interpret( CHAR_DATA *ch, char *argument )
     ||   fLogAll
     ||   cmd_table[cmd].log == LOG_ALWAYS )
     {
-	sprintf( log_buf, "Log %s: %s", ch->name, logline );
-	wiznet("$t",ch,log_buf,WIZ_SECURE,0,get_trust(ch));
-	log_string( log_buf );
+	char *entry = g_strdup_printf( "Log %s: %s", ch->name, logline );
+
+	wiznet("$t",ch,entry,WIZ_SECURE,0,get_trust(ch));
+	log_string( entry );
+	g_free( entry );
     }
 
     if ( ch->desc != NULL && ch->desc->snoop_by != NULL )
@@ -735,7 +737,6 @@ char *one_argument( char *argument, char *arg_first )
  */
 void do_commands( CHAR_DATA *ch, char *argument )
 {
-    char buf[MAX_STRING_LENGTH];
     int cmd;
     int col;
  
@@ -746,8 +747,7 @@ void do_commands( CHAR_DATA *ch, char *argument )
         &&   cmd_table[cmd].level <= get_trust( ch ) 
 	&&   cmd_table[cmd].show)
 	{
-	    sprintf( buf, "%-12s", cmd_table[cmd].name );
-	    send_to_char( buf, ch );
+	    printf_to_char( ch, "%-12s", cmd_table[cmd].name );
 	    if ( ++col % 6 == 0 )
 		send_to_char( "\n\r", ch );
 	}
@@ -760,7 +760,6 @@ void do_commands( CHAR_DATA *ch, char *argument )
 
 void do_wizhelp( CHAR_DATA *ch, char *argument )
 {
-    char buf[MAX_STRING_LENGTH];
     int cmd;
     int col;
  
@@ -771,8 +770,7 @@ void do_wizhelp( CHAR_DATA *ch, char *argument )
         &&   cmd_table[cmd].level <= get_trust( ch ) 
         &&   cmd_table[cmd].show)
 	{
-	    sprintf( buf, "%-12s", cmd_table[cmd].name );
-	    send_to_char( buf, ch );
+	    printf_to_char( ch, "%-12s", cmd_table[cmd].name );
 	    if ( ++col % 6 == 0 )
 		send_to_char( "\n\r", ch );
 	}

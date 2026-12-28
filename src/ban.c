@@ -245,8 +245,7 @@ void ban_site(CHAR_DATA *ch, char *argument, bool fPerm)
     pban->next  = ban_list;
     ban_list    = pban;
     save_bans();
-    sprintf(buf,"%s has been banned.\n\r",pban->name);
-    send_to_char( buf, ch );
+    printf_to_char( ch, "%s has been banned.\n\r",pban->name );
     return;
 }
 
@@ -263,7 +262,6 @@ void do_permban(CHAR_DATA *ch, char *argument)
 void do_allow( CHAR_DATA *ch, char *argument )                        
 {
     char arg[MAX_INPUT_LENGTH];
-    char buf[MAX_STRING_LENGTH];
     BAN_DATA *prev;
     BAN_DATA *curr;
 
@@ -292,8 +290,7 @@ void do_allow( CHAR_DATA *ch, char *argument )
                 prev->next = curr->next;
 
             free_ban(curr);
-	    sprintf(buf,"Ban on %s lifted.\n\r",arg);
-            send_to_char( buf, ch );
+	    printf_to_char( ch, "Ban on %s lifted.\n\r",arg );
 	    save_bans();
             return;
         }

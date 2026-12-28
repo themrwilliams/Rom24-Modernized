@@ -9,6 +9,7 @@ TEMPLE = 3001
 BAKERY = 3009
 ALTAR = 3054            # has the donation pit
 JUKEBOX = 3200
+LONG_NAME = 8007        # "Corner of Ed Hilldreth Memorial Parkway and Megway"
 BAD_TERRAIN = 7426      # its terrain type is -1
 MONSTER_ROOM = 3714     # Mud School; has a weak monster
 
@@ -18,6 +19,29 @@ class WorldTest(GameTest):
     def timer(self, client, name):
         return int(re.search(r"Timer: (-?\d+)",
                              client.run(f"stat obj {name}"))[1])
+
+    def test_prompt_codes(self):
+        client = self.server.login("Tester", level=60, room=VOID)
+        client.run("prompt [%h/%H %e %R %%]")
+        self.assertIn("[1000/1000 none 1 %] ", client.run("look"))
+        client.run("goto 3001", "prompt [%e]")
+        self.assertRegex(client.run("look"), r"\[[NESWUD]+\] ")
+        client.run("goto 1", "prompt " + "%r" * 25)
+        self.assertIn("The Void" * 25, client.run("look"))
+
+    def test_percent_and_dollar_in_text(self):
+        boss = self.server.login("Boss", level=60, room=VOID)
+        player = self.server.login("Tester", level=20, room=VOID)
+        text = "100%s %n %d $n $$ 50%"
+        for command in ("say", "gossip", "music", "tell boss"):
+            player.send_line(f"{command} {text}")
+            boss.expect(re.escape(text))
+        player.run("title " + text)
+        self.assertIn(text, boss.run("who"))
+        player.run("log")
+        boss.run("log tester")
+        player.run("say " + text)
+        self.assertIn(f"Log Tester: say {text}", self.server.log())
 
     def test_prompts_end_with_go_ahead(self):
         client = self.server.login("Tester", level=5)
@@ -189,7 +213,7 @@ class WorldTest(GameTest):
         self.assertRegex(client.run("skills all"), r"Level  1: dagger +100%")
 
 
-class LongOutputTest(GameTest):
+class LongTextTest(GameTest):
     pulse_ms = 2            # these need a lot of commands
 
     def test_very_long_list_without_paging(self):
@@ -219,3 +243,15 @@ class LongOutputTest(GameTest):
         self.assertIn("Boss tells you 'first'", output)
         self.assertIn(output.count("Boss tells you"), range(50, 90))
         self.assertIn("no tells", player.run("replay"))
+
+    def test_long_names_in_a_death(self):
+        boss = self.server.login("Boss", level=60, room=LONG_NAME)
+        victim, killer = "v" * 230, "k" * 230
+        boss.run("holylight", "wiznet on", "wiznet mobdeaths",
+                 "load mob 9308", "string mob andromeda name v",
+                 "string mob v short " + victim,
+                 "load mob 9308", "string mob andromeda name k",
+                 "string mob k short " + killer,
+                 "set char k level 60", "set char k str 25")
+        boss.send_line("force k kill v")
+        boss.expect(f"(?i){victim} got toasted by {killer} at Corner of Ed Hilldreth")

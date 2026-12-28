@@ -430,7 +430,6 @@ void do_smote(CHAR_DATA *ch, char *argument )
 
 void do_bamfin( CHAR_DATA *ch, char *argument )
 {
-    char buf[MAX_STRING_LENGTH];
 
     if ( !IS_NPC(ch) )
     {
@@ -438,8 +437,7 @@ void do_bamfin( CHAR_DATA *ch, char *argument )
 
 	if (argument[0] == '\0')
 	{
-	    sprintf(buf,"Your poofin is %s\n\r",ch->pcdata->bamfin);
-	    send_to_char(buf,ch);
+	    printf_to_char( ch, "Your poofin is %s\n\r",ch->pcdata->bamfin );
 	    return;
 	}
 
@@ -452,15 +450,13 @@ void do_bamfin( CHAR_DATA *ch, char *argument )
 	free_string( ch->pcdata->bamfin );
 	ch->pcdata->bamfin = str_dup( argument );
 
-        sprintf(buf,"Your poofin is now %s\n\r",ch->pcdata->bamfin);
-        send_to_char(buf,ch);
+        printf_to_char( ch, "Your poofin is now %s\n\r",ch->pcdata->bamfin );
     }
     return;
 }
 
 void do_bamfout( CHAR_DATA *ch, char *argument )
 {
-    char buf[MAX_STRING_LENGTH];
  
     if ( !IS_NPC(ch) )
     {
@@ -468,8 +464,7 @@ void do_bamfout( CHAR_DATA *ch, char *argument )
  
         if (argument[0] == '\0')
         {
-            sprintf(buf,"Your poofout is %s\n\r",ch->pcdata->bamfout);
-            send_to_char(buf,ch);
+            printf_to_char( ch, "Your poofout is %s\n\r",ch->pcdata->bamfout );
             return;
         }
  
@@ -482,8 +477,7 @@ void do_bamfout( CHAR_DATA *ch, char *argument )
         free_string( ch->pcdata->bamfout );
         ch->pcdata->bamfout = str_dup( argument );
  
-        sprintf(buf,"Your poofout is now %s\n\r",ch->pcdata->bamfout);
-        send_to_char(buf,ch);
+        printf_to_char( ch, "Your poofout is now %s\n\r",ch->pcdata->bamfout );
     }
     return;
 }
@@ -4090,14 +4084,13 @@ void do_rset( CHAR_DATA *ch, char *argument )
 
 void do_sockets( CHAR_DATA *ch, char *argument )
 {
-    char buf[2 * MAX_STRING_LENGTH];
-    char buf2[MAX_STRING_LENGTH];
+    GString *output;
     char arg[MAX_INPUT_LENGTH];
     DESCRIPTOR_DATA *d;
     int count;
 
     count	= 0;
-    buf[0]	= '\0';
+    output	= g_string_new( NULL );
 
     one_argument(argument,arg);
     for ( d = descriptor_list; d != NULL; d = d->next )
@@ -4107,7 +4100,7 @@ void do_sockets( CHAR_DATA *ch, char *argument )
 			   || (d->original && is_name(arg,d->original->name))))
 	{
 	    count++;
-	    sprintf( buf + strlen(buf), "[%3d %2d] %s@%s\n\r",
+	    g_string_append_printf( output, "[%3d %2d] %s@%s\n\r",
 		d->descriptor,
 		d->connected,
 		d->original  ? d->original->name  :
@@ -4119,12 +4112,13 @@ void do_sockets( CHAR_DATA *ch, char *argument )
     if (count == 0)
     {
 	send_to_char("No one by that name is connected.\n\r",ch);
+	g_string_free( output, true );
 	return;
     }
 
-    sprintf( buf2, "%d user%s\n\r", count, count == 1 ? "" : "s" );
-    strcat(buf,buf2);
-    page_to_char( buf, ch );
+    g_string_append_printf( output, "%d user%s\n\r", count, count == 1 ? "" : "s" );
+    page_to_char( output->str, ch );
+    g_string_free( output, true );
     return;
 }
 

@@ -1841,7 +1841,6 @@ extern		OBJ_DATA	  *	object_list;
 extern		time_t			current_time;
 extern		bool			fLogAll;
 extern		KILL_DATA		kill_table	[];
-extern		char			log_buf		[];
 extern		TIME_INFO_DATA		time_info;
 extern		WEATHER_DATA		weather_info;
 
@@ -1920,6 +1919,8 @@ void	close_socket	( DESCRIPTOR_DATA *dclose );
 void	write_to_buffer	( DESCRIPTOR_DATA *d, const char *txt,
 			    int length );
 void	send_to_char	( const char *txt, CHAR_DATA *ch );
+void	printf_to_char	( CHAR_DATA *ch, const char *format, ... )
+			    G_GNUC_PRINTF( 2, 3 );
 void	page_to_char	( const char *txt, CHAR_DATA *ch );
 void	act_new		( const char *format, CHAR_DATA *ch, 
 			    const void *arg1, const void *arg2, int type,
@@ -1964,7 +1965,9 @@ bool	str_suffix	( const char *astr, const char *bstr );
 char *	capitalize	( const char *str );
 void	append_file	( CHAR_DATA *ch, char *file, char *str );
 void	bug		( const char *str, int param );
+void	bug_string	( const char *str );
 void	log_string	( const char *str );
+void	log_printf	( const char *format, ... ) G_GNUC_PRINTF( 1, 2 );
 void	tail_chain	( void );
 
 /* effect.c */

@@ -1,7 +1,8 @@
 # ROM 2.4 - builds on 64-bit Linux with GNU make and GCC.
 
 CC      = gcc
-CFLAGS  = -std=gnu23 -Wall -O -g
+# _FORTIFY_SOURCE stops the server if a C string function would overflow an array.
+CFLAGS  = -std=gnu23 -Wall -O -g -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3
 LDLIBS  = -lcrypt $(shell pkg-config --libs glib-2.0)
 
 GLIB_CFLAGS := $(shell pkg-config --cflags glib-2.0)

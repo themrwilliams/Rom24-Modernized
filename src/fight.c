@@ -846,15 +846,16 @@ bool damage(CHAR_DATA *ch,CHAR_DATA *victim,int dam,int dt,int dam_type,
      */
     if ( victim->position == POS_DEAD )
     {
+	char *death;
+
 	group_gain( ch, victim );
 
 	if ( !IS_NPC(victim) )
 	{
-	    sprintf( log_buf, "%s killed by %s at %d",
+	    log_printf( "%s killed by %s at %d",
 		victim->name,
 		(IS_NPC(ch) ? ch->short_descr : ch->name),
 		ch->in_room->vnum );
-	    log_string( log_buf );
 
 	    /*
 	     * Dying penalty:
@@ -866,15 +867,16 @@ bool damage(CHAR_DATA *ch,CHAR_DATA *victim,int dam,int dt,int dam_type,
 			         * victim->level - victim->exp)/3) + 50 );
 	}
 
-        sprintf( log_buf, "%s got toasted by %s at %s [room %d]",
+        death = g_strdup_printf( "%s got toasted by %s at %s [room %d]",
             (IS_NPC(victim) ? victim->short_descr : victim->name),
             (IS_NPC(ch) ? ch->short_descr : ch->name),
             ch->in_room->name, ch->in_room->vnum);
  
         if (IS_NPC(victim))
-            wiznet("$t",NULL,log_buf,WIZ_MOBDEATHS,0,0);
+            wiznet("$t",NULL,death,WIZ_MOBDEATHS,0,0);
         else
-            wiznet("$t",NULL,log_buf,WIZ_DEATHS,0,0);
+            wiznet("$t",NULL,death,WIZ_DEATHS,0,0);
+        g_free( death );
 
 	raw_kill( victim );
         /* dump the flags */
@@ -1200,9 +1202,9 @@ void check_killer( CHAR_DATA *ch, CHAR_DATA *victim )
 	{
 	    char buf[MAX_STRING_LENGTH];
 
-	    sprintf( buf, "Check_killer: %s bad AFF_CHARM",
+	    snprintf( buf, sizeof(buf), "Check_killer: %s bad AFF_CHARM",
 		IS_NPC(ch) ? ch->short_descr : ch->name );
-	    bug( buf, 0 );
+	    bug_string( buf );
 	    affect_strip( ch, gsn_charm_person );
 	    REMOVE_BIT( ch->affected_by, AFF_CHARM );
 	    return;

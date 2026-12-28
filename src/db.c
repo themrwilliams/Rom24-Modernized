@@ -25,6 +25,7 @@
 *	ROM license, in the file Rom24/doc/rom.license			   *
 ***************************************************************************/
 
+#include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -56,7 +57,6 @@ SHOP_DATA *		shop_last;
 
 CHAR_DATA *		char_list;
 char *			help_greeting;
-char			log_buf		[2*MAX_INPUT_LENGTH];
 KILL_DATA		kill_table	[MAX_LEVEL];
 OBJ_DATA *		object_list;
 TIME_INFO_DATA		time_info;
@@ -836,7 +836,7 @@ void fix_exits( void )
 		    to_room->vnum,    rev_dir[door],
 		    (pexit_rev->u1.to_room == NULL)
 			? 0 : pexit_rev->u1.to_room->vnum );
-		bug( buf, 0 );
+		bug_string( buf );
 	    }
 	}
     }
@@ -2622,6 +2622,18 @@ void bug( const char *str, int param )
 {
     char buf[MAX_STRING_LENGTH];
 
+    snprintf( buf, sizeof(buf), str, param );
+    bug_string( buf );
+}
+
+
+
+/*
+ * Reports a bug without treating the text as a format, for text that includes
+ * names.
+ */
+void bug_string( const char *str )
+{
     if ( fpArea != NULL )
     {
 	int iLine;
@@ -2643,8 +2655,7 @@ void bug( const char *str, int param )
 	    fseek( fpArea, iChar, 0 );
 	}
 
-	sprintf( buf, "[*****] FILE: %s LINE: %d", strArea, iLine );
-	log_string( buf );
+	log_printf( "[*****] FILE: %s LINE: %d", strArea, iLine );
 /* RT removed because we don't want bugs shutting the mud 
 	if ( ( fp = fopen( "shutdown.txt", "a" ) ) != NULL )
 	{
@@ -2654,9 +2665,7 @@ void bug( const char *str, int param )
 */
     }
 
-    strcpy( buf, "[*****] BUG: " );
-    sprintf( buf + strlen(buf), str, param );
-    log_string( buf );
+    log_printf( "[*****] BUG: %s", str );
 /* RT removed due to bug-file spamming 
     if ( ( fp = fopen( BUG_FILE, "a" ) ) != NULL )
     {
@@ -2681,6 +2690,24 @@ void log_string( const char *str )
     strtime[strlen(strtime)-1] = '\0';
     fprintf( stderr, "%s :: %s\n", strtime, str );
     return;
+}
+
+
+
+/*
+ * Like printf, but to the log. The text can be any length.
+ */
+void log_printf( const char *format, ... )
+{
+    va_list args;
+    char *txt;
+
+    va_start( args, format );
+    txt = g_strdup_vprintf( format, args );
+    va_end( args );
+
+    log_string( txt );
+    g_free( txt );
 }
 
 

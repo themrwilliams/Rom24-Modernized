@@ -59,7 +59,7 @@ void do_delete( CHAR_DATA *ch, char *argument)
 	}
 	else
 	{
-    	    sprintf( strsave, "%s%s", PLAYER_DIR, capitalize( ch->name ) );
+    	    snprintf( strsave, sizeof(strsave), "%s%s", PLAYER_DIR, capitalize( ch->name ) );
 	    wiznet("$N turns $Mself into line noise.",ch,NULL,0,0,0);
 	    stop_fighting(ch,true);
 	    do_function(ch, &do_quit, "");
@@ -87,7 +87,6 @@ void do_delete( CHAR_DATA *ch, char *argument)
 
 void do_channels( CHAR_DATA *ch, char *argument)
 {
-    char buf[MAX_STRING_LENGTH];
 
     /* lists all channels and their status */
     send_to_char("   channel     status\n\r",ch);
@@ -166,8 +165,7 @@ void do_channels( CHAR_DATA *ch, char *argument)
     {
 	if (ch->lines)
 	{
-	    sprintf(buf,"You display %d lines of scroll.\n\r",ch->lines+2);
-	    send_to_char(buf,ch);
+	    printf_to_char( ch, "You display %d lines of scroll.\n\r",ch->lines+2 );
  	}
 	else
 	    send_to_char("Scroll buffering is off.\n\r",ch);
@@ -175,8 +173,7 @@ void do_channels( CHAR_DATA *ch, char *argument)
 
     if (ch->prompt != NULL)
     {
-	sprintf(buf,"Your current prompt is: %s\n\r",ch->prompt);
-	send_to_char(buf,ch);
+	printf_to_char( ch, "Your current prompt is: %s\n\r",ch->prompt );
     }
 
     if (IS_SET(ch->comm,COMM_NOSHOUT))
@@ -263,7 +260,6 @@ void do_replay (CHAR_DATA *ch, char *argument)
 /* RT auction rewritten in ROM style */
 void do_auction( CHAR_DATA *ch, char *argument )
 {
-    char buf[MAX_STRING_LENGTH];
     DESCRIPTOR_DATA *d;
 
     if (argument[0] == '\0' )
@@ -296,8 +292,7 @@ void do_auction( CHAR_DATA *ch, char *argument )
 	REMOVE_BIT(ch->comm,COMM_NOAUCTION);
     }
 
-    sprintf( buf, "You auction '%s'\n\r", argument );
-    send_to_char( buf, ch );
+    printf_to_char( ch, "You auction '%s'\n\r", argument );
     for ( d = descriptor_list; d != NULL; d = d->next )
     {
 	CHAR_DATA *victim;
@@ -318,7 +313,6 @@ void do_auction( CHAR_DATA *ch, char *argument )
 /* RT chat replaced with ROM gossip */
 void do_gossip( CHAR_DATA *ch, char *argument )
 {
-    char buf[MAX_STRING_LENGTH];
     DESCRIPTOR_DATA *d;
  
     if (argument[0] == '\0' )
@@ -351,8 +345,7 @@ void do_gossip( CHAR_DATA *ch, char *argument )
 
       REMOVE_BIT(ch->comm,COMM_NOGOSSIP);
  
-      sprintf( buf, "You gossip '%s'\n\r", argument );
-      send_to_char( buf, ch );
+      printf_to_char( ch, "You gossip '%s'\n\r", argument );
       for ( d = descriptor_list; d != NULL; d = d->next )
       {
         CHAR_DATA *victim;
@@ -373,7 +366,6 @@ void do_gossip( CHAR_DATA *ch, char *argument )
 
 void do_grats( CHAR_DATA *ch, char *argument )
 {
-    char buf[MAX_STRING_LENGTH];
     DESCRIPTOR_DATA *d;
  
     if (argument[0] == '\0' )
@@ -406,8 +398,7 @@ void do_grats( CHAR_DATA *ch, char *argument )
  
       REMOVE_BIT(ch->comm,COMM_NOGRATS);
  
-      sprintf( buf, "You grats '%s'\n\r", argument );
-      send_to_char( buf, ch );
+      printf_to_char( ch, "You grats '%s'\n\r", argument );
       for ( d = descriptor_list; d != NULL; d = d->next )
       {
         CHAR_DATA *victim;
@@ -428,7 +419,6 @@ void do_grats( CHAR_DATA *ch, char *argument )
 
 void do_quote( CHAR_DATA *ch, char *argument )
 {
-    char buf[MAX_STRING_LENGTH];
     DESCRIPTOR_DATA *d;
  
     if (argument[0] == '\0' )
@@ -461,8 +451,7 @@ void do_quote( CHAR_DATA *ch, char *argument )
  
       REMOVE_BIT(ch->comm,COMM_NOQUOTE);
  
-      sprintf( buf, "You quote '%s'\n\r", argument );
-      send_to_char( buf, ch );
+      printf_to_char( ch, "You quote '%s'\n\r", argument );
       for ( d = descriptor_list; d != NULL; d = d->next )
       {
         CHAR_DATA *victim;
@@ -484,7 +473,6 @@ void do_quote( CHAR_DATA *ch, char *argument )
 /* RT question channel */
 void do_question( CHAR_DATA *ch, char *argument )
 {
-    char buf[MAX_STRING_LENGTH];
     DESCRIPTOR_DATA *d;
  
     if (argument[0] == '\0' )
@@ -516,8 +504,7 @@ void do_question( CHAR_DATA *ch, char *argument )
  
         REMOVE_BIT(ch->comm,COMM_NOQUESTION);
  
-      sprintf( buf, "You question '%s'\n\r", argument );
-      send_to_char( buf, ch );
+      printf_to_char( ch, "You question '%s'\n\r", argument );
       for ( d = descriptor_list; d != NULL; d = d->next )
       {
         CHAR_DATA *victim;
@@ -539,7 +526,6 @@ void do_question( CHAR_DATA *ch, char *argument )
 /* RT answer channel - uses same line as questions */
 void do_answer( CHAR_DATA *ch, char *argument )
 {
-    char buf[MAX_STRING_LENGTH];
     DESCRIPTOR_DATA *d;
  
     if (argument[0] == '\0' )
@@ -571,8 +557,7 @@ void do_answer( CHAR_DATA *ch, char *argument )
  
         REMOVE_BIT(ch->comm,COMM_NOQUESTION);
  
-      sprintf( buf, "You answer '%s'\n\r", argument );
-      send_to_char( buf, ch );
+      printf_to_char( ch, "You answer '%s'\n\r", argument );
       for ( d = descriptor_list; d != NULL; d = d->next )
       {
         CHAR_DATA *victim;
@@ -594,7 +579,6 @@ void do_answer( CHAR_DATA *ch, char *argument )
 /* RT music channel */
 void do_music( CHAR_DATA *ch, char *argument )
 {
-    char buf[MAX_STRING_LENGTH];
     DESCRIPTOR_DATA *d;
  
     if (argument[0] == '\0' )
@@ -626,9 +610,7 @@ void do_music( CHAR_DATA *ch, char *argument )
  
         REMOVE_BIT(ch->comm,COMM_NOMUSIC);
  
-      sprintf( buf, "You MUSIC: '%s'\n\r", argument );
-      send_to_char( buf, ch );
-      sprintf( buf, "$n MUSIC: '%s'", argument );
+      printf_to_char( ch, "You MUSIC: '%s'\n\r", argument );
       for ( d = descriptor_list; d != NULL; d = d->next )
       {
         CHAR_DATA *victim;
@@ -650,7 +632,6 @@ void do_music( CHAR_DATA *ch, char *argument )
 /* clan channels */
 void do_clantalk( CHAR_DATA *ch, char *argument )
 {
-    char buf[MAX_STRING_LENGTH];
     DESCRIPTOR_DATA *d;
 
     if (!is_clan(ch) || clan_table[ch->clan].independent)
@@ -681,9 +662,7 @@ void do_clantalk( CHAR_DATA *ch, char *argument )
 
         REMOVE_BIT(ch->comm,COMM_NOCLAN);
 
-      sprintf( buf, "You clan '%s'\n\r", argument );
-      send_to_char( buf, ch );
-      sprintf( buf, "$n clans '%s'", argument );
+      printf_to_char( ch, "You clan '%s'\n\r", argument );
     for ( d = descriptor_list; d != NULL; d = d->next )
     {
         if ( d->connected == CON_PLAYING &&
@@ -701,7 +680,6 @@ void do_clantalk( CHAR_DATA *ch, char *argument )
 
 void do_immtalk( CHAR_DATA *ch, char *argument )
 {
-    char buf[MAX_STRING_LENGTH];
     DESCRIPTOR_DATA *d;
 
     if ( argument[0] == '\0' )
@@ -721,7 +699,6 @@ void do_immtalk( CHAR_DATA *ch, char *argument )
 
     REMOVE_BIT(ch->comm,COMM_NOWIZ);
 
-    sprintf( buf, "$n: %s", argument );
     act_new("$n: $t",ch,argument,NULL,TO_CHAR,POS_DEAD);
     for ( d = descriptor_list; d != NULL; d = d->next )
     {
@@ -861,7 +838,7 @@ void do_tell( CHAR_DATA *ch, char *argument )
     {
 	act("$N seems to have misplaced $S link...try again later.",
 	    ch,NULL,victim,TO_CHAR);
-        sprintf(buf,"%s tells you '%s'\n\r",PERS(ch,victim),argument);
+        snprintf( buf, sizeof(buf),"%s tells you '%s'\n\r",PERS(ch,victim),argument);
         buf[0] = UPPER(buf[0]);
         save_tell(victim,buf);
 	return;
@@ -890,7 +867,7 @@ void do_tell( CHAR_DATA *ch, char *argument )
 
 	act("$E is AFK, but your tell will go through when $E returns.",
 	    ch,NULL,victim,TO_CHAR);
-	sprintf(buf,"%s tells you '%s'\n\r",PERS(ch,victim),argument);
+	snprintf( buf, sizeof(buf),"%s tells you '%s'\n\r",PERS(ch,victim),argument);
 	buf[0] = UPPER(buf[0]);
 	save_tell(victim,buf);
 	return;
@@ -926,7 +903,7 @@ void do_reply( CHAR_DATA *ch, char *argument )
     {
         act("$N seems to have misplaced $S link...try again later.",
             ch,NULL,victim,TO_CHAR);
-        sprintf(buf,"%s tells you '%s'\n\r",PERS(ch,victim),argument);
+        snprintf( buf, sizeof(buf),"%s tells you '%s'\n\r",PERS(ch,victim),argument);
         buf[0] = UPPER(buf[0]);
         save_tell(victim,buf);
         return;
@@ -962,7 +939,7 @@ void do_reply( CHAR_DATA *ch, char *argument )
  
         act_new("$E is AFK, but your tell will go through when $E returns.",
             ch,NULL,victim,TO_CHAR,POS_DEAD);
-        sprintf(buf,"%s tells you '%s'\n\r",PERS(ch,victim),argument);
+        snprintf( buf, sizeof(buf),"%s tells you '%s'\n\r",PERS(ch,victim),argument);
 	buf[0] = UPPER(buf[0]);
         save_tell(victim,buf);
         return;
@@ -1413,8 +1390,7 @@ void do_quit( CHAR_DATA *ch, char *argument )
     send_to_char( 
 	"Alas, all good things must come to an end.\n\r",ch);
     act( "$n has left the game.", ch, NULL, NULL, TO_ROOM );
-    sprintf( log_buf, "%s has quit.", ch->name );
-    log_string( log_buf );
+    log_printf( "%s has quit.", ch->name );
      wiznet("$N rejoins the real world.",ch,NULL,WIZ_LOGINS,0,get_trust(ch));
 
     /*
@@ -1695,7 +1671,6 @@ void do_order( CHAR_DATA *ch, char *argument )
 
 void do_group( CHAR_DATA *ch, char *argument )
 {
-    char buf[MAX_STRING_LENGTH];
     char arg[MAX_INPUT_LENGTH];
     CHAR_DATA *victim;
 
@@ -1707,23 +1682,20 @@ void do_group( CHAR_DATA *ch, char *argument )
 	CHAR_DATA *leader;
 
 	leader = (ch->leader != NULL) ? ch->leader : ch;
-	sprintf( buf, "%s's group:\n\r", PERS(leader, ch) );
-	send_to_char( buf, ch );
+	printf_to_char( ch, "%s's group:\n\r", PERS(leader, ch) );
 
 	for ( gch = char_list; gch != NULL; gch = gch->next )
 	{
 	    if ( is_same_group( gch, ch ) )
 	    {
-		sprintf( buf,
-		"[%2d %s] %-16s %4d/%4d hp %4d/%4d mana %4d/%4d mv %5d xp\n\r",
+		printf_to_char( ch, "[%2d %s] %-16s %4d/%4d hp %4d/%4d mana %4d/%4d mv %5d xp\n\r",
 		    gch->level,
 		    IS_NPC(gch) ? "Mob" : class_table[gch->class].who_name,
 		    capitalize( PERS(gch, ch) ),
 		    gch->hit,   gch->max_hit,
 		    gch->mana,  gch->max_mana,
 		    gch->move,  gch->max_move,
-		    gch->exp    );
-		send_to_char( buf, ch );
+		    gch->exp );
 	    }
 	}
 	return;
@@ -1858,33 +1830,29 @@ void do_split( CHAR_DATA *ch, char *argument )
 
     if (share_silver > 0)
     {
-	sprintf(buf,
-	    "You split %d silver coins. Your share is %d silver.\n\r",
- 	    amount_silver,share_silver + extra_silver);
-	send_to_char(buf,ch);
+	printf_to_char( ch, "You split %d silver coins. Your share is %d silver.\n\r",
+ 	    amount_silver,share_silver + extra_silver );
     }
 
     if (share_gold > 0)
     {
-	sprintf(buf,
-	    "You split %d gold coins. Your share is %d gold.\n\r",
-	     amount_gold,share_gold + extra_gold);
-	send_to_char(buf,ch);
+	printf_to_char( ch, "You split %d gold coins. Your share is %d gold.\n\r",
+	     amount_gold,share_gold + extra_gold );
     }
 
     if (share_gold == 0)
     {
-	sprintf(buf,"$n splits %d silver coins. Your share is %d silver.",
+	snprintf( buf, sizeof(buf),"$n splits %d silver coins. Your share is %d silver.",
 		amount_silver,share_silver);
     }
     else if (share_silver == 0)
     {
-	sprintf(buf,"$n splits %d gold coins. Your share is %d gold.",
+	snprintf( buf, sizeof(buf),"$n splits %d gold coins. Your share is %d gold.",
 		amount_gold,share_gold);
     }
     else
     {
-	sprintf(buf,
+	snprintf( buf, sizeof(buf),
 "$n splits %d silver and %d gold coins, giving you %d silver and %d gold.\n\r",
 	 amount_silver,amount_gold,share_silver,share_gold);
     }

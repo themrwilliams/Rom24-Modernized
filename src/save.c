@@ -112,7 +112,7 @@ bool save_char_obj( CHAR_DATA *ch )
     if ( ch->desc != NULL && ch->desc->original != NULL )
 	ch = ch->desc->original;
 
-    sprintf( strsave, "%s%s", PLAYER_DIR, capitalize( ch->name ) );
+    snprintf( strsave, sizeof(strsave), "%s%s", PLAYER_DIR, capitalize( ch->name ) );
     if ( ( fp = fopen( TEMP_FILE, "w" ) ) == NULL )
     {
 	perror( TEMP_FILE );
@@ -549,7 +549,7 @@ bool load_char_obj( DESCRIPTOR_DATA *d, char *name )
     ch->pcdata->condition[COND_HUNGER]	= 48;
 
     found = false;
-    sprintf( strsave, "%s%s", PLAYER_DIR, capitalize( name ) );
+    snprintf( strsave, sizeof(strsave), "%s%s", PLAYER_DIR, capitalize( name ) );
     if ( ( fp = fopen( strsave, "r" ) ) != NULL )
     {
 	int iNest;
@@ -623,9 +623,8 @@ bool load_char_obj( DESCRIPTOR_DATA *d, char *name )
      */
     if (found && ch->version < PFILE_VERSION)
     {
-	sprintf(log_buf,"%s has an unsupported player file (version %d, need %d).",
-	    ch->name,ch->version,PFILE_VERSION);
-	log_string(log_buf);
+	log_printf( "%s has an unsupported player file (version %d, need %d).",
+	    ch->name,ch->version,PFILE_VERSION );
 	SET_BIT(ch->act,PLR_DENY);
     }
 
@@ -678,7 +677,7 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
     int lastlogoff = current_time;
     int percent;
 
-    sprintf(buf,"Loading %s.",ch->name);
+    snprintf( buf, sizeof(buf),"Loading %s.",ch->name);
     log_string(buf);
 
     for ( ; ; )
@@ -939,7 +938,7 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
     		if (ch->pcdata->title[0] != '.' && ch->pcdata->title[0] != ',' 
 		&&  ch->pcdata->title[0] != '!' && ch->pcdata->title[0] != '?')
 		{
-		    sprintf( buf, " %s", ch->pcdata->title );
+		    snprintf( buf, sizeof(buf), " %s", ch->pcdata->title );
 		    free_string( ch->pcdata->title );
 		    ch->pcdata->title = str_dup( buf );
 		}

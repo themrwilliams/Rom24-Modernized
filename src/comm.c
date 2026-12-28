@@ -47,6 +47,7 @@
 
 #include <ctype.h>
 #include <errno.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -174,8 +175,7 @@ int main( int argc, char **argv )
 
     control = init_socket( port );
     boot_db( );
-    sprintf( log_buf, "ROM is ready to rock on port %d.", port );
-    log_string( log_buf );
+    log_printf( "ROM is ready to rock on port %d.", port );
     game_loop_unix( control );
     close (control);
 
@@ -479,8 +479,7 @@ void init_descriptor( int control )
 	 * Looking up the host name would stop the game until it finished.
 	 */
 	inet_ntop( AF_INET, &sock.sin_addr, buf, sizeof(buf) );
-	sprintf( log_buf, "Sock.sinaddr:  %s", buf );
-	log_string( log_buf );
+	log_printf( "Sock.sinaddr:  %s", buf );
 	dnew->host = str_dup( buf );
     }
 	
@@ -547,8 +546,7 @@ void close_socket( DESCRIPTOR_DATA *dclose )
 
     if ( ( ch = dclose->character ) != NULL )
     {
-	sprintf( log_buf, "Closing link to %s.", ch->name );
-	log_string( log_buf );
+	log_printf( "Closing link to %s.", ch->name );
 	/* cut down on wiznet spam when rebooting */
 	if ( dclose->connected == CON_PLAYING )
 	{
@@ -604,8 +602,7 @@ bool read_from_descriptor( DESCRIPTOR_DATA *d )
     iStart = strlen(d->inbuf);
     if ( iStart >= sizeof(d->inbuf) - 10 )
     {
-	sprintf( log_buf, "%s input overflow!", d->host );
-	log_string( log_buf );
+	log_printf( "%s input overflow!", d->host );
 	write_to_descriptor( d->descriptor,
 	    "\n\r*** PUT A LID ON IT!!! ***\n\r", 0 );
 	return false;
@@ -715,8 +712,7 @@ void read_from_buffer( DESCRIPTOR_DATA *d )
 	    if (++d->repeat >= 25 && d->character
 	    &&  d->connected == CON_PLAYING)
 	    {
-		sprintf( log_buf, "%s input spamming!", d->host );
-		log_string( log_buf );
+		log_printf( "%s input spamming!", d->host );
 		wiznet("Spam spam spam $N spam spam spam spam spam!",
 		       d->character,NULL,WIZ_SPAM,0,get_trust(d->character));
 		if (d->incomm[0] == '!')
@@ -789,23 +785,23 @@ bool process_output( DESCRIPTOR_DATA *d, bool fPrompt )
                 percent = -1;
  
             if (percent >= 100)
-                sprintf(wound,"is in excellent condition.");
+                snprintf( wound, sizeof(wound),"is in excellent condition.");
             else if (percent >= 90)
-                sprintf(wound,"has a few scratches.");
+                snprintf( wound, sizeof(wound),"has a few scratches.");
             else if (percent >= 75)
-                sprintf(wound,"has some small wounds and bruises.");
+                snprintf( wound, sizeof(wound),"has some small wounds and bruises.");
             else if (percent >= 50)
-                sprintf(wound,"has quite a few wounds.");
+                snprintf( wound, sizeof(wound),"has quite a few wounds.");
             else if (percent >= 30)
-                sprintf(wound,"has some big nasty wounds and scratches.");
+                snprintf( wound, sizeof(wound),"has some big nasty wounds and scratches.");
             else if (percent >= 15)
-                sprintf(wound,"looks pretty hurt.");
+                snprintf( wound, sizeof(wound),"looks pretty hurt.");
             else if (percent >= 0)
-                sprintf(wound,"is in awful condition.");
+                snprintf( wound, sizeof(wound),"is in awful condition.");
             else
-                sprintf(wound,"is bleeding to death.");
+                snprintf( wound, sizeof(wound),"is bleeding to death.");
  
-            sprintf(buf,"%s %s \n\r", 
+            snprintf( buf, sizeof(buf),"%s %s \n\r", 
 	            IS_NPC(victim) ? victim->short_descr : victim->name,wound);
 	    buf[0] = UPPER(buf[0]);
             write_to_buffer( d, buf, 0);
@@ -867,24 +863,18 @@ bool process_output( DESCRIPTOR_DATA *d, bool fPrompt )
  */
 void bust_a_prompt( CHAR_DATA *ch )
 {
-    char buf[MAX_STRING_LENGTH];
-    char buf2[MAX_STRING_LENGTH];
     const char *str;
-    const char *i;
-    char *point;
-    char doors[MAX_INPUT_LENGTH];
+    GString *out;
     EXIT_DATA *pexit;
     bool found;
     const char *dir_name[] = {"N","E","S","W","U","D"};
     int door;
  
-    point = buf;
     str = ch->prompt;
     if (str == NULL || str[0] == '\0')
     {
-        sprintf( buf, "<%dhp %dm %dmv> ",
-	    ch->hit,ch->mana,ch->move);
-	send_to_char(buf,ch);
+	printf_to_char( ch, "<%dhp %dm %dmv> ",
+	    ch->hit, ch->mana, ch->move );
 	return;
     }
 
@@ -894,21 +884,22 @@ void bust_a_prompt( CHAR_DATA *ch )
 	return;
    }
 
+   out = g_string_new( NULL );
    while( *str != '\0' )
    {
       if( *str != '%' )
       {
-         *point++ = *str++;
+         g_string_append_c( out, *str++ );
          continue;
       }
-      ++str;
+      if( *++str == '\0' )
+         break;
       switch( *str )
       {
          default :
-            i = " "; break;
+            g_string_append( out, " " ); break;
 	case 'e':
 	    found = false;
-	    doors[0] = '\0';
 	    for (door = 0; door < 6; door++)
 	    {
 		if ((pexit = ch->in_room->exit[door]) != NULL
@@ -919,84 +910,83 @@ void bust_a_prompt( CHAR_DATA *ch )
 		&&  !IS_SET(pexit->exit_info,EX_CLOSED))
 		{
 		    found = true;
-		    strcat(doors,dir_name[door]);
+		    g_string_append( out, dir_name[door] );
 		}
 	    }
 	    if (!found)
-	 	strcat(buf,"none");
-	    sprintf(buf2,"%s",doors);
-	    i = buf2; break;
+		g_string_append( out, "none" );
+	    break;
  	 case 'c' :
-	    sprintf(buf2,"%s","\n\r");
-	    i = buf2; break;
+	    g_string_append_printf( out,"%s","\n\r");
+	    break;
          case 'h' :
-            sprintf( buf2, "%d", ch->hit );
-            i = buf2; break;
+            g_string_append_printf( out, "%d", ch->hit );
+            break;
          case 'H' :
-            sprintf( buf2, "%d", ch->max_hit );
-            i = buf2; break;
+            g_string_append_printf( out, "%d", ch->max_hit );
+            break;
          case 'm' :
-            sprintf( buf2, "%d", ch->mana );
-            i = buf2; break;
+            g_string_append_printf( out, "%d", ch->mana );
+            break;
          case 'M' :
-            sprintf( buf2, "%d", ch->max_mana );
-            i = buf2; break;
+            g_string_append_printf( out, "%d", ch->max_mana );
+            break;
          case 'v' :
-            sprintf( buf2, "%d", ch->move );
-            i = buf2; break;
+            g_string_append_printf( out, "%d", ch->move );
+            break;
          case 'V' :
-            sprintf( buf2, "%d", ch->max_move );
-            i = buf2; break;
+            g_string_append_printf( out, "%d", ch->max_move );
+            break;
          case 'x' :
-            sprintf( buf2, "%d", ch->exp );
-            i = buf2; break;
+            g_string_append_printf( out, "%d", ch->exp );
+            break;
 	 case 'X' :
-	    sprintf(buf2, "%d", IS_NPC(ch) ? 0 :
+	    g_string_append_printf( out, "%d", IS_NPC(ch) ? 0 :
 	    (ch->level + 1) * exp_per_level(ch,ch->pcdata->points) - ch->exp);
-	    i = buf2; break;
+	    break;
          case 'g' :
-            sprintf( buf2, "%ld", ch->gold);
-            i = buf2; break;
+            g_string_append_printf( out, "%ld", ch->gold);
+            break;
 	 case 's' :
-	    sprintf( buf2, "%ld", ch->silver);
-	    i = buf2; break;
+	    g_string_append_printf( out, "%ld", ch->silver);
+	    break;
          case 'a' :
             if( ch->level > 9 )
-               sprintf( buf2, "%d", ch->alignment );
+               g_string_append_printf( out, "%d", ch->alignment );
             else
-               sprintf( buf2, "%s", IS_GOOD(ch) ? "good" : IS_EVIL(ch) ?
+               g_string_append_printf( out, "%s", IS_GOOD(ch) ? "good" : IS_EVIL(ch) ?
                 "evil" : "neutral" );
-            i = buf2; break;
+            break;
          case 'r' :
             if( ch->in_room != NULL )
-               sprintf( buf2, "%s", 
+               g_string_append_printf( out, "%s", 
 		((!IS_NPC(ch) && IS_SET(ch->act,PLR_HOLYLIGHT)) ||
 		 (!IS_AFFECTED(ch,AFF_BLIND) && !room_is_dark( ch->in_room )))
 		? ch->in_room->name : "darkness");
             else
-               sprintf( buf2, " " );
-            i = buf2; break;
+               g_string_append_printf( out, " " );
+            break;
          case 'R' :
             if( IS_IMMORTAL( ch ) && ch->in_room != NULL )
-               sprintf( buf2, "%d", ch->in_room->vnum );
+               g_string_append_printf( out, "%d", ch->in_room->vnum );
             else
-               sprintf( buf2, " " );
-            i = buf2; break;
+               g_string_append_printf( out, " " );
+            break;
          case 'z' :
             if( IS_IMMORTAL( ch ) && ch->in_room != NULL )
-               sprintf( buf2, "%s", ch->in_room->area->name );
+               g_string_append_printf( out, "%s", ch->in_room->area->name );
             else
-               sprintf( buf2, " " );
-            i = buf2; break;
+               g_string_append_printf( out, " " );
+            break;
          case '%' :
-            sprintf( buf2, "%%" );
-            i = buf2; break;
+            g_string_append_printf( out, "%%" );
+            break;
       }
       ++str;
-      while( (*point = *i) != '\0' )
-         ++point, ++i;
    }
-   write_to_buffer( ch->desc, buf, point - buf );
+   if ( out->len > 0 )
+      write_to_buffer( ch->desc, out->str, out->len );
+   g_string_free( out, true );
    return;
 }
 
@@ -1126,8 +1116,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 
 	if (IS_SET(ch->act, PLR_DENY))
 	{
-	    sprintf( log_buf, "Denying access to %s@%s.", argument, d->host );
-	    log_string( log_buf );
+	    log_printf( "Denying access to %s@%s.", argument, d->host );
 	    write_to_buffer( d, "You are denied access.\n\r", 0 );
 	    close_socket( d );
 	    return;
@@ -1180,7 +1169,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 		return;
 	    }
 	
-	    sprintf( buf, "Did I get that right, %s (Y/N)? ", argument );
+	    snprintf( buf, sizeof(buf), "Did I get that right, %s (Y/N)? ", argument );
 	    write_to_buffer( d, buf, 0 );
 	    d->connected = CON_CONFIRM_NEW_NAME;
 	    return;
@@ -1205,9 +1194,9 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 	if ( check_reconnect( d, ch->name, true ) )
 	    return;
 
-	sprintf( log_buf, "%s@%s has connected.", ch->name, d->host );
-	log_string( log_buf );
-	wiznet("$t",NULL,log_buf,WIZ_SITES,0,get_trust(ch));
+	snprintf( buf, sizeof(buf), "%s@%s has connected.", ch->name, d->host );
+	log_string( buf );
+	wiznet("$t",NULL,buf,WIZ_SITES,0,get_trust(ch));
 
 	if ( IS_IMMORTAL(ch) )
 	{
@@ -1270,7 +1259,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 	switch ( *argument )
 	{
 	case 'y': case 'Y':
-	    sprintf( buf, "New character.\n\rGive me a password for %s: %s",
+	    snprintf( buf, sizeof(buf), "New character.\n\rGive me a password for %s: %s",
 		ch->name, echo_off_str );
 	    write_to_buffer( d, buf, 0 );
 	    d->connected = CON_GET_NEW_PASSWORD;
@@ -1438,10 +1427,10 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 
         ch->class = iClass;
 
-	sprintf( log_buf, "%s@%s new player.", ch->name, d->host );
-	log_string( log_buf );
+	log_printf( "%s@%s new player.", ch->name, d->host );
 	wiznet("Newbie alert!  $N sighted.",ch,NULL,WIZ_NEWBIE,0,0);
-        wiznet("$t",NULL,log_buf,WIZ_SITES,0,get_trust(ch));
+	snprintf( buf, sizeof(buf), "%s@%s new player.", ch->name, d->host );
+	wiznet("$t",NULL,buf,WIZ_SITES,0,get_trust(ch));
 
 	write_to_buffer( d, "\n\r", 2 );
 	write_to_buffer( d, "You may be good, neutral, or evil.\n\r",0);
@@ -1546,16 +1535,13 @@ case CON_DEFAULT_CHOICE:
 
 	    if (ch->pcdata->points <= 40 + pc_race_table[ch->race].points)
 	    {
-		sprintf(buf,
-		    "You must take at least %d points of skills and groups",
-		    40 + pc_race_table[ch->race].points);
-		send_to_char(buf, ch);
+		printf_to_char( ch, "You must take at least %d points of skills and groups",
+		    40 + pc_race_table[ch->race].points );
 		break;
 	    }
 
-	    sprintf(buf,"Creation points: %d\n\r",ch->pcdata->points);
-	    send_to_char(buf,ch);
-	    sprintf(buf,"Experience per level: %d\n\r",
+	    printf_to_char( ch, "Creation points: %d\n\r",ch->pcdata->points );
+	    snprintf( buf, sizeof(buf),"Experience per level: %d\n\r",
 	            exp_per_level(ch,ch->gen_data->points_chosen));
 	    if (ch->pcdata->points < 40)
 		ch->train = (40 - ch->pcdata->points + 1) / 2;
@@ -1621,7 +1607,7 @@ case CON_DEFAULT_CHOICE:
 	    ch->move	= ch->max_move;
 	    ch->train	 = 3;
 	    ch->practice = 5;
-	    sprintf( buf, "the %s",
+	    snprintf( buf, sizeof(buf), "the %s",
 		title_table [ch->class] [ch->level]
 		[ch->sex == SEX_FEMALE ? 1 : 0] );
 	    set_title( ch, buf );
@@ -1790,8 +1776,7 @@ bool check_reconnect( DESCRIPTOR_DATA *d, char *name, bool fConn )
 		    "Reconnecting. Type replay to see missed tells.\n\r", ch );
 		act( "$n has reconnected.", ch, NULL, NULL, TO_ROOM );
 
-		sprintf( log_buf, "%s@%s reconnected.", ch->name, d->host );
-		log_string( log_buf );
+		log_printf( "%s@%s reconnected.", ch->name, d->host );
 		wiznet("$N groks the fullness of $S link.",
 		    ch,NULL,WIZ_LINKS,0,0);
 		d->connected = CON_PLAYING;
@@ -1848,6 +1833,24 @@ void stop_idling( CHAR_DATA *ch )
     ch->was_in_room	= NULL;
     act( "$n has returned from the void.", ch, NULL, NULL, TO_ROOM );
     return;
+}
+
+
+
+/*
+ * Like printf, but to one character. The text can be any length.
+ */
+void printf_to_char( CHAR_DATA *ch, const char *format, ... )
+{
+    va_list args;
+    char *txt;
+
+    va_start( args, format );
+    txt = g_strdup_vprintf( format, args );
+    va_end( args );
+
+    send_to_char( txt, ch );
+    g_free( txt );
 }
 
 
@@ -1953,7 +1956,7 @@ void act_new( const char *format, CHAR_DATA *ch, const void *arg1,
     static char * const him_her [] = { "it",  "him", "her" };
     static char * const his_her [] = { "its", "his", "her" };
  
-    char buf[MAX_STRING_LENGTH];
+    GString *out;
     char fname[MAX_INPUT_LENGTH];
     CHAR_DATA *to;
     CHAR_DATA *vch = (CHAR_DATA *) arg2;
@@ -1961,7 +1964,6 @@ void act_new( const char *format, CHAR_DATA *ch, const void *arg1,
     OBJ_DATA *obj2 = (OBJ_DATA  *) arg2;
     const char *str;
     const char *i;
-    char *point;
  
     /*
      * Discard null and zero-length messages.
@@ -1988,6 +1990,7 @@ void act_new( const char *format, CHAR_DATA *ch, const void *arg1,
         to = vch->in_room->people;
     }
  
+    out = g_string_new( NULL );
     for ( ; to != NULL; to = to->next_in_room )
     {
         if ( to->desc == NULL || to->position < min_pos )
@@ -2002,13 +2005,13 @@ void act_new( const char *format, CHAR_DATA *ch, const void *arg1,
         if ( type == TO_NOTVICT && (to == ch || to == vch) )
             continue;
  
-        point   = buf;
+        g_string_truncate( out, 0 );
         str     = format;
         while ( *str != '\0' )
         {
             if ( *str != '$' )
             {
-                *point++ = *str++;
+                g_string_append_c( out, *str++ );
                 continue;
             }
             ++str;
@@ -2066,15 +2069,14 @@ void act_new( const char *format, CHAR_DATA *ch, const void *arg1,
                 i = "";
 
             ++str;
-            while ( ( *point = *i ) != '\0' )
-                ++point, ++i;
+            g_string_append( out, i );
         }
  
-        *point++ = '\n';
-        *point++ = '\r';
-        buf[0]   = UPPER(buf[0]);
-        write_to_buffer( to->desc, buf, point - buf );
+        g_string_append( out, "\n\r" );
+        out->str[0] = UPPER(out->str[0]);
+        write_to_buffer( to->desc, out->str, out->len );
     }
  
+    g_string_free( out, true );
     return;
 }
