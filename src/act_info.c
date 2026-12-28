@@ -227,8 +227,8 @@ void show_list_to_char( OBJ_DATA *list, CHAR_DATA *ch, bool fShort, bool fShowNo
      * Clean up.
      */
     free_buf(output);
-    free_mem( prgpstrShow, count * sizeof(char *) );
-    free_mem( prgnShow,    count * sizeof(int)    );
+    free( prgpstrShow );
+    free( prgnShow );
 
     return;
 }

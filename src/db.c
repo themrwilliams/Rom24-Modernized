@@ -44,11 +44,6 @@
 
 
 /* externals for counting purposes */
-extern	OBJ_DATA	*obj_free;
-extern	CHAR_DATA	*char_free;
-extern  DESCRIPTOR_DATA *descriptor_free;
-extern	PC_DATA		*pcdata_free;
-extern  AFFECT_DATA	*affect_free;
 
 /*
  * Globals.
@@ -152,24 +147,13 @@ int 			mobile_count = 0;
 
 
 /*
- * Memory management.
- * Increase MAX_STRING if you have too.
- * Tune the others only if you understand what you're doing.
+ * All text in the area files is kept in one block, with duplicates shared.
+ * Increase MAX_STRING if you have to.
  */
 #define			MAX_STRING	1413120
-#define			MAX_PERM_BLOCK	131072
-#define			MAX_MEM_LIST	11
-
-void *			rgFreeList	[MAX_MEM_LIST];
-const int		rgSizeList	[MAX_MEM_LIST]	=
-{
-    16, 32, 64, 128, 256, 1024, 2048, 4096, 8192, 16384, 32768-64
-};
 
 int			nAllocString;
 int			sAllocString;
-int			nAllocPerm;
-int			sAllocPerm;
 
 
 
@@ -370,7 +354,7 @@ void load_area( FILE *fp )
 {
     AREA_DATA *pArea;
 
-    pArea		= alloc_perm( sizeof(*pArea) );
+    pArea		= alloc_mem( sizeof(*pArea) );
     pArea->reset_first	= NULL;
     pArea->reset_last	= NULL;
     pArea->file_name	= fread_string(fp);
@@ -409,7 +393,7 @@ void load_helps( FILE *fp )
 
 	if ( keyword[0] == '$' )
 	    break;
-	pHelp		= alloc_perm( sizeof(*pHelp) );
+	pHelp		= alloc_mem( sizeof(*pHelp) );
 	pHelp->level	= level;
 	pHelp->keyword	= keyword;
 	pHelp->text	= fread_string( fp );
@@ -461,7 +445,7 @@ void load_resets( FILE *fp )
 	    continue;
 	}
 
-	pReset		= alloc_perm( sizeof(*pReset) );
+	pReset		= alloc_mem( sizeof(*pReset) );
 	pReset->command	= letter;
 	/* if_flag */	  fread_number( fp );
 	pReset->arg1	= fread_number( fp );
@@ -592,7 +576,7 @@ void load_rooms( FILE *fp )
 	}
 	fBootDb = true;
 
-	pRoomIndex			= alloc_perm( sizeof(*pRoomIndex) );
+	pRoomIndex			= alloc_mem( sizeof(*pRoomIndex) );
 	pRoomIndex->owner		= str_dup("");
 	pRoomIndex->people		= NULL;
 	pRoomIndex->contents		= NULL;
@@ -651,7 +635,7 @@ void load_rooms( FILE *fp )
 		    exit( 1 );
 		}
 
-		pexit			= alloc_perm( sizeof(*pexit) );
+		pexit			= alloc_mem( sizeof(*pexit) );
 		pexit->description	= fread_string( fp );
 		pexit->keyword		= fread_string( fp );
 		pexit->exit_info	= 0;
@@ -676,7 +660,7 @@ void load_rooms( FILE *fp )
 	    {
 		EXTRA_DESCR_DATA *ed;
 
-		ed			= alloc_perm( sizeof(*ed) );
+		ed			= alloc_mem( sizeof(*ed) );
 		ed->keyword		= fread_string( fp );
 		ed->description		= fread_string( fp );
 		ed->next		= pRoomIndex->extra_descr;
@@ -729,7 +713,7 @@ void load_shops( FILE *fp )
 
 	if ( keeper == 0 )
 	    break;
-	pShop			= alloc_perm( sizeof(*pShop) );
+	pShop			= alloc_mem( sizeof(*pShop) );
 	pShop->keeper		= keeper;
 	for ( iTrade = 0; iTrade < MAX_TRADE; iTrade++ )
 	    pShop->buy_type[iTrade]	= fread_number( fp );
@@ -2106,163 +2090,18 @@ char *fread_word( FILE *fp )
 }
 
 /*
- * Each alloc_mem block starts with a header holding MAGIC_NUM. It is the size
- *   of a pointer, so that the memory after it is aligned for pointers too.
+ * Allocate some memory, set to zero. Release it with free().
  */
-constexpr int MEM_HEADER = sizeof(void *);
-static_assert( sizeof(void *) >= sizeof(int) );
-
-/*
- * Return the index of the free list for blocks of a size, header included,
- *   or MAX_MEM_LIST if it is too large.
- */
-static int mem_list( int sMem )
-{
-    int iList;
-
-    for ( iList = 0; iList < MAX_MEM_LIST; iList++ )
-    {
-	if ( sMem <= rgSizeList[iList] )
-	    break;
-    }
-
-    return iList;
-}
-
-
-
-/*
- * Allocate some ordinary memory,
- *   with the expectation of freeing it someday.
- */
-void *alloc_mem( int sMem )
+void *alloc_mem( size_t size )
 {
     void *pMem;
-    int *magic;
-    int iList;
 
-    sMem += MEM_HEADER;
-    iList = mem_list( sMem );
-
-    if ( iList == MAX_MEM_LIST )
-    {
-        bug( "Alloc_mem: size %d too large.", sMem );
-        exit( 1 );
-    }
-
-#ifdef SYSTEM_MALLOC
-    if ( ( pMem = malloc( sMem ) ) == NULL )
+    if ( ( pMem = calloc( 1, size ) ) == NULL )
     {
 	perror( "Alloc_mem" );
 	exit( 1 );
     }
-#else
-    if ( rgFreeList[iList] == NULL )
-    {
-        pMem              = alloc_perm( rgSizeList[iList] );
-    }
-    else
-    {
-        pMem              = rgFreeList[iList];
-        rgFreeList[iList] = * ((void **) rgFreeList[iList]);
-    }
-#endif
 
-    magic = (int *) pMem;
-    *magic = MAGIC_NUM;
-    pMem += MEM_HEADER;
-
-    return pMem;
-}
-
-
-
-/*
- * Free some memory.
- * Recycle it back onto the free list for blocks of that size.
- */
-void free_mem( void *pMem, int sMem )
-{
-    int iList;
-    int *magic;
-
-    pMem -= MEM_HEADER;
-    magic = (int *) pMem;
-
-    if (*magic != MAGIC_NUM)
-    {
-        bug("Attempt to recyle invalid memory of size %d.",sMem);
-        bug((char*) pMem + MEM_HEADER,0);
-        return;
-    }
-
-    *magic = 0;
-    sMem += MEM_HEADER;
-    iList = mem_list( sMem );
-
-    if ( iList == MAX_MEM_LIST )
-    {
-        bug( "Free_mem: size %d too large.", sMem );
-        exit( 1 );
-    }
-
-#ifdef SYSTEM_MALLOC
-    /* The normal allocator would put this block on the wrong free list. */
-    if ( iList != mem_list( malloc_usable_size( pMem ) ) )
-	bug( "Free_mem: wrong size %d.", sMem - MEM_HEADER );
-    free( pMem );
-#else
-    * ((void **) pMem) = rgFreeList[iList];
-    rgFreeList[iList]  = pMem;
-#endif
-
-    return;
-}
-
-
-/*
- * Allocate some permanent memory.
- * Permanent memory is never freed,
- *   pointers into it may be copied safely.
- */
-void *alloc_perm( int sMem )
-{
-#ifndef SYSTEM_MALLOC
-    static char *pMemPerm;
-    static int iMemPerm;
-#endif
-    void *pMem;
-
-    while ( sMem % sizeof(long) != 0 )
-	sMem++;
-    if ( sMem > MAX_PERM_BLOCK )
-    {
-	bug( "Alloc_perm: %d too large.", sMem );
-	exit( 1 );
-    }
-
-#ifdef SYSTEM_MALLOC
-    if ( ( pMem = calloc( 1, sMem ) ) == NULL )
-    {
-	perror( "Alloc_perm" );
-	exit( 1 );
-    }
-#else
-    if ( pMemPerm == NULL || iMemPerm + sMem > MAX_PERM_BLOCK )
-    {
-	iMemPerm = 0;
-	if ( ( pMemPerm = calloc( 1, MAX_PERM_BLOCK ) ) == NULL )
-	{
-	    perror( "Alloc_perm" );
-	    exit( 1 );
-	}
-    }
-
-    pMem        = pMemPerm + iMemPerm;
-    iMemPerm   += sMem;
-#endif
-    nAllocPerm += 1;
-    sAllocPerm += sMem;
     return pMem;
 }
 
@@ -2301,7 +2140,7 @@ void free_string( char *pstr )
     || ( pstr >= string_space && pstr < top_string ) )
 	return;
 
-    free_mem( pstr, strlen(pstr) + 1 );
+    free( pstr );
     return;
 }
 
@@ -2365,8 +2204,7 @@ void do_memory( CHAR_DATA *ch, char *argument )
 	nAllocString, sAllocString, MAX_STRING );
     send_to_char( buf, ch );
 
-    sprintf( buf, "Perms   %5d blocks  of %7d bytes.\n\r",
-	nAllocPerm, sAllocPerm );
+    sprintf( buf, "Heap    %zu bytes in use.\n\r", mallinfo2( ).uordblks );
     send_to_char( buf, ch );
 
     return;
@@ -2374,7 +2212,7 @@ void do_memory( CHAR_DATA *ch, char *argument )
 
 void do_dump( CHAR_DATA *ch, char *argument )
 {
-    int count,count2,num_pcs,aff_count;
+    int count,num_pcs,aff_count;
     CHAR_DATA *fch;
     MOB_INDEX_DATA *pMobIndex;
     PC_DATA *pc;
@@ -2404,7 +2242,7 @@ void do_dump( CHAR_DATA *ch, char *argument )
 	top_mob_index, top_mob_index * (sizeof(*pMobIndex))); 
 
     /* mobs */
-    count = 0;  count2 = 0;
+    count = 0;
     for (fch = char_list; fch != NULL; fch = fch->next)
     {
 	count++;
@@ -2413,29 +2251,21 @@ void do_dump( CHAR_DATA *ch, char *argument )
 	for (af = fch->affected; af != NULL; af = af->next)
 	    aff_count++;
     }
-    for (fch = char_free; fch != NULL; fch = fch->next)
-	count2++;
 
-    fprintf(fp,"Mobs	%4d (%8zu bytes), %2d free (%zu bytes)\n",
-	count, count * (sizeof(*fch)), count2, count2 * (sizeof(*fch)));
+    fprintf(fp,"Mobs	%4d (%8zu bytes)\n",
+	count, count * (sizeof(*fch)));
 
     /* pcdata */
-    count = 0;
-    for (pc = pcdata_free; pc != NULL; pc = pc->next)
-	count++; 
-
-    fprintf(fp,"Pcdata	%4d (%8zu bytes), %2d free (%zu bytes)\n",
-	num_pcs, num_pcs * (sizeof(*pc)), count, count * (sizeof(*pc)));
+    fprintf(fp,"Pcdata	%4d (%8zu bytes)\n",
+	num_pcs, num_pcs * (sizeof(*pc)));
 
     /* descriptors */
-    count = 0; count2 = 0;
+    count = 0;
     for (d = descriptor_list; d != NULL; d = d->next)
 	count++;
-    for (d= descriptor_free; d != NULL; d = d->next)
-	count2++;
 
-    fprintf(fp, "Descs	%4d (%8zu bytes), %2d free (%zu bytes)\n",
-	count, count * (sizeof(*d)), count2, count2 * (sizeof(*d)));
+    fprintf(fp, "Descs	%4d (%8zu bytes)\n",
+	count, count * (sizeof(*d)));
 
     /* object prototypes */
     for ( vnum = 0; nMatch < top_obj_index; vnum++ )
@@ -2451,26 +2281,20 @@ void do_dump( CHAR_DATA *ch, char *argument )
 
 
     /* objects */
-    count = 0;  count2 = 0;
+    count = 0;
     for (obj = object_list; obj != NULL; obj = obj->next)
     {
 	count++;
 	for (af = obj->affected; af != NULL; af = af->next)
 	    aff_count++;
     }
-    for (obj = obj_free; obj != NULL; obj = obj->next)
-	count2++;
 
-    fprintf(fp,"Objs	%4d (%8zu bytes), %2d free (%zu bytes)\n",
-	count, count * (sizeof(*obj)), count2, count2 * (sizeof(*obj)));
+    fprintf(fp,"Objs	%4d (%8zu bytes)\n",
+	count, count * (sizeof(*obj)));
 
     /* affects */
-    count = 0;
-    for (af = affect_free; af != NULL; af = af->next)
-	count++;
-
-    fprintf(fp,"Affects	%4d (%8zu bytes), %2d free (%zu bytes)\n",
-	aff_count, aff_count * (sizeof(*af)), count, count * (sizeof(*af)));
+    fprintf(fp,"Affects	%4d (%8zu bytes)\n",
+	aff_count, aff_count * (sizeof(*af)));
 
     /* rooms */
     fprintf(fp,"Rooms	%4d (%8zu bytes)\n",

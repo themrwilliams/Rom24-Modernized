@@ -1,5 +1,19 @@
 # Worklog
 
+## 2026-12-28: Use the system allocator
+
+- Replace ROM's allocator and the free lists in `recycle.c` with one function,
+  `alloc_mem`, which returns zeroed memory to release with `free`. Freeing no
+  longer needs the size, and the tests now check the same code that players run.
+- Area text is still kept in one block with duplicates shared (`MAX_STRING`).
+- `memory` shows the heap in use instead of permanent blocks, and `dump` no
+  longer lists free structures.
+- Notes loaded at boot can now be freed; they were never marked as valid.
+- Freeing the same memory twice now stops the server, where ROM's allocator
+  logged a message and carried on. Memory use is about the same.
+- The stress test could leave players stuck at login, and new characters who
+  chose too few skills always were. It now reconnects them.
+
 ## 2026-12-28: Stress test
 
 - `make stress` runs `tests/stress.py`: several sessions of random play on the

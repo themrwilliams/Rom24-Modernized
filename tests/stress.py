@@ -188,7 +188,8 @@ class Player:
                  lambda: rng.choice(["human", "elf", "dwarf", "giant"])),
                 (r"Select a class.*: $",
                  lambda: rng.choice(["mage", "cleric", "thief", "warrior"])),
-                (r"Choice.*\?\s*$", lambda: rng.choice(
+                (r"(Choice.*\?|points of skills and groups|didn't pick anything\.)\s*$",
+                 lambda: rng.choice(
                     ["list", "learned", "info", "done", "help",
                      f"add {rng.choice(SKILLS)}", f"drop {rng.choice(SKILLS)}",
                      "add creation", "premise"])),
@@ -208,15 +209,15 @@ class Player:
             self.connect()
             return
         if not self.playing:
-            if self.heard:
+            if now - self.started > 5:
+                self.connect()              # stuck, or never answered
+            elif self.heard:
                 reply = self.answer()
                 if reply is not None:
                     self.send(reply)
                 elif self.name != NEWBIE or "Welcome to ROM" in self.tail:
                     # Reconnected to a character who was still in the game.
                     self.playing = "Password" not in self.tail
-            elif now - self.started > 5:
-                self.connect()
             return
         # A command may have no output, or be delayed.
         if not self.heard and now - self.sent < 0.05:

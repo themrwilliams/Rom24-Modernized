@@ -30,8 +30,7 @@ test: $(BUILD)/rom
 	ROM_BIN=$(abspath $(BUILD)/rom) python3 ../tests/run.py $(T)
 
 # The same tests, on a build that reports undefined behavior and memory errors.
-# SYSTEM_MALLOC replaces ROM's own allocator, which hides memory errors.
-SANITIZE = BUILD=sanitize-build CPPFLAGS=-DSYSTEM_MALLOC \
+SANITIZE = BUILD=sanitize-build \
            CFLAGS='-std=gnu23 -Wall -O1 -g -fno-omit-frame-pointer \
            -fsanitize=address,undefined'
 

@@ -222,7 +222,7 @@ void load_thread(char *name, NOTE_DATA **list, int type, time_t free_time)
         while ( isspace(letter) );
         ungetc( letter, fp );
  
-        pnote           = alloc_perm( sizeof(*pnote) );
+        pnote           = new_note( );
  
         if ( str_cmp( fread_word( fp ), "sender" ) )
             break;

@@ -1043,7 +1043,7 @@ void write_to_buffer( DESCRIPTOR_DATA *d, const char *txt, int length )
  	}
 	outbuf      = alloc_mem( 2 * d->outsize );
 	strncpy( outbuf, d->outbuf, d->outtop );
-	free_mem( d->outbuf, d->outsize );
+	free( d->outbuf );
 	d->outbuf   = outbuf;
 	d->outsize *= 2;
     }
@@ -1884,7 +1884,7 @@ void page_to_char( const char *txt, CHAR_DATA *ch )
     }
 	
     if (ch->desc->showstr_head)
-	free_mem(ch->desc->showstr_head,strlen(ch->desc->showstr_head) + 1);
+	free( ch->desc->showstr_head );
     ch->desc->showstr_head = alloc_mem(strlen(txt) + 1);
     strcpy(ch->desc->showstr_head,txt);
     ch->desc->showstr_point = ch->desc->showstr_head;
@@ -1906,7 +1906,7 @@ void show_string(struct descriptor_data *d, char *input)
     {
 	if (d->showstr_head)
 	{
-	    free_mem(d->showstr_head,strlen(d->showstr_head) + 1);
+	    free( d->showstr_head );
 	    d->showstr_head = 0;
 	}
     	d->showstr_point  = 0;
@@ -1935,7 +1935,7 @@ void show_string(struct descriptor_data *d, char *input)
 	    {
 		if (d->showstr_head)
 		{
-		    free_mem(d->showstr_head,strlen(d->showstr_head) + 1);
+		    free( d->showstr_head );
 		    d->showstr_head = 0;
 		}
 		d->showstr_point  = 0;

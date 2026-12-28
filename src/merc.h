@@ -138,7 +138,6 @@ struct	ban_data
 
 struct buf_type
 {
-    BUFFER *    next;
     bool        valid;
     short      state;  /* error state of the buffer */
     short      size;   /* size in k */
@@ -1387,7 +1386,6 @@ struct	char_data
  */
 struct	pc_data
 {
-    PC_DATA *		next;
     BUFFER * 		buffer;
     bool		valid;
     char *		pwd;
@@ -1414,7 +1412,6 @@ struct	pc_data
 /* Data for generating characters -- only used during generation */
 struct gen_data
 {
-    GEN_DATA	*next;
     bool	valid;
     bool	skill_chosen[MAX_SKILL];
     bool	group_chosen[MAX_GROUP];
@@ -1958,9 +1955,7 @@ char *  fread_string_eol ( FILE *fp );
 void	fread_to_eol	( FILE *fp );
 char *	fread_word	( FILE *fp );
 long	flag_convert	( char letter);
-void *	alloc_mem	( int sMem );
-void *	alloc_perm	( int sMem );
-void	free_mem	( void *pMem, int sMem );
+void *	alloc_mem	( size_t size );
 char *	str_dup		( const char *str );
 void	free_string	( char *pstr );
 int	number_fuzzy	( int number );

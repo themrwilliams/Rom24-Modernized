@@ -32,31 +32,12 @@
 #include "merc.h"
 #include "recycle.h"
 
-/*
- * Put a freed structure on its free list, for new_* to use again.  With
- * SYSTEM_MALLOC it is really freed, so that AddressSanitizer can detect any
- * later use, and the free lists stay empty.
- */
-#ifdef SYSTEM_MALLOC
-#define RECYCLE(item, list)	free(item)
-#else
-#define RECYCLE(item, list)	((item)->next = (list), (list) = (item))
-#endif
-
-/* stuff for recyling notes */
-NOTE_DATA *note_free;
-
+/* creating and freeing notes */
 NOTE_DATA *new_note( void )
 {
     NOTE_DATA *note;
 
-    if (note_free == NULL)
-	note = alloc_perm(sizeof(*note));
-    else
-    { 
-	note = note_free;
-	note_free = note_free->next;
-    }
+    note = alloc_mem(sizeof(*note));
     VALIDATE(note);
     return note;
 }
@@ -71,29 +52,16 @@ void free_note(NOTE_DATA *note)
     free_string( note->to_list );
     free_string( note->date    );
     free_string( note->sender  );
-    INVALIDATE(note);
-
-    RECYCLE(note, note_free);
+    free(note);
 }
 
     
-/* stuff for recycling ban structures */
-BAN_DATA *ban_free;
-
+/* creating and freeing ban structures */
 BAN_DATA *new_ban(void)
 {
-    static BAN_DATA ban_zero;
     BAN_DATA *ban;
 
-    if (ban_free == NULL)
-	ban = alloc_perm(sizeof(*ban));
-    else
-    {
-	ban = ban_free;
-	ban_free = ban_free->next;
-    }
-
-    *ban = ban_zero;
+    ban = alloc_mem(sizeof(*ban));
     VALIDATE(ban);
     ban->name = &str_empty[0];
     return ban;
@@ -105,28 +73,15 @@ void free_ban(BAN_DATA *ban)
 	return;
 
     free_string(ban->name);
-    INVALIDATE(ban);
-
-    RECYCLE(ban, ban_free);
+    free(ban);
 }
 
-/* stuff for recycling descriptors */
-DESCRIPTOR_DATA *descriptor_free;
-
+/* creating and freeing descriptors */
 DESCRIPTOR_DATA *new_descriptor(void)
 {
-    static DESCRIPTOR_DATA d_zero;
     DESCRIPTOR_DATA *d;
 
-    if (descriptor_free == NULL)
-	d = alloc_perm(sizeof(*d));
-    else
-    {
-	d = descriptor_free;
-	descriptor_free = descriptor_free->next;
-    }
-	
-    *d = d_zero;
+    d = alloc_mem(sizeof(*d));
     VALIDATE(d);
     return d;
 }
@@ -137,29 +92,17 @@ void free_descriptor(DESCRIPTOR_DATA *d)
 	return;
 
     free_string( d->host );
-    free_mem( d->outbuf, d->outsize );
-    if (d->showstr_head)
-	free_mem( d->showstr_head, strlen(d->showstr_head) + 1 );
-    INVALIDATE(d);
-    RECYCLE(d, descriptor_free);
+    free(d->outbuf);
+    free(d->showstr_head);
+    free(d);
 }
 
-/* stuff for recycling gen_data */
-GEN_DATA *gen_data_free;
-
+/* creating and freeing gen_data */
 GEN_DATA *new_gen_data(void)
 {
-    static GEN_DATA gen_zero;
     GEN_DATA *gen;
 
-    if (gen_data_free == NULL)
-	gen = alloc_perm(sizeof(*gen));
-    else
-    {
-	gen = gen_data_free;
-	gen_data_free = gen_data_free->next;
-    }
-    *gen = gen_zero;
+    gen = alloc_mem(sizeof(*gen));
     VALIDATE(gen);
     return gen;
 }
@@ -169,25 +112,15 @@ void free_gen_data(GEN_DATA *gen)
     if (!IS_VALID(gen))
 	return;
 
-    INVALIDATE(gen);
-
-    RECYCLE(gen, gen_data_free);
+    free(gen);
 } 
 
-/* stuff for recycling extended descs */
-EXTRA_DESCR_DATA *extra_descr_free;
-
+/* creating and freeing extended descs */
 EXTRA_DESCR_DATA *new_extra_descr(void)
 {
     EXTRA_DESCR_DATA *ed;
 
-    if (extra_descr_free == NULL)
-	ed = alloc_perm(sizeof(*ed));
-    else
-    {
-	ed = extra_descr_free;
-	extra_descr_free = extra_descr_free->next;
-    }
+    ed = alloc_mem(sizeof(*ed));
 
     ed->keyword = &str_empty[0];
     ed->description = &str_empty[0];
@@ -202,31 +135,16 @@ void free_extra_descr(EXTRA_DESCR_DATA *ed)
 
     free_string(ed->keyword);
     free_string(ed->description);
-    INVALIDATE(ed);
-    
-    RECYCLE(ed, extra_descr_free);
+    free(ed);
 }
 
 
-/* stuff for recycling affects */
-AFFECT_DATA *affect_free;
-
+/* creating and freeing affects */
 AFFECT_DATA *new_affect(void)
 {
-    static AFFECT_DATA af_zero;
     AFFECT_DATA *af;
 
-    if (affect_free == NULL)
-	af = alloc_perm(sizeof(*af));
-    else
-    {
-	af = affect_free;
-	affect_free = affect_free->next;
-    }
-
-    *af = af_zero;
-
-
+    af = alloc_mem(sizeof(*af));
     VALIDATE(af);
     return af;
 }
@@ -236,26 +154,15 @@ void free_affect(AFFECT_DATA *af)
     if (!IS_VALID(af))
 	return;
 
-    INVALIDATE(af);
-    RECYCLE(af, affect_free);
+    free(af);
 }
 
-/* stuff for recycling objects */
-OBJ_DATA *obj_free;
-
+/* creating and freeing objects */
 OBJ_DATA *new_obj(void)
 {
-    static OBJ_DATA obj_zero;
     OBJ_DATA *obj;
 
-    if (obj_free == NULL)
-	obj = alloc_perm(sizeof(*obj));
-    else
-    {
-	obj = obj_free;
-	obj_free = obj_free->next;
-    }
-    *obj = obj_zero;
+    obj = alloc_mem(sizeof(*obj));
     VALIDATE(obj);
 
     return obj;
@@ -288,30 +195,17 @@ void free_obj(OBJ_DATA *obj)
     free_string( obj->short_descr );
     free_string( obj->owner     );
     free_string( obj->material  );
-    INVALIDATE(obj);
-
-    RECYCLE(obj, obj_free);
+    free(obj);
 }
 
 
-/* stuff for recyling characters */
-CHAR_DATA *char_free;
-
+/* creating and freeing characters */
 CHAR_DATA *new_char (void)
 {
-    static CHAR_DATA ch_zero;
     CHAR_DATA *ch;
     int i;
 
-    if (char_free == NULL)
-	ch = alloc_perm(sizeof(*ch));
-    else
-    {
-	ch = char_free;
-	char_free = char_free->next;
-    }
-
-    *ch				= ch_zero;
+    ch = alloc_mem(sizeof(*ch));
     VALIDATE(ch);
     ch->name                    = &str_empty[0];
     ch->short_descr             = &str_empty[0];
@@ -374,27 +268,16 @@ void free_char (CHAR_DATA *ch)
     free_gen_data(ch->gen_data);
     free_pcdata(ch->pcdata);
 
-    INVALIDATE(ch);
-    RECYCLE(ch, char_free);
+    free(ch);
     return;
 }
 
-PC_DATA *pcdata_free;
-
 PC_DATA *new_pcdata(void)
 {
-    static PC_DATA pcdata_zero;
     PC_DATA *pcdata;
 
-    if (pcdata_free == NULL)
-	pcdata = alloc_perm(sizeof(*pcdata));
-    else
-    {
-	pcdata = pcdata_free;
-	pcdata_free = pcdata_free->next;
-    }
+    pcdata = alloc_mem(sizeof(*pcdata));
 
-    *pcdata = pcdata_zero;
 
     pcdata->buffer = new_buf();
     
@@ -413,8 +296,7 @@ void free_pcdata(PC_DATA *pcdata)
     free_string(pcdata->bamfout);
     free_string(pcdata->title);
     free_buf(pcdata->buffer);
-    INVALIDATE(pcdata);
-    RECYCLE(pcdata, pcdata_free);
+    free(pcdata);
 
     return;
 }
@@ -444,8 +326,6 @@ long get_mob_id(void)
 
 /* procedures and constants needed for buffering */
 
-BUFFER *buf_free;
-
 /* buffer sizes */
 const int buf_size[MAX_BUF_LIST] =
 {
@@ -471,15 +351,8 @@ BUFFER *new_buf( void )
 {
     BUFFER *buffer;
 
-    if (buf_free == NULL) 
-	buffer = alloc_perm(sizeof(*buffer));
-    else
-    {
-	buffer = buf_free;
-	buf_free = buf_free->next;
-    }
+    buffer = alloc_mem(sizeof(*buffer));
 
-    buffer->next	= NULL;
     buffer->state	= BUFFER_SAFE;
     buffer->size	= get_size(BASE_BUF);
 
@@ -495,13 +368,8 @@ void free_buf(BUFFER *buffer)
     if (!IS_VALID(buffer))
 	return;
 
-    free_mem(buffer->string,buffer->size);
-    buffer->string = NULL;
-    buffer->size   = 0;
-    buffer->state  = BUFFER_FREED;
-    INVALIDATE(buffer);
-
-    RECYCLE(buffer, buf_free);
+    free(buffer->string);
+    free(buffer);
 }
 
 
@@ -538,7 +406,7 @@ bool add_buf(BUFFER *buffer, char *string)
 	buffer->string	= alloc_mem(buffer->size);
 
 	strcpy(buffer->string,oldstr);
-	free_mem(oldstr,oldsize);
+	free(oldstr);
     }
 
     strcat(buffer->string,string);

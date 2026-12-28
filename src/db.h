@@ -38,6 +38,3 @@ extern AREA_DATA 	* area_first;
 
 /* from db2.c */
 extern int	social_count;
-
-/* Magic number for memory allocation */
-#define MAGIC_NUM 52571214

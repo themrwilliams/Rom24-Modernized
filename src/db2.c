@@ -204,7 +204,7 @@ void load_mobiles( FILE *fp )
         }
         fBootDb = true;
  
-        pMobIndex                       = alloc_perm( sizeof(*pMobIndex) );
+        pMobIndex                       = alloc_mem( sizeof(*pMobIndex) );
         pMobIndex->vnum                 = vnum;
         pMobIndex->player_name          = fread_string( fp );
         pMobIndex->short_descr          = fread_string( fp );
@@ -362,7 +362,7 @@ void load_objects( FILE *fp )
         }
         fBootDb = true;
  
-        pObjIndex                       = alloc_perm( sizeof(*pObjIndex) );
+        pObjIndex                       = alloc_mem( sizeof(*pObjIndex) );
         pObjIndex->vnum                 = vnum;
 	pObjIndex->reset_num		= 0;
         pObjIndex->name                 = fread_string( fp );
@@ -450,7 +450,7 @@ void load_objects( FILE *fp )
             {
                 AFFECT_DATA *paf;
  
-                paf                     = alloc_perm( sizeof(*paf) );
+                paf                     = alloc_mem( sizeof(*paf) );
 		paf->where		= TO_OBJECT;
                 paf->type               = -1;
                 paf->level              = pObjIndex->level;
@@ -467,7 +467,7 @@ void load_objects( FILE *fp )
             {
                 AFFECT_DATA *paf;
  
-                paf                     = alloc_perm( sizeof(*paf) );
+                paf                     = alloc_mem( sizeof(*paf) );
 		letter 			= fread_letter(fp);
 		switch (letter)
 	 	{
@@ -502,7 +502,7 @@ void load_objects( FILE *fp )
             {
                 EXTRA_DESCR_DATA *ed;
  
-                ed                      = alloc_perm( sizeof(*ed) );
+                ed                      = alloc_mem( sizeof(*ed) );
                 ed->keyword             = fread_string( fp );
                 ed->description         = fread_string( fp );
                 ed->next                = pObjIndex->extra_descr;
