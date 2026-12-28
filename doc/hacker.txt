@@ -106,11 +106,6 @@ Languages: Merc is written in C.  ANSI (the American National Standards
     'cc' on NeXT happens to be the Gnu C compiler).  Any Ansi compiler will
     work.
 
-    Unfortunately, there are still many machines out there without an Ansi
-    standard C compiler.  (Sun is the worst offender in this regard).  You
-    can attempt to compile Merc with a non-Ansi (traditional) C compiler by
-    using the 'mktrad' script.  See trad.txt for details.
-
 If you don't know what the manufacturer and model of your computer is, as well
 as its operating system, and whether the C compiler is Ansi or non-Ansi, then
 you need to find out.

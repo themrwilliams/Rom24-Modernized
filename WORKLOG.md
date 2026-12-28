@@ -1,5 +1,26 @@
 # Worklog
 
+## 2026-12-28: Drop legacy formats
+
+- Remove the `#MOBOLD` and `#OBJOLD` area loaders and all code for old-format
+  mobs and objects. No stock area used them. `create_object` no longer takes a
+  level, and neither does `load obj`: it only ever affected old-format objects.
+- Remove conversion of older player files, and the old names for their fields.
+  Files with a version below 5 are now refused at login and left untouched,
+  since playing them would overwrite them with bad data. The version is
+  `PFILE_VERSION` in `save.c`.
+- Remove `NOCRYPT`, which stored passwords in plain text.
+- Remove `trad.txt`, `port.txt` and `sites.txt`, and update the build steps in
+  `README`. License and credits files are unchanged.
+
+Checked by loading and saving one player file (nested and enchanted objects, a
+pet, an alias, affects) with the old and new servers: the results were identical.
+
+Kept: the "old format" limits in `reset_area`, which several stock areas use.
+
+Possible bug, not changed: `fwrite_pet` assigns to `pet->position` where it
+should compare, so saving a character also makes their pet stand up.
+
 ## 2026-12-28: Remove legacy leftovers
 
 - Replace `TRUE`/`FALSE` with `true`/`false`, `sh_int` with `short`, and the

@@ -1258,7 +1258,6 @@ struct	mob_index_data
     SHOP_DATA *		pShop;
     short		vnum;
     short		group;
-    bool		new_format;
     short		count;
     short		killed;
     char *		player_name;
@@ -1463,7 +1462,6 @@ struct	obj_index_data
     OBJ_INDEX_DATA *	next;
     EXTRA_DESCR_DATA *	extra_descr;
     AFFECT_DATA *	affected;
-    bool		new_format;
     char *		name;
     char *		short_descr;
     char *		description;
@@ -1864,13 +1862,6 @@ extern		char			log_buf		[];
 extern		TIME_INFO_DATA		time_info;
 extern		WEATHER_DATA		weather_info;
 
-/*
- * Turn on NOCRYPT to keep passwords in plain text.
- */
-#if	defined(NOCRYPT)
-#define crypt(s1, s2)	(s1)
-#endif
-
 
 
 /*
@@ -1965,7 +1956,7 @@ void	boot_db		( void );
 void	area_update	( void );
 CD *	create_mobile	( MOB_INDEX_DATA *pMobIndex );
 void	clone_mobile	( CHAR_DATA *parent, CHAR_DATA *clone);
-OD *	create_object	( OBJ_INDEX_DATA *pObjIndex, int level );
+OD *	create_object	( OBJ_INDEX_DATA *pObjIndex );
 void	clone_object	( OBJ_DATA *parent, OBJ_DATA *clone );
 char *	get_extra_descr	( const char *name, EXTRA_DESCR_DATA *ed );
 MID *	get_mob_index	( int vnum );
@@ -2118,7 +2109,6 @@ char *	one_argument	( char *argument, char *arg_first );
 /* magic.c */
 int	find_spell	( CHAR_DATA *ch, const char *name);
 int	skill_lookup	( const char *name );
-int	slot_lookup	( int slot );
 bool	saves_spell	( int level, CHAR_DATA *victim, int dam_type );
 void	obj_cast_spell	( int sn, int level, CHAR_DATA *ch,
 				    CHAR_DATA *victim, OBJ_DATA *obj );

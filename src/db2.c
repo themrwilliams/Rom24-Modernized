@@ -206,8 +206,6 @@ void load_mobiles( FILE *fp )
  
         pMobIndex                       = alloc_perm( sizeof(*pMobIndex) );
         pMobIndex->vnum                 = vnum;
-	pMobIndex->new_format		= true;
-	newmobs++;
         pMobIndex->player_name          = fread_string( fp );
         pMobIndex->short_descr          = fread_string( fp );
         pMobIndex->long_descr           = fread_string( fp );
@@ -366,9 +364,7 @@ void load_objects( FILE *fp )
  
         pObjIndex                       = alloc_perm( sizeof(*pObjIndex) );
         pObjIndex->vnum                 = vnum;
-        pObjIndex->new_format           = true;
 	pObjIndex->reset_num		= 0;
-	newobjs++;
         pObjIndex->name                 = fread_string( fp );
         pObjIndex->short_descr          = fread_string( fp );
         pObjIndex->description          = fread_string( fp );

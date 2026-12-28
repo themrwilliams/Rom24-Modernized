@@ -92,35 +92,6 @@ int find_spell( CHAR_DATA *ch, const char *name )
 
 
 /*
- * Lookup a skill by slot number.
- * Used for object loading.
- */
-int slot_lookup( int slot )
-{
-    extern bool fBootDb;
-    int sn;
-
-    if ( slot <= 0 )
-	return -1;
-
-    for ( sn = 0; sn < MAX_SKILL; sn++ )
-    {
-	if ( slot == skill_table[sn].slot )
-	    return sn;
-    }
-
-    if ( fBootDb )
-    {
-	bug( "Slot_lookup: bad slot %d.", slot );
-	abort( );
-    }
-
-    return -1;
-}
-
-
-
-/*
  * Utter mystical words for an sn.
  */
 void say_spell( CHAR_DATA *ch, int sn )
@@ -1440,7 +1411,7 @@ void spell_continual_light(int sn,int level,CHAR_DATA *ch,void *vo,int target)
 	return;
     }
 
-    light = create_object( get_obj_index( OBJ_VNUM_LIGHT_BALL ), 0 );
+    light = create_object( get_obj_index( OBJ_VNUM_LIGHT_BALL ) );
     obj_to_room( light, ch->in_room );
     act( "$n twiddles $s thumbs and $p appears.",   ch, light, NULL, TO_ROOM );
     act( "You twiddle your thumbs and $p appears.", ch, light, NULL, TO_CHAR );
@@ -1468,7 +1439,7 @@ void spell_create_food( int sn, int level, CHAR_DATA *ch, void *vo,int target)
 {
     OBJ_DATA *mushroom;
 
-    mushroom = create_object( get_obj_index( OBJ_VNUM_MUSHROOM ), 0 );
+    mushroom = create_object( get_obj_index( OBJ_VNUM_MUSHROOM ) );
     mushroom->value[0] = level / 2;
     mushroom->value[1] = level;
     obj_to_room( mushroom, ch->in_room );
@@ -1480,7 +1451,7 @@ void spell_create_food( int sn, int level, CHAR_DATA *ch, void *vo,int target)
 void spell_create_rose( int sn, int level, CHAR_DATA *ch, void *vo,int target )
 {
     OBJ_DATA *rose;
-    rose = create_object(get_obj_index(OBJ_VNUM_ROSE), 0);
+    rose = create_object(get_obj_index(OBJ_VNUM_ROSE));
     act("$n has created a beautiful red rose.",ch,rose,NULL,TO_ROOM);
     send_to_char("You create a beautiful red rose.\n\r",ch);
     obj_to_char(rose,ch);
@@ -1491,7 +1462,7 @@ void spell_create_spring(int sn,int level,CHAR_DATA *ch,void *vo,int target)
 {
     OBJ_DATA *spring;
 
-    spring = create_object( get_obj_index( OBJ_VNUM_SPRING ), 0 );
+    spring = create_object( get_obj_index( OBJ_VNUM_SPRING ) );
     spring->timer = level;
     obj_to_room( spring, ch->in_room );
     act( "$p flows from the ground.", ch, spring, NULL, TO_ROOM );
@@ -2770,7 +2741,7 @@ void spell_floating_disc( int sn, int level,CHAR_DATA *ch,void *vo,int target )
 	return;
     }
 
-    disc = create_object(get_obj_index(OBJ_VNUM_DISC), 0);
+    disc = create_object(get_obj_index(OBJ_VNUM_DISC));
     disc->value[0]	= ch->level * 10; /* 10 pounds per level capacity */
     disc->value[3]	= ch->level * 5; /* 5 pounds per level max per item */
     disc->timer		= ch->level * 2 - number_range(0,level / 2); 
@@ -3320,14 +3291,9 @@ void spell_identify( int sn, int level, CHAR_DATA *ch, void *vo,int target )
 	    case(WEAPON_POLEARM): send_to_char("polearm.\n\r",ch);	break;
 	    default		: send_to_char("unknown.\n\r",ch);	break;
  	}
-	if (obj->pIndexData->new_format)
-	    sprintf(buf,"Damage is %dd%d (average %d).\n\r",
-		obj->value[1],obj->value[2],
-		(1 + obj->value[2]) * obj->value[1] / 2);
-	else
-	    sprintf( buf, "Damage is %d to %d (average %d).\n\r",
-	    	obj->value[1], obj->value[2],
-	    	( obj->value[1] + obj->value[2] ) / 2 );
+	sprintf(buf,"Damage is %dd%d (average %d).\n\r",
+	    obj->value[1],obj->value[2],
+	    (1 + obj->value[2]) * obj->value[1] / 2);
 	send_to_char( buf, ch );
         if (obj->value[4])  /* weapon flags */
         {

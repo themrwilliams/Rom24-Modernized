@@ -236,7 +236,7 @@ void do_outfit ( CHAR_DATA *ch, char *argument )
 
     if ( ( obj = get_eq_char( ch, WEAR_LIGHT ) ) == NULL )
     {
-        obj = create_object( get_obj_index(OBJ_VNUM_SCHOOL_BANNER), 0 );
+        obj = create_object( get_obj_index(OBJ_VNUM_SCHOOL_BANNER) );
 	obj->cost = 0;
         obj_to_char( obj, ch );
         equip_char( ch, obj, WEAR_LIGHT );
@@ -244,7 +244,7 @@ void do_outfit ( CHAR_DATA *ch, char *argument )
  
     if ( ( obj = get_eq_char( ch, WEAR_BODY ) ) == NULL )
     {
-	obj = create_object( get_obj_index(OBJ_VNUM_SCHOOL_VEST), 0 );
+	obj = create_object( get_obj_index(OBJ_VNUM_SCHOOL_VEST) );
 	obj->cost = 0;
         obj_to_char( obj, ch );
         equip_char( ch, obj, WEAR_BODY );
@@ -266,7 +266,7 @@ void do_outfit ( CHAR_DATA *ch, char *argument )
 	    }
     	}
 
-    	obj = create_object(get_obj_index(vnum),0);
+    	obj = create_object(get_obj_index(vnum));
      	obj_to_char(obj,ch);
     	equip_char(ch,obj,WEAR_WIELD);
     }
@@ -275,7 +275,7 @@ void do_outfit ( CHAR_DATA *ch, char *argument )
     ||   !IS_WEAPON_STAT(obj,WEAPON_TWO_HANDS)) 
     &&  (obj = get_eq_char( ch, WEAR_SHIELD ) ) == NULL )
     {
-        obj = create_object( get_obj_index(OBJ_VNUM_SCHOOL_SHIELD), 0 );
+        obj = create_object( get_obj_index(OBJ_VNUM_SCHOOL_SHIELD) );
 	obj->cost = 0;
         obj_to_char( obj, ch );
         equip_char( ch, obj, WEAR_SHIELD );
@@ -1220,8 +1220,8 @@ void do_ostat( CHAR_DATA *ch, char *argument )
 	obj->name );
     send_to_char( buf, ch );
 
-    sprintf( buf, "Vnum: %d  Format: %s  Type: %s  Resets: %d\n\r",
-	obj->pIndexData->vnum, obj->pIndexData->new_format ? "new" : "old",
+    sprintf( buf, "Vnum: %d  Type: %s  Resets: %d\n\r",
+	obj->pIndexData->vnum,
 	item_name(obj->item_type), obj->pIndexData->reset_num );
     send_to_char( buf, ch );
 
@@ -1357,14 +1357,9 @@ void do_ostat( CHAR_DATA *ch, char *argument )
 		    send_to_char("unknown\n\r",ch);
 		    break;
  	    }
-	    if (obj->pIndexData->new_format)
-	    	sprintf(buf,"Damage is %dd%d (average %d)\n\r",
-		    obj->value[1],obj->value[2],
-		    (1 + obj->value[2]) * obj->value[1] / 2);
-	    else
-	    	sprintf( buf, "Damage is %d to %d (average %d)\n\r",
-	    	    obj->value[1], obj->value[2],
-	    	    ( obj->value[1] + obj->value[2] ) / 2 );
+	    sprintf(buf,"Damage is %dd%d (average %d)\n\r",
+		obj->value[1],obj->value[2],
+		(1 + obj->value[2]) * obj->value[1] / 2);
 	    send_to_char( buf, ch );
 
 	    sprintf(buf,"Damage noun is %s.\n\r",
@@ -1541,9 +1536,8 @@ void do_mstat( CHAR_DATA *ch, char *argument )
     send_to_char( buf, ch );
 
     sprintf( buf, 
-	"Vnum: %d  Format: %s  Race: %s  Group: %d  Sex: %s  Room: %d\n\r",
+	"Vnum: %d  Race: %s  Group: %d  Sex: %s  Room: %d\n\r",
 	IS_NPC(victim) ? victim->pIndexData->vnum : 0,
-	IS_NPC(victim) ? victim->pIndexData->new_format ? "new" : "old" : "pc",
 	race_table[victim->race].name,
 	IS_NPC(victim) ? victim->group : 0, sex_table[victim->sex].name,
 	victim->in_room == NULL    ?        0 : victim->in_room->vnum
@@ -1598,7 +1592,7 @@ void do_mstat( CHAR_DATA *ch, char *argument )
 	victim->wimpy );
     send_to_char( buf, ch );
 
-    if (IS_NPC(victim) && victim->pIndexData->new_format)
+    if (IS_NPC(victim))
     {
 	sprintf(buf, "Damage: %dd%d  Message:  %s\n\r",
 	    victim->damage[DICE_NUMBER],victim->damage[DICE_TYPE],
@@ -2294,7 +2288,7 @@ void recursive_clone(CHAR_DATA *ch, OBJ_DATA *obj, OBJ_DATA *clone)
     {
 	if (obj_check(ch,c_obj))
 	{
-	    t_obj = create_object(c_obj->pIndexData,0);
+	    t_obj = create_object(c_obj->pIndexData);
 	    clone_object(c_obj,t_obj);
 	    obj_to_obj(t_obj,clone);
 	    recursive_clone(ch,c_obj,t_obj);
@@ -2361,7 +2355,7 @@ void do_clone(CHAR_DATA *ch, char *argument )
 	    return;
 	}
 
-	clone = create_object(obj->pIndexData,0); 
+	clone = create_object(obj->pIndexData); 
 	clone_object(obj,clone);
 	if (obj->carried_by != NULL)
 	    obj_to_char(clone,ch);
@@ -2404,7 +2398,7 @@ void do_clone(CHAR_DATA *ch, char *argument )
 	{
 	    if (obj_check(ch,obj))
 	    {
-		new_obj = create_object(obj->pIndexData,0);
+		new_obj = create_object(obj->pIndexData);
 		clone_object(obj,new_obj);
 		recursive_clone(ch,obj,new_obj);
 		obj_to_char(new_obj,clone);
@@ -2432,7 +2426,7 @@ void do_load(CHAR_DATA *ch, char *argument )
     {
 	send_to_char("Syntax:\n\r",ch);
 	send_to_char("  load mob <vnum>\n\r",ch);
-	send_to_char("  load obj <vnum> <level>\n\r",ch);
+	send_to_char("  load obj <vnum>\n\r",ch);
 	return;
     }
 
@@ -2486,44 +2480,25 @@ void do_mload( CHAR_DATA *ch, char *argument )
 
 void do_oload( CHAR_DATA *ch, char *argument )
 {
-    char arg1[MAX_INPUT_LENGTH] ,arg2[MAX_INPUT_LENGTH];
+    char arg[MAX_INPUT_LENGTH];
     OBJ_INDEX_DATA *pObjIndex;
     OBJ_DATA *obj;
-    int level;
     
-    argument = one_argument( argument, arg1 );
-    one_argument( argument, arg2 );
+    one_argument( argument, arg );
 
-    if ( arg1[0] == '\0' || !is_number(arg1))
+    if ( arg[0] == '\0' || !is_number(arg))
     {
-	send_to_char( "Syntax: load obj <vnum> <level>.\n\r", ch );
+	send_to_char( "Syntax: load obj <vnum>.\n\r", ch );
 	return;
     }
-    
-    level = get_trust(ch); /* default */
-  
-    if ( arg2[0] != '\0')  /* load with a level */
-    {
-	if (!is_number(arg2))
-        {
-	  send_to_char( "Syntax: oload <vnum> <level>.\n\r", ch );
-	  return;
-	}
-        level = atoi(arg2);
-        if (level < 0 || level > get_trust(ch))
-	{
-	  send_to_char( "Level must be be between 0 and your level.\n\r",ch);
-  	  return;
-	}
-    }
 
-    if ( ( pObjIndex = get_obj_index( atoi( arg1 ) ) ) == NULL )
+    if ( ( pObjIndex = get_obj_index( atoi( arg ) ) ) == NULL )
     {
 	send_to_char( "No object has that vnum.\n\r", ch );
 	return;
     }
 
-    obj = create_object( pObjIndex, level );
+    obj = create_object( pObjIndex );
     if ( CAN_WEAR(obj, ITEM_TAKE) )
 	obj_to_char( obj, ch );
     else

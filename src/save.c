@@ -38,6 +38,12 @@
 
 int rename(const char *oldfname, const char *newfname);
 
+/*
+ * Version of the player file format. Raise it when old files can no longer be
+ *   read correctly.
+ */
+constexpr int PFILE_VERSION = 5;
+
 char *print_flags(int flag)
 {
     int count, pos = 0;
@@ -160,7 +166,7 @@ void fwrite_char( CHAR_DATA *ch, FILE *fp )
     fprintf( fp, "Name %s~\n",	ch->name		);
     fprintf( fp, "Id   %ld\n", ch->id			);
     fprintf( fp, "LogO %ld\n",	current_time		);
-    fprintf( fp, "Vers %d\n",   5			);
+    fprintf( fp, "Vers %d\n",   PFILE_VERSION	);
     if (ch->short_descr[0] != '\0')
       	fprintf( fp, "ShD  %s~\n",	ch->short_descr	);
     if( ch->long_descr[0] != '\0')
@@ -413,8 +419,6 @@ void fwrite_obj( CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest )
 
     fprintf( fp, "#O\n" );
     fprintf( fp, "Vnum %d\n",   obj->pIndexData->vnum        );
-    if (!obj->pIndexData->new_format)
-	fprintf( fp, "Oldstyle\n");
     if (obj->enchanted)
 	fprintf( fp,"Enchanted\n");
     fprintf( fp, "Nest %d\n",	iNest	  	     );
@@ -599,7 +603,6 @@ bool load_char_obj( DESCRIPTOR_DATA *d, char *name )
 
 	    word = fread_word( fp );
 	    if      ( !str_cmp( word, "PLAYER" ) ) fread_char ( ch, fp );
-	    else if ( !str_cmp( word, "OBJECT" ) ) fread_obj  ( ch, fp );
 	    else if ( !str_cmp( word, "O"      ) ) fread_obj  ( ch, fp );
 	    else if ( !str_cmp( word, "PET"    ) ) fread_pet  ( ch, fp );
 	    else if ( !str_cmp( word, "END"    ) ) break;
@@ -640,43 +643,18 @@ bool load_char_obj( DESCRIPTOR_DATA *d, char *name )
 	ch->parts	= race_table[ch->race].parts;
     }
 
-	
-    /* RT initialize skills */
-
-    if (found && ch->version < 2)  /* need to add the new skills */
+    /*
+     * Files from older versions are not converted. Refuse them, because
+     *   playing the character would overwrite the file with bad data.
+     */
+    if (found && ch->version < PFILE_VERSION)
     {
-	group_add(ch,"rom basics",false);
-	group_add(ch,class_table[ch->class].base_group,false);
-	group_add(ch,class_table[ch->class].default_group,true);
-	ch->pcdata->learned[gsn_recall] = 50;
-    }
- 
-    /* fix levels */
-    if (found && ch->version < 3 && (ch->level > 35 || ch->trust > 35))
-    {
-	switch (ch->level)
-	{
-	    case(40) : ch->level = 60;	break;  /* imp -> imp */
-	    case(39) : ch->level = 58; 	break;	/* god -> supreme */
-	    case(38) : ch->level = 56;  break;	/* deity -> god */
-	    case(37) : ch->level = 53;  break;	/* angel -> demigod */
-	}
-
-        switch (ch->trust)
-        {
-            case(40) : ch->trust = 60;  break;	/* imp -> imp */
-            case(39) : ch->trust = 58;  break;	/* god -> supreme */
-            case(38) : ch->trust = 56;  break;	/* deity -> god */
-            case(37) : ch->trust = 53;  break;	/* angel -> demigod */
-            case(36) : ch->trust = 51;  break;	/* hero -> hero */
-        }
+	sprintf(log_buf,"%s has an unsupported player file (version %d, need %d).",
+	    ch->name,ch->version,PFILE_VERSION);
+	log_string(log_buf);
+	SET_BIT(ch->act,PLR_DENY);
     }
 
-    /* ream gold */
-    if (found && ch->version < 4)
-    {
-	ch->gold   /= 100;
-    }
     return found;
 }
 
@@ -730,26 +708,8 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
 
 	case 'A':
 	    KEY( "Act",		ch->act,		fread_flag( fp ) );
-	    KEY( "AffectedBy",	ch->affected_by,	fread_flag( fp ) );
 	    KEY( "AfBy",	ch->affected_by,	fread_flag( fp ) );
-	    KEY( "Alignment",	ch->alignment,		fread_number( fp ) );
 	    KEY( "Alig",	ch->alignment,		fread_number( fp ) );
-
-	    if (!str_cmp( word, "Alia"))
-	    {
-		if (count >= MAX_ALIAS)
-		{
-		    fread_to_eol(fp);
-		    fMatch = true;
-		    break;
-		}
-
-		ch->pcdata->alias[count] 	= str_dup(fread_word(fp));
-		ch->pcdata->alias_sub[count]	= str_dup(fread_word(fp));
-		count++;
-		fMatch = true;
-		break;
-	    }
 
             if (!str_cmp( word, "Alias"))
             {
@@ -767,43 +727,12 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
                 break;
             }
 
-	    if (!str_cmp( word, "AC") || !str_cmp(word,"Armor"))
-	    {
-		fread_to_eol(fp);
-		fMatch = true;
-		break;
-	    }
-
 	    if (!str_cmp(word,"ACs"))
 	    {
 		int i;
 
 		for (i = 0; i < 4; i++)
 		    ch->armor[i] = fread_number(fp);
-		fMatch = true;
-		break;
-	    }
-
-	    if (!str_cmp(word, "AffD"))
-	    {
-		AFFECT_DATA *paf;
-		int sn;
-
-		paf = new_affect();
-
-		sn = skill_lookup(fread_word(fp));
-		if (sn < 0)
-		    bug("Fread_char: unknown skill.",0);
-		else
-		    paf->type = sn;
-
-		paf->level	= fread_number( fp );
-		paf->duration	= fread_number( fp );
-		paf->modifier	= fread_number( fp );
-		paf->location	= fread_number( fp );
-		paf->bitvector	= fread_number( fp );
-		paf->next	= ch->affected;
-		ch->affected	= paf;
 		fMatch = true;
 		break;
 	    }
@@ -833,7 +762,7 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
                 break;
             }
 
-	    if ( !str_cmp( word, "AttrMod"  ) || !str_cmp(word,"AMod"))
+	    if ( !str_cmp(word,"AMod"))
 	    {
 		int stat;
 		for (stat = 0; stat < MAX_STATS; stat ++)
@@ -842,7 +771,7 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
 		break;
 	    }
 
-	    if ( !str_cmp( word, "AttrPerm" ) || !str_cmp(word,"Attr"))
+	    if ( !str_cmp(word,"Attr"))
 	    {
 		int stat;
 
@@ -854,25 +783,14 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
 	    break;
 
 	case 'B':
-	    KEY( "Bamfin",	ch->pcdata->bamfin,	fread_string( fp ) );
-	    KEY( "Bamfout",	ch->pcdata->bamfout,	fread_string( fp ) );
 	    KEY( "Bin",		ch->pcdata->bamfin,	fread_string( fp ) );
 	    KEY( "Bout",	ch->pcdata->bamfout,	fread_string( fp ) );
 	    break;
 
 	case 'C':
-	    KEY( "Class",	ch->class,		fread_number( fp ) );
 	    KEY( "Cla",		ch->class,		fread_number( fp ) );
 	    KEY( "Clan",	ch->clan,	clan_lookup(fread_string(fp)));
 
-	    if ( !str_cmp( word, "Condition" ) || !str_cmp(word,"Cond"))
-	    {
-		ch->pcdata->condition[0] = fread_number( fp );
-		ch->pcdata->condition[1] = fread_number( fp );
-		ch->pcdata->condition[2] = fread_number( fp );
-		fMatch = true;
-		break;
-	    }
             if (!str_cmp(word,"Cnd"))
             {
                 ch->pcdata->condition[0] = fread_number( fp );
@@ -887,9 +805,7 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
 	    break;
 
 	case 'D':
-	    KEY( "Damroll",	ch->damroll,		fread_number( fp ) );
 	    KEY( "Dam",		ch->damroll,		fread_number( fp ) );
-	    KEY( "Description",	ch->description,	fread_string( fp ) );
 	    KEY( "Desc",	ch->description,	fread_string( fp ) );
 	    break;
 
@@ -915,7 +831,7 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
 
 	case 'G':
 	    KEY( "Gold",	ch->gold,		fread_number( fp ) );
-            if ( !str_cmp( word, "Group" )  || !str_cmp(word,"Gr"))
+            if ( !str_cmp(word,"Gr"))
             {
                 int gn;
                 char *temp;
@@ -935,10 +851,9 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
 	    break;
 
 	case 'H':
-	    KEY( "Hitroll",	ch->hitroll,		fread_number( fp ) );
 	    KEY( "Hit",		ch->hitroll,		fread_number( fp ) );
 
-	    if ( !str_cmp( word, "HpManaMove" ) || !str_cmp(word,"HMV"))
+	    if ( !str_cmp(word,"HMV"))
 	    {
 		ch->hit		= fread_number( fp );
 		ch->max_hit	= fread_number( fp );
@@ -950,7 +865,7 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
 		break;
 	    }
 
-            if ( !str_cmp( word, "HpManaMovePerm" ) || !str_cmp(word,"HMVP"))
+            if ( !str_cmp(word,"HMVP"))
             {
                 ch->pcdata->perm_hit	= fread_number( fp );
                 ch->pcdata->perm_mana   = fread_number( fp );
@@ -963,25 +878,19 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
 
 	case 'I':
 	    KEY( "Id",		ch->id,			fread_number( fp ) );
-	    KEY( "InvisLevel",	ch->invis_level,	fread_number( fp ) );
 	    KEY( "Inco",	ch->incog_level,	fread_number( fp ) );
 	    KEY( "Invi",	ch->invis_level,	fread_number( fp ) );
 	    break;
 
 	case 'L':
-	    KEY( "LastLevel",	ch->pcdata->last_level, fread_number( fp ) );
 	    KEY( "LLev",	ch->pcdata->last_level, fread_number( fp ) );
-	    KEY( "Level",	ch->level,		fread_number( fp ) );
-	    KEY( "Lev",		ch->level,		fread_number( fp ) );
 	    KEY( "Levl",	ch->level,		fread_number( fp ) );
 	    KEY( "LogO",	lastlogoff,		fread_number( fp ) );
-	    KEY( "LongDescr",	ch->long_descr,		fread_string( fp ) );
 	    KEY( "LnD",		ch->long_descr,		fread_string( fp ) );
 	    break;
 
 	case 'N':
 	    KEYS( "Name",	ch->name,		fread_string( fp ) );
-	    KEY( "Note",	ch->pcdata->last_note,	fread_number( fp ) );
 	    if (!str_cmp(word,"Not"))
 	    {
 		ch->pcdata->last_note			= fread_number(fp);
@@ -995,17 +904,11 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
 	    break;
 
 	case 'P':
-	    KEY( "Password",	ch->pcdata->pwd,	fread_string( fp ) );
 	    KEY( "Pass",	ch->pcdata->pwd,	fread_string( fp ) );
-	    KEY( "Played",	ch->played,		fread_number( fp ) );
 	    KEY( "Plyd",	ch->played,		fread_number( fp ) );
-	    KEY( "Points",	ch->pcdata->points,	fread_number( fp ) );
 	    KEY( "Pnts",	ch->pcdata->points,	fread_number( fp ) );
-	    KEY( "Position",	ch->position,		fread_number( fp ) );
 	    KEY( "Pos",		ch->position,		fread_number( fp ) );
-	    KEY( "Practice",	ch->practice,		fread_number( fp ) );
 	    KEY( "Prac",	ch->practice,		fread_number( fp ) );
-            KEYS( "Prompt",      ch->prompt,             fread_string( fp ) );
  	    KEY( "Prom",	ch->prompt,		fread_string( fp ) );
 	    break;
 
@@ -1025,16 +928,14 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
 	    break;
 
 	case 'S':
-	    KEY( "SavingThrow",	ch->saving_throw,	fread_number( fp ) );
 	    KEY( "Save",	ch->saving_throw,	fread_number( fp ) );
 	    KEY( "Scro",	ch->lines,		fread_number( fp ) );
 	    KEY( "Sex",		ch->sex,		fread_number( fp ) );
-	    KEY( "ShortDescr",	ch->short_descr,	fread_string( fp ) );
 	    KEY( "ShD",		ch->short_descr,	fread_string( fp ) );
             KEY( "Silv",        ch->silver,             fread_number( fp ) );
 
 
-	    if ( !str_cmp( word, "Skill" ) || !str_cmp(word,"Sk"))
+	    if ( !str_cmp(word,"Sk"))
 	    {
 		int sn;
 		int value;
@@ -1057,13 +958,11 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
 	    break;
 
 	case 'T':
-            KEY( "TrueSex",     ch->pcdata->true_sex,  	fread_number( fp ) );
 	    KEY( "TSex",	ch->pcdata->true_sex,   fread_number( fp ) );
 	    KEY( "Trai",	ch->train,		fread_number( fp ) );
-	    KEY( "Trust",	ch->trust,		fread_number( fp ) );
 	    KEY( "Tru",		ch->trust,		fread_number( fp ) );
 
-	    if ( !str_cmp( word, "Title" )  || !str_cmp( word, "Titl"))
+	    if ( !str_cmp( word, "Titl"))
 	    {
 		ch->pcdata->title = fread_string( fp );
     		if (ch->pcdata->title[0] != '.' && ch->pcdata->title[0] != ',' 
@@ -1080,7 +979,6 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
 	    break;
 
 	case 'V':
-	    KEY( "Version",     ch->version,		fread_number ( fp ) );
 	    KEY( "Vers",	ch->version,		fread_number ( fp ) );
 	    if ( !str_cmp( word, "Vnum" ) )
 	    {
@@ -1091,7 +989,6 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
 	    break;
 
 	case 'W':
-	    KEY( "Wimpy",	ch->wimpy,		fread_number( fp ) );
 	    KEY( "Wimp",	ch->wimpy,		fread_number( fp ) );
 	    KEY( "Wizn",	ch->wiznet,		fread_flag( fp ) );
 	    break;
@@ -1162,30 +1059,6 @@ void fread_pet( CHAR_DATA *ch, FILE *fp )
     	    	break;
     	    }
     	    
-    	    if (!str_cmp(word,"AffD"))
-    	    {
-    	    	AFFECT_DATA *paf;
-    	    	int sn;
-    	    	
-    	    	paf = new_affect();
-    	    	
-    	    	sn = skill_lookup(fread_word(fp));
-    	     	if (sn < 0)
-    	     	    bug("Fread_char: unknown skill.",0);
-    	     	else
-    	     	   paf->type = sn;
-    	     	   
-    	     	paf->level	= fread_number(fp);
-    	     	paf->duration	= fread_number(fp);
-    	     	paf->modifier	= fread_number(fp);
-    	     	paf->location	= fread_number(fp);
-    	     	paf->bitvector	= fread_number(fp);
-    	     	paf->next	= pet->affected;
-    	     	pet->affected	= paf;
-    	     	fMatch		= true;
-    	     	break;
-    	    }
-
             if (!str_cmp(word,"Affc"))
             {
                 AFFECT_DATA *paf;
@@ -1328,37 +1201,30 @@ void fread_obj( CHAR_DATA *ch, FILE *fp )
     int iNest;
     bool fMatch;
     bool fNest;
-    bool fVnum;
-    bool first;
-    bool new_format;  /* to prevent errors */
-    bool make_new;    /* update object */
-    
-    fVnum = false;
-    obj = NULL;
-    first = true;  /* used to counter fp offset */
-    new_format = false;
-    make_new = false;
 
+    obj = NULL;
+
+    /* the first entry must be the vnum */
     word   = feof( fp ) ? "End" : fread_word( fp );
     if (!str_cmp(word,"Vnum" ))
     {
         int vnum;
-	first = false;  /* fp will be in right place */
  
         vnum = fread_number( fp );
         if (  get_obj_index( vnum )  == NULL )
-	{
             bug( "Fread_obj: bad vnum %d.", vnum );
-	}
         else
-	{
-	    obj = create_object(get_obj_index(vnum),-1);
-	    new_format = true;
-	}
-	    
+	    obj = create_object(get_obj_index(vnum));
+    }
+    else
+    {
+	bug( "Fread_obj: no vnum in file.", 0 );
+	if (!str_cmp(word,"End"))
+	    return;
+	fread_to_eol( fp );
     }
 
-    if (obj == NULL)  /* either not found or old style */
+    if (obj == NULL)  /* read the rest of the entry, then discard it */
     {
     	obj = new_obj();
     	obj->name		= str_dup( "" );
@@ -1367,15 +1233,11 @@ void fread_obj( CHAR_DATA *ch, FILE *fp )
     }
 
     fNest		= false;
-    fVnum		= true;
     iNest		= 0;
 
     for ( ; ; )
     {
-	if (first)
-	    first = false;
-	else
-	    word   = feof( fp ) ? "End" : fread_word( fp );
+	word   = feof( fp ) ? "End" : fread_word( fp );
 	fMatch = false;
 
 	switch ( UPPER(word[0]) )
@@ -1386,29 +1248,6 @@ void fread_obj( CHAR_DATA *ch, FILE *fp )
 	    break;
 
 	case 'A':
-	    if (!str_cmp(word,"AffD"))
-	    {
-		AFFECT_DATA *paf;
-		int sn;
-
-		paf = new_affect();
-
-		sn = skill_lookup(fread_word(fp));
-		if (sn < 0)
-		    bug("Fread_obj: unknown skill.",0);
-		else
-		    paf->type = sn;
-
-		paf->level	= fread_number( fp );
-		paf->duration	= fread_number( fp );
-		paf->modifier	= fread_number( fp );
-		paf->location	= fread_number( fp );
-		paf->bitvector	= fread_number( fp );
-		paf->next	= obj->affected;
-		obj->affected	= paf;
-		fMatch		= true;
-		break;
-	    }
             if (!str_cmp(word,"Affc"))
             {
                 AFFECT_DATA *paf;
@@ -1441,7 +1280,6 @@ void fread_obj( CHAR_DATA *ch, FILE *fp )
 	    break;
 
 	case 'D':
-	    KEY( "Description",	obj->description,	fread_string( fp ) );
 	    KEY( "Desc",	obj->description,	fread_string( fp ) );
 	    break;
 
@@ -1454,10 +1292,9 @@ void fread_obj( CHAR_DATA *ch, FILE *fp )
 		break;
 	    }
 
-	    KEY( "ExtraFlags",	obj->extra_flags,	fread_number( fp ) );
 	    KEY( "ExtF",	obj->extra_flags,	fread_number( fp ) );
 
-	    if ( !str_cmp( word, "ExtraDescr" ) || !str_cmp(word,"ExDe"))
+	    if ( !str_cmp(word,"ExDe"))
 	    {
 		EXTRA_DESCR_DATA *ed;
 
@@ -1472,7 +1309,7 @@ void fread_obj( CHAR_DATA *ch, FILE *fp )
 
 	    if ( !str_cmp( word, "End" ) )
 	    {
-		if ( !fNest || !fVnum || obj->pIndexData == NULL)
+		if ( !fNest || obj->pIndexData == NULL)
 		{
 		    bug( "Fread_obj: incomplete object.", 0 );
 		    free_obj(obj);
@@ -1480,30 +1317,6 @@ void fread_obj( CHAR_DATA *ch, FILE *fp )
 		}
 		else
 		{
-		    if (!new_format)
-		    {
-		    	obj->next	= object_list;
-		    	object_list	= obj;
-		    	obj->pIndexData->count++;
-		    }
-
-		    if (!obj->pIndexData->new_format 
-		    && obj->item_type == ITEM_ARMOR
-		    &&  obj->value[1] == 0)
-		    {
-			obj->value[1] = obj->value[0];
-			obj->value[2] = obj->value[0];
-		    }
-		    if (make_new)
-		    {
-			int wear;
-			
-			wear = obj->wear_loc;
-			extract_obj(obj);
-
-			obj = create_object(obj->pIndexData,0);
-			obj->wear_loc = wear;
-		    }
 		    if ( iNest == 0 || rgObjNest[iNest] == NULL )
 			obj_to_char( obj, ch );
 		    else
@@ -1514,12 +1327,10 @@ void fread_obj( CHAR_DATA *ch, FILE *fp )
 	    break;
 
 	case 'I':
-	    KEY( "ItemType",	obj->item_type,		fread_number( fp ) );
 	    KEY( "Ityp",	obj->item_type,		fread_number( fp ) );
 	    break;
 
 	case 'L':
-	    KEY( "Level",	obj->level,		fread_number( fp ) );
 	    KEY( "Lev",		obj->level,		fread_number( fp ) );
 	    break;
 
@@ -1542,18 +1353,7 @@ void fread_obj( CHAR_DATA *ch, FILE *fp )
 	    }
 	    break;
 
-   	case 'O':
-	    if ( !str_cmp( word,"Oldstyle" ) )
-	    {
-		if (obj->pIndexData != NULL && obj->pIndexData->new_format)
-		    make_new = true;
-		fMatch = true;
-	    }
-	    break;
-		    
-
 	case 'S':
-	    KEY( "ShortDescr",	obj->short_descr,	fread_string( fp ) );
 	    KEY( "ShD",		obj->short_descr,	fread_string( fp ) );
 
 	    if ( !str_cmp( word, "Spell" ) )
@@ -1582,23 +1382,10 @@ void fread_obj( CHAR_DATA *ch, FILE *fp )
 	    break;
 
 	case 'T':
-	    KEY( "Timer",	obj->timer,		fread_number( fp ) );
 	    KEY( "Time",	obj->timer,		fread_number( fp ) );
 	    break;
 
 	case 'V':
-	    if ( !str_cmp( word, "Values" ) || !str_cmp(word,"Vals"))
-	    {
-		obj->value[0]	= fread_number( fp );
-		obj->value[1]	= fread_number( fp );
-		obj->value[2]	= fread_number( fp );
-		obj->value[3]	= fread_number( fp );
-		if (obj->item_type == ITEM_WEAPON && obj->value[0] == 0)
-		   obj->value[0] = obj->pIndexData->value[0];
-		fMatch		= true;
-		break;
-	    }
-
 	    if ( !str_cmp( word, "Val" ) )
 	    {
 		obj->value[0] 	= fread_number( fp );
@@ -1609,27 +1396,11 @@ void fread_obj( CHAR_DATA *ch, FILE *fp )
 		fMatch = true;
 		break;
 	    }
-
-	    if ( !str_cmp( word, "Vnum" ) )
-	    {
-		int vnum;
-
-		vnum = fread_number( fp );
-		if ( ( obj->pIndexData = get_obj_index( vnum ) ) == NULL )
-		    bug( "Fread_obj: bad vnum %d.", vnum );
-		else
-		    fVnum = true;
-		fMatch = true;
-		break;
-	    }
 	    break;
 
 	case 'W':
-	    KEY( "WearFlags",	obj->wear_flags,	fread_number( fp ) );
 	    KEY( "WeaF",	obj->wear_flags,	fread_number( fp ) );
-	    KEY( "WearLoc",	obj->wear_loc,		fread_number( fp ) );
 	    KEY( "Wear",	obj->wear_loc,		fread_number( fp ) );
-	    KEY( "Weight",	obj->weight,		fread_number( fp ) );
 	    KEY( "Wt",		obj->weight,		fread_number( fp ) );
 	    break;
 

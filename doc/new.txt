@@ -24,7 +24,6 @@ characters have been fixed.
 'Check_parry' and 'check_dodge' now use the victim's level
 rather than attacker's level for base percentage.  (Oops!)
 
-The 'oload' command takes an optional level number.
 
 Container object numbers work now.
 
