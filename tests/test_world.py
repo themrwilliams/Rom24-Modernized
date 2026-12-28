@@ -8,6 +8,7 @@ VOID = 1                # no exits, so nothing wanders off
 TEMPLE = 3001
 BAKERY = 3009
 ALTAR = 3054            # has the donation pit
+JUKEBOX = 3200
 BAD_TERRAIN = 7426      # its terrain type is -1
 MONSTER_ROOM = 3714     # Mud School; has a weak monster
 
@@ -131,6 +132,18 @@ class WorldTest(GameTest):
         client = self.server.login("Tester", level=60)
         client.run("load obj 3022", "string obj sword ed blade " + "x" * 228)
         self.assertIn("x" * 228, client.run("look blade"))
+
+    def test_jukebox(self):
+        client = self.server.login("Tester", level=60, room=VOID)
+        client.run("load obj %d" % JUKEBOX, "drop juke")
+        titles = client.run("scroll 0", "play list")
+        self.assertIn("Never Split the Party", titles)
+        self.assertIn("Out of Spells", titles)
+        client.run("play never split")
+        client.expect("starts playing The Rusty Flagons, Never Split the Party")
+        client.expect("bops: 'The hallway forked to left and right")
+        client.run("play loud moonwell")
+        client.expect("Music: Lady Wren, Moonwell")
 
     def test_buy_from_a_shop(self):
         client = self.server.login("Tester", level=5, room=BAKERY)

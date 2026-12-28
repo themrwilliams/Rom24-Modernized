@@ -1,5 +1,11 @@
 # Worklog
 
+## 2026-12-28: New songs for the jukebox
+
+- Replace the lyrics in `area/music.txt`, which were from commercial songs, with
+  sixteen original ones. The old ones are still in the git history.
+- A missing `music.txt` no longer crashes the server at startup.
+
 ## 2026-12-28: More room for area text
 
 - Raise `MAX_STRING`, the space for all text in the area files, from 1.4 MB to
