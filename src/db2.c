@@ -183,7 +183,6 @@ void load_mobiles( FILE *fp )
     {
         short vnum;
         char letter;
-        int iHash;
  
         letter                          = fread_letter( fp );
         if ( letter != '#' )
@@ -320,9 +319,7 @@ void load_mobiles( FILE *fp )
 	     }
 	}
 
-        iHash                   = vnum % MAX_KEY_HASH;
-        pMobIndex->next         = mob_index_hash[iHash];
-        mob_index_hash[iHash]   = pMobIndex;
+        g_hash_table_insert( mob_index_hash, GINT_TO_POINTER(vnum), pMobIndex );
         top_mob_index++;
         kill_table[URANGE(0, pMobIndex->level, MAX_LEVEL-1)].number++;
     }
@@ -341,7 +338,6 @@ void load_objects( FILE *fp )
     {
         short vnum;
         char letter;
-        int iHash;
  
         letter                          = fread_letter( fp );
         if ( letter != '#' )
@@ -517,9 +513,7 @@ void load_objects( FILE *fp )
             }
         }
  
-        iHash                   = vnum % MAX_KEY_HASH;
-        pObjIndex->next         = obj_index_hash[iHash];
-        obj_index_hash[iHash]   = pObjIndex;
+        g_hash_table_insert( obj_index_hash, GINT_TO_POINTER(vnum), pObjIndex );
         top_obj_index++;
     }
  

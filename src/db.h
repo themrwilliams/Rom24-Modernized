@@ -27,8 +27,8 @@
 
 /* vals from db.c */
 extern bool fBootDb;
-extern MOB_INDEX_DATA 	* mob_index_hash          [MAX_KEY_HASH];
-extern OBJ_INDEX_DATA 	* obj_index_hash          [MAX_KEY_HASH];
+extern GHashTable *	mob_index_hash;
+extern GHashTable *	obj_index_hash;
 extern int		top_mob_index;
 extern int		top_obj_index;
 extern int  		top_affect;

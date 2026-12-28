@@ -14,6 +14,11 @@ SWORD_IN_BAG = (
 
 class CharacterTest(GameTest):
 
+    def test_mob_names_are_refused(self):
+        client = self.server.connect("Hassan")
+        client.send_line("Hassan")
+        client.expect("Illegal name, try another")
+
     def test_create_and_log_back_in(self):
         client = self.server.connect("Newbie")
         for prompt, answer in (

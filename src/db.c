@@ -121,9 +121,9 @@ short  		gsn_recall;
 /*
  * Locals.
  */
-MOB_INDEX_DATA *	mob_index_hash		[MAX_KEY_HASH];
-OBJ_INDEX_DATA *	obj_index_hash		[MAX_KEY_HASH];
-ROOM_INDEX_DATA *	room_index_hash		[MAX_KEY_HASH];
+GHashTable *		mob_index_hash;		/* MOB_INDEX_DATA by vnum */
+GHashTable *		obj_index_hash;		/* OBJ_INDEX_DATA by vnum */
+GHashTable *		room_index_hash;		/* ROOM_INDEX_DATA by vnum */
 char *			string_hash		[MAX_KEY_HASH];
 
 AREA_DATA *		area_first;
@@ -203,6 +203,10 @@ void boot_db( void )
 	}
 	top_string	= string_space;
 	fBootDb		= true;
+
+	mob_index_hash	= g_hash_table_new( NULL, NULL );
+	obj_index_hash	= g_hash_table_new( NULL, NULL );
+	room_index_hash	= g_hash_table_new( NULL, NULL );
     }
 
     /*
@@ -555,7 +559,6 @@ void load_rooms( FILE *fp )
 	short vnum;
 	char letter;
 	int door;
-	int iHash;
 
 	letter				= fread_letter( fp );
 	if ( letter != '#' )
@@ -686,9 +689,7 @@ void load_rooms( FILE *fp )
 	    }
 	}
 
-	iHash			= vnum % MAX_KEY_HASH;
-	pRoomIndex->next	= room_index_hash[iHash];
-	room_index_hash[iHash]	= pRoomIndex;
+	g_hash_table_insert( room_index_hash, GINT_TO_POINTER(vnum), pRoomIndex );
 	top_room++;
     }
 
@@ -790,58 +791,52 @@ void fix_exits( void )
     ROOM_INDEX_DATA *to_room;
     EXIT_DATA *pexit;
     EXIT_DATA *pexit_rev;
-    int iHash;
+    GHashTableIter iter;
+    gpointer value;
     int door;
 
-    for ( iHash = 0; iHash < MAX_KEY_HASH; iHash++ )
+    g_hash_table_iter_init( &iter, room_index_hash );
+    while ( g_hash_table_iter_next( &iter, NULL, &value ) )
     {
-	for ( pRoomIndex  = room_index_hash[iHash];
-	      pRoomIndex != NULL;
-	      pRoomIndex  = pRoomIndex->next )
-	{
-	    bool fexit;
+	bool fexit = false;
 
-	    fexit = false;
-	    for ( door = 0; door <= 5; door++ )
+	pRoomIndex = value;
+	for ( door = 0; door <= 5; door++ )
+	{
+	    if ( ( pexit = pRoomIndex->exit[door] ) != NULL )
 	    {
-		if ( ( pexit = pRoomIndex->exit[door] ) != NULL )
+		if ( pexit->u1.vnum <= 0 
+		|| get_room_index(pexit->u1.vnum) == NULL)
+		    pexit->u1.to_room = NULL;
+		else
 		{
-		    if ( pexit->u1.vnum <= 0 
-		    || get_room_index(pexit->u1.vnum) == NULL)
-			pexit->u1.to_room = NULL;
-		    else
-		    {
-		   	fexit = true; 
-			pexit->u1.to_room = get_room_index( pexit->u1.vnum );
-		    }
+		    fexit = true; 
+		    pexit->u1.to_room = get_room_index( pexit->u1.vnum );
 		}
 	    }
-	    if (!fexit)
-		SET_BIT(pRoomIndex->room_flags,ROOM_NO_MOB);
 	}
+	if (!fexit)
+	    SET_BIT(pRoomIndex->room_flags,ROOM_NO_MOB);
     }
 
-    for ( iHash = 0; iHash < MAX_KEY_HASH; iHash++ )
+    g_hash_table_iter_init( &iter, room_index_hash );
+    while ( g_hash_table_iter_next( &iter, NULL, &value ) )
     {
-	for ( pRoomIndex  = room_index_hash[iHash];
-	      pRoomIndex != NULL;
-	      pRoomIndex  = pRoomIndex->next )
+	pRoomIndex = value;
+	for ( door = 0; door <= 5; door++ )
 	{
-	    for ( door = 0; door <= 5; door++ )
+	    if ( ( pexit     = pRoomIndex->exit[door]       ) != NULL
+	    &&   ( to_room   = pexit->u1.to_room            ) != NULL
+	    &&   ( pexit_rev = to_room->exit[rev_dir[door]] ) != NULL
+	    &&   pexit_rev->u1.to_room != pRoomIndex 
+	    &&   (pRoomIndex->vnum < 1200 || pRoomIndex->vnum > 1299))
 	    {
-		if ( ( pexit     = pRoomIndex->exit[door]       ) != NULL
-		&&   ( to_room   = pexit->u1.to_room            ) != NULL
-		&&   ( pexit_rev = to_room->exit[rev_dir[door]] ) != NULL
-		&&   pexit_rev->u1.to_room != pRoomIndex 
-		&&   (pRoomIndex->vnum < 1200 || pRoomIndex->vnum > 1299))
-		{
-		    sprintf( buf, "Fix_exits: %d:%d -> %d:%d -> %d.",
-			pRoomIndex->vnum, door,
-			to_room->vnum,    rev_dir[door],
-			(pexit_rev->u1.to_room == NULL)
-			    ? 0 : pexit_rev->u1.to_room->vnum );
-		    bug( buf, 0 );
-		}
+		sprintf( buf, "Fix_exits: %d:%d -> %d:%d -> %d.",
+		    pRoomIndex->vnum, door,
+		    to_room->vnum,    rev_dir[door],
+		    (pexit_rev->u1.to_room == NULL)
+			? 0 : pexit_rev->u1.to_room->vnum );
+		bug( buf, 0 );
 	    }
 	}
     }
@@ -1598,13 +1593,9 @@ MOB_INDEX_DATA *get_mob_index( int vnum )
 {
     MOB_INDEX_DATA *pMobIndex;
 
-    for ( pMobIndex  = mob_index_hash[(unsigned) vnum % MAX_KEY_HASH];
-	  pMobIndex != NULL;
-	  pMobIndex  = pMobIndex->next )
-    {
-	if ( pMobIndex->vnum == vnum )
-	    return pMobIndex;
-    }
+    pMobIndex = g_hash_table_lookup( mob_index_hash, GINT_TO_POINTER(vnum) );
+    if ( pMobIndex != NULL )
+	return pMobIndex;
 
     if ( fBootDb )
     {
@@ -1625,13 +1616,9 @@ OBJ_INDEX_DATA *get_obj_index( int vnum )
 {
     OBJ_INDEX_DATA *pObjIndex;
 
-    for ( pObjIndex  = obj_index_hash[(unsigned) vnum % MAX_KEY_HASH];
-	  pObjIndex != NULL;
-	  pObjIndex  = pObjIndex->next )
-    {
-	if ( pObjIndex->vnum == vnum )
-	    return pObjIndex;
-    }
+    pObjIndex = g_hash_table_lookup( obj_index_hash, GINT_TO_POINTER(vnum) );
+    if ( pObjIndex != NULL )
+	return pObjIndex;
 
     if ( fBootDb )
     {
@@ -1652,13 +1639,9 @@ ROOM_INDEX_DATA *get_room_index( int vnum )
 {
     ROOM_INDEX_DATA *pRoomIndex;
 
-    for ( pRoomIndex  = room_index_hash[(unsigned) vnum % MAX_KEY_HASH];
-	  pRoomIndex != NULL;
-	  pRoomIndex  = pRoomIndex->next )
-    {
-	if ( pRoomIndex->vnum == vnum )
-	    return pRoomIndex;
-    }
+    pRoomIndex = g_hash_table_lookup( room_index_hash, GINT_TO_POINTER(vnum) );
+    if ( pRoomIndex != NULL )
+	return pRoomIndex;
 
     if ( fBootDb )
     {

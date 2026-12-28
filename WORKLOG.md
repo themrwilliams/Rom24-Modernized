@@ -1,5 +1,10 @@
 # Worklog
 
+## 2026-12-28: GLib hash tables
+
+- The mob, object and room prototypes are looked up by vnum in GLib hash tables
+  (`GHashTable`) instead of three hand-written ones.
+
 ## 2026-12-28: GLib strings
 
 - The game now needs GLib 2, for its growing strings (`GString`). They replace

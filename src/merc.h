@@ -1243,7 +1243,6 @@ struct	kill_data
  */
 struct	mob_index_data
 {
-    MOB_INDEX_DATA *	next;
     SPEC_FUN *		spec_fun;
     SHOP_DATA *		pShop;
     short		vnum;
@@ -1445,7 +1444,6 @@ struct	extra_descr_data
  */
 struct	obj_index_data
 {
-    OBJ_INDEX_DATA *	next;
     EXTRA_DESCR_DATA *	extra_descr;
     AFFECT_DATA *	affected;
     char *		name;
@@ -1577,7 +1575,6 @@ struct	area_data
  */
 struct	room_index_data
 {
-    ROOM_INDEX_DATA *	next;
     CHAR_DATA *		people;
     OBJ_DATA *		contents;
     EXTRA_DESCR_DATA *	extra_descr;

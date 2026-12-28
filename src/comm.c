@@ -1743,19 +1743,17 @@ bool check_parse_name( char *name )
      * Prevent players from naming themselves after mobs.
      */
     {
-	extern MOB_INDEX_DATA *mob_index_hash[MAX_KEY_HASH];
-	MOB_INDEX_DATA *pMobIndex;
-	int iHash;
+	extern GHashTable *mob_index_hash;
+	GHashTableIter iter;
+	gpointer value;
 
-	for ( iHash = 0; iHash < MAX_KEY_HASH; iHash++ )
+	g_hash_table_iter_init( &iter, mob_index_hash );
+	while ( g_hash_table_iter_next( &iter, NULL, &value ) )
 	{
-	    for ( pMobIndex  = mob_index_hash[iHash];
-		  pMobIndex != NULL;
-		  pMobIndex  = pMobIndex->next )
-	    {
-		if ( is_name( name, pMobIndex->player_name ) )
-		    return false;
-	    }
+	    MOB_INDEX_DATA *pMobIndex = value;
+
+	    if ( is_name( name, pMobIndex->player_name ) )
+		return false;
 	}
     }
 
