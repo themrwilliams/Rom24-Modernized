@@ -30,7 +30,6 @@
 #include <stdlib.h>
 #include <ctype.h>
 #include <time.h>
-#include <sys/types.h>
 #include <sys/time.h>
 
 #include "merc.h"
@@ -62,10 +61,6 @@ void load_socials( FILE *fp)
     	temp = fread_word(fp);
     	if (!strcmp(temp,"#0"))
 	    return;  /* done */
-#if defined(social_debug) 
-	else 
-	    fprintf(stderr,"%s\n\r",temp);
-#endif
 
     	strcpy(social.name,temp);
     	fread_to_eol(fp);

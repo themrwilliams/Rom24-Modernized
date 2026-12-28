@@ -46,7 +46,6 @@ typedef struct	exit_data		EXIT_DATA;
 typedef struct	extra_descr_data	EXTRA_DESCR_DATA;
 typedef struct	help_data		HELP_DATA;
 typedef struct	kill_data		KILL_DATA;
-typedef struct	mem_data		MEM_DATA;
 typedef struct	mob_index_data		MOB_INDEX_DATA;
 typedef struct	note_data		NOTE_DATA;
 typedef struct	obj_data		OBJ_DATA;
@@ -1293,23 +1292,6 @@ struct	mob_index_data
 
 
 
-/* memory settings */
-#define MEM_CUSTOMER	A	
-#define MEM_SELLER	B
-#define MEM_HOSTILE	C
-#define MEM_AFRAID	D
-
-/* memory for mobs */
-struct mem_data
-{
-    MEM_DATA 	*next;
-    bool	valid;
-    int		id; 	
-    int 	reaction;
-    time_t 	when;
-};
-
-
 /*
  * One character (PC or NPC).
  */
@@ -1322,7 +1304,6 @@ struct	char_data
     CHAR_DATA *		fighting;
     CHAR_DATA *		reply;
     CHAR_DATA *		pet;
-    MEM_DATA *		memory;
     SPEC_FUN *		spec_fun;
     MOB_INDEX_DATA *	pIndexData;
     DESCRIPTOR_DATA *	desc;
@@ -1717,7 +1698,6 @@ extern	short	gsn_mass_invis;
 extern  short  gsn_plague;
 extern	short	gsn_poison;
 extern	short	gsn_sleep;
-extern  short  gsn_fly;
 extern  short  gsn_sanctuary;
 
 /* new gsns */
@@ -1876,7 +1856,6 @@ extern		CHAR_DATA	  *	char_list;
 extern		DESCRIPTOR_DATA   *	descriptor_list;
 extern		OBJ_DATA	  *	object_list;
 
-extern		char			bug_buf		[];
 extern		time_t			current_time;
 extern		bool			fLogAll;
 extern		FILE *			fpReserve;
@@ -1939,7 +1918,6 @@ extern		WEATHER_DATA		weather_info;
 #define AD	AFFECT_DATA
 
 /* act_comm.c */
-void  	check_sex	( CHAR_DATA *ch);
 void	add_follower	( CHAR_DATA *ch, CHAR_DATA *master );
 void	stop_follower	( CHAR_DATA *ch );
 void 	nuke_pets	( CHAR_DATA *ch );
@@ -1989,7 +1967,6 @@ CD *	create_mobile	( MOB_INDEX_DATA *pMobIndex );
 void	clone_mobile	( CHAR_DATA *parent, CHAR_DATA *clone);
 OD *	create_object	( OBJ_INDEX_DATA *pObjIndex, int level );
 void	clone_object	( OBJ_DATA *parent, OBJ_DATA *clone );
-void	clear_char	( CHAR_DATA *ch );
 char *	get_extra_descr	( const char *name, EXTRA_DESCR_DATA *ed );
 MID *	get_mob_index	( int vnum );
 OID *	get_obj_index	( int vnum );
@@ -2018,7 +1995,6 @@ int	interpolate	( int level, int value_00, int value_32 );
 void	smash_tilde	( char *str );
 bool	str_cmp		( const char *astr, const char *bstr );
 bool	str_prefix	( const char *astr, const char *bstr );
-bool	str_infix	( const char *astr, const char *bstr );
 bool	str_suffix	( const char *astr, const char *bstr );
 char *	capitalize	( const char *str );
 void	append_file	( CHAR_DATA *ch, char *file, char *str );
@@ -2041,8 +2017,6 @@ void	violence_update	( void );
 void	multi_hit	( CHAR_DATA *ch, CHAR_DATA *victim, int dt );
 bool	damage		( CHAR_DATA *ch, CHAR_DATA *victim, int dam,
 			        int dt, int class, bool show );
-bool    damage_old      ( CHAR_DATA *ch, CHAR_DATA *victim, int dam,
-                                int dt, int class, bool show );
 void	update_pos	( CHAR_DATA *victim );
 void	stop_fighting	( CHAR_DATA *ch, bool fBoth );
 void	check_killer	( CHAR_DATA *ch, CHAR_DATA *victim);
@@ -2055,10 +2029,8 @@ void 	deduct_cost	(CHAR_DATA *ch, int cost);
 void	affect_enchant	(OBJ_DATA *obj);
 int 	check_immune	(CHAR_DATA *ch, int dam_type);
 int	liq_lookup	( const char *name);
-int 	material_lookup ( const char *name);
 int	weapon_lookup	( const char *name);
 int	weapon_type	( const char *name);
-char 	*weapon_name	( int weapon_Type);
 int	item_lookup	( const char *name);
 char	*item_name	( int item_type); 
 int	attack_lookup	( const char *name);
@@ -2067,7 +2039,6 @@ long	wiznet_lookup	( const char *name);
 int	class_lookup	( const char *name);
 bool	is_clan		(CHAR_DATA *ch);
 bool	is_same_clan	(CHAR_DATA *ch, CHAR_DATA *victim);
-bool	is_old_mob	(CHAR_DATA *ch);
 int	get_skill	( CHAR_DATA *ch, int sn );
 int	get_weapon_sn	( CHAR_DATA *ch );
 int	get_weapon_skill ( CHAR_DATA *ch, int sn );
@@ -2146,7 +2117,6 @@ char *	one_argument	( char *argument, char *arg_first );
 
 /* magic.c */
 int	find_spell	( CHAR_DATA *ch, const char *name);
-int 	mana_cost 	(CHAR_DATA *ch, int min_mana, int level);
 int	skill_lookup	( const char *name );
 int	slot_lookup	( int slot );
 bool	saves_spell	( int level, CHAR_DATA *victim, int dam_type );
@@ -2159,7 +2129,6 @@ bool	load_char_obj	( DESCRIPTOR_DATA *d, char *name );
 /* skills.c */
 bool 	parse_gen_groups ( CHAR_DATA *ch,char *argument );
 void 	list_group_costs ( CHAR_DATA *ch );
-void    list_group_known ( CHAR_DATA *ch );
 int 	exp_per_level	( CHAR_DATA *ch, int points );
 void 	check_improve	( CHAR_DATA *ch, int sn, bool success, 
 				    int multiplier );
@@ -2174,7 +2143,6 @@ SF *	spec_lookup	( const char *name );
 char *	spec_name	( SPEC_FUN *function );
 
 /* teleport.c */
-RID *	room_by_name	( char *target, int level, bool error);
 
 /* update.c */
 void	advance_level	( CHAR_DATA *ch, bool hide );

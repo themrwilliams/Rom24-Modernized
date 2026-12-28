@@ -25,7 +25,6 @@
 *	ROM license, in the file Rom24/doc/rom.license			   *
 ***************************************************************************/
 
-#include <sys/types.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -274,16 +273,6 @@ bool check_dispel( int dis_level, CHAR_DATA *victim, int sn)
     }
     return false;
 }
-
-/* for finding mana costs -- temporary version */
-int mana_cost (CHAR_DATA *ch, int min_mana, int level)
-{
-    if (ch->level + 2 == level)
-	return 1000;
-    return UMAX(min_mana,(100/(2 + ch->level - level)));
-}
-
-
 
 /*
  * The kludgy global is for spells who want more stuff from command line.
@@ -2392,7 +2381,6 @@ void spell_enchant_armor( int sn, int level, CHAR_DATA *ch, void *vo,int target)
 
 
 
-
 void spell_enchant_weapon(int sn,int level,CHAR_DATA *ch, void *vo,int target)
 {
     OBJ_DATA *obj = (OBJ_DATA *) vo;
@@ -4278,7 +4266,6 @@ void spell_slow( int sn, int level, CHAR_DATA *ch, void *vo,int target )
     act("$n starts to move in slow motion.",victim,NULL,NULL,TO_ROOM);
     return;
 }
-
 
 
 

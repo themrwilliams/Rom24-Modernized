@@ -25,18 +25,15 @@
 *	ROM license, in the file Rom24/doc/rom.license			   *
 ***************************************************************************/
 
-#include <sys/types.h>
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
-#include <malloc.h>
 #include "merc.h"
 #include "recycle.h"
 #include "lookup.h"
 #include "tables.h"
  
-extern  int     _filbuf         (FILE *);
 
 
 int rename(const char *oldfname, const char *newfname);
@@ -689,10 +686,6 @@ bool load_char_obj( DESCRIPTOR_DATA *d, char *name )
  * Read in a char.
  */
 
-#if defined(KEY)
-#undef KEY
-#endif
-
 #define KEY( literal, field, value )					\
 				if ( !str_cmp( word, literal ) )	\
 				{					\
@@ -702,10 +695,6 @@ bool load_char_obj( DESCRIPTOR_DATA *d, char *name )
 				}
 
 /* provided to free strings */
-#if defined(KEYS)
-#undef KEYS
-#endif
-
 #define KEYS( literal, field, value )					\
 				if ( !str_cmp( word, literal ) )	\
 				{					\

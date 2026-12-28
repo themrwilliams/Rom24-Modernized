@@ -43,7 +43,6 @@
  * -- Furey  26 Jan 1993
  */
 
-#include <sys/types.h>
 #include <sys/time.h>
 
 #include <ctype.h>
@@ -75,7 +74,7 @@
 #include <netdb.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
-#include "telnet.h"
+#include <arpa/telnet.h>
 const	char	echo_off_str	[] = { IAC, WILL, TELOPT_ECHO, '\0' };
 const	char	echo_on_str	[] = { IAC, WONT, TELOPT_ECHO, '\0' };
 const	char 	go_ahead_str	[] = { IAC, GA, '\0' };
@@ -88,7 +87,6 @@ const	char 	go_ahead_str	[] = { IAC, GA, '\0' };
 DESCRIPTOR_DATA *   descriptor_list;	/* All open descriptors		*/
 DESCRIPTOR_DATA *   d_next;		/* Next descriptor in loop	*/
 FILE *		    fpReserve;		/* Reserved file handle		*/
-bool		    god;		/* All new chars are gods!	*/
 bool		    merc_down;		/* Shutdown			*/
 bool		    wizlock;		/* Game is wizlocked		*/
 bool		    newlock;		/* Game is newlocked		*/
@@ -442,9 +440,9 @@ void init_descriptor( int control )
     }
 
 
-    if ( fcntl( desc, F_SETFL, FNDELAY ) == -1 )
+    if ( fcntl( desc, F_SETFL, O_NONBLOCK ) == -1 )
     {
-	perror( "New_descriptor: fcntl: FNDELAY" );
+	perror( "New_descriptor: fcntl: O_NONBLOCK" );
 	return;
     }
 
@@ -1896,7 +1894,7 @@ void show_string(struct descriptor_data *d, char *input)
 {
     char buffer[4*MAX_STRING_LENGTH];
     char buf[MAX_INPUT_LENGTH];
-    register char *scan, *chk;
+    char *scan, *chk;
     int lines = 0, toggle = 1;
     int show_lines;
 
@@ -1945,13 +1943,6 @@ void show_string(struct descriptor_data *d, char *input)
     return;
 }
 	
-
-/* quick sex fixer */
-void fix_sex(CHAR_DATA *ch)
-{
-    if (ch->sex < 0 || ch->sex > 2)
-    	ch->sex = IS_NPC(ch) ? 0 : ch->pcdata->true_sex;
-}
 
 void act_new( const char *format, CHAR_DATA *ch, const void *arg1, 
 	      const void *arg2, int type, int min_pos)

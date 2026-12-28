@@ -25,7 +25,6 @@
 *	ROM license, in the file Rom24/doc/rom.license			   *
 ***************************************************************************/
 
-#include <sys/types.h>
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
@@ -41,50 +40,6 @@
  */
 void	affect_modify	( CHAR_DATA *ch, AFFECT_DATA *paf, bool fAdd );
 
-
-/* friend stuff -- for NPC's mostly */
-bool is_friend(CHAR_DATA *ch,CHAR_DATA *victim)
-{
-    if (is_same_group(ch,victim))
-	return true;
-
-    
-    if (!IS_NPC(ch))
-	return false;
-
-    if (!IS_NPC(victim))
-    {
-	if (IS_SET(ch->off_flags,ASSIST_PLAYERS))
-	    return true;
-	else
-	    return false;
-    }
-
-    if (IS_AFFECTED(ch,AFF_CHARM))
-	return false;
-
-    if (IS_SET(ch->off_flags,ASSIST_ALL))
-	return true;
-
-    if (ch->group && ch->group == victim->group)
-	return true;
-
-    if (IS_SET(ch->off_flags,ASSIST_VNUM) 
-    &&  ch->pIndexData == victim->pIndexData)
-	return true;
-
-    if (IS_SET(ch->off_flags,ASSIST_RACE) && ch->race == victim->race)
-	return true;
-     
-    if (IS_SET(ch->off_flags,ASSIST_ALIGN)
-    &&  !IS_SET(ch->act,ACT_NOALIGN) && !IS_SET(victim->act,ACT_NOALIGN)
-    &&  ((IS_GOOD(ch) && IS_GOOD(victim))
-    ||	 (IS_EVIL(ch) && IS_EVIL(victim))
-    ||   (IS_NEUTRAL(ch) && IS_NEUTRAL(victim))))
-	return true;
-
-    return false;
-}
 
 /* returns number of people on an object */
 int count_users(OBJ_DATA *obj)
@@ -102,12 +57,6 @@ int count_users(OBJ_DATA *obj)
     return count;
 }
      
-/* returns material number */
-int material_lookup (const char *name)
-{
-    return 0;
-}
-
 /* returns race number */
 int race_lookup (const char *name)
 {
@@ -188,16 +137,6 @@ char *item_name(int item_type)
 	if (item_type == item_table[type].type)
 	    return item_table[type].name;
     return "none";
-}
-
-char *weapon_name( int weapon_type)
-{
-    int type;
- 
-    for (type = 0; weapon_table[type].name != NULL; type++)
-        if (weapon_type == weapon_table[type].type)
-            return weapon_table[type].name;
-    return "exotic";
 }
 
 int attack_lookup  (const char *name)
@@ -334,15 +273,6 @@ bool is_same_clan(CHAR_DATA *ch, CHAR_DATA *victim)
 	return (ch->clan == victim->clan);
 }
 
-/* checks mob format */
-bool is_old_mob(CHAR_DATA *ch)
-{
-    if (ch->pIndexData == NULL)
-	return false;
-    else if (ch->pIndexData->new_format)
-	return false;
-    return true;
-}
  
 /* for returning skill information */
 int get_skill(CHAR_DATA *ch, int sn)
@@ -2030,7 +1960,6 @@ CHAR_DATA *get_char_room( CHAR_DATA *ch, char *argument )
 
     return NULL;
 }
-
 
 
 

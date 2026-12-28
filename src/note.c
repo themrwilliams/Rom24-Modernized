@@ -25,7 +25,6 @@
 *	ROM license, in the file Rom24/doc/rom.license			   *
 ***************************************************************************/
 
-#include <sys/types.h>
 #include <sys/time.h>
 #include <ctype.h>
 #include <stdio.h>
@@ -37,7 +36,6 @@
 #include "tables.h"
 
 /* globals from db.c for load_notes */
-extern  int     _filbuf         (FILE *);
 extern FILE *                  fpArea;
 extern char                    strArea[MAX_INPUT_LENGTH];
 

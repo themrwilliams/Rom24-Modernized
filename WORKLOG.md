@@ -1,5 +1,18 @@
 # Worklog
 
+## 2026-12-28: Remove legacy leftovers
+
+- Replace `TRUE`/`FALSE` with `true`/`false`, `sh_int` with `short`, and the
+  `DECLARE_DO_FUN`, `DECLARE_SPEC_FUN` and `DECLARE_SPELL_FUN` macros with plain
+  declarations (`DO_FUN do_look;`). No change to the compiled code. Snippets
+  written for stock ROM will need the same replacements.
+- Remove code nothing used: 11 functions, 7 prototypes with no function behind
+  them, a few globals, and the unfinished mob memory system. Every remaining
+  function compiles to the same code, apart from field offsets in `char_data`.
+- Use the system's `<arpa/telnet.h>` instead of a bundled copy, and
+  `O_NONBLOCK` instead of `FNDELAY`. Drop unneeded includes, `register`, and the
+  `_filbuf` declarations.
+
 ## 2026-12-28: Fix undefined behavior
 
 - `alloc_mem` and `free_mem`: widen the marker before each block from 4 to 8

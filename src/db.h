@@ -42,11 +42,8 @@ extern AREA_DATA 	* area_first;
 extern int	social_count;
 
 /* conversion from db.h */
-void	convert_mob(MOB_INDEX_DATA *mob);
-void	convert_obj(OBJ_INDEX_DATA *obj);
 
 /* macro for flag swapping */
-#define GET_UNSET(flag1,flag2)	(~(flag1)&((flag1)|(flag2)))
 
 /* Magic number for memory allocation */
 #define MAGIC_NUM 52571214
