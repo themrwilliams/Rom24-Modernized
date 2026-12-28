@@ -31,15 +31,22 @@ test: $(BUILD)/rom
 
 # The same tests, on a build that reports undefined behavior and memory errors.
 # SYSTEM_MALLOC replaces ROM's own allocator, which hides memory errors.
+SANITIZE = BUILD=sanitize-build CPPFLAGS=-DSYSTEM_MALLOC \
+           CFLAGS='-std=gnu23 -Wall -O1 -g -fno-omit-frame-pointer \
+           -fsanitize=address,undefined'
+
 sanitize:
-	$(MAKE) test BUILD=sanitize-build CPPFLAGS=-DSYSTEM_MALLOC \
-	    CFLAGS='-std=gnu23 -Wall -O1 -g -fno-omit-frame-pointer \
-	    -fsanitize=address,undefined'
+	$(MAKE) test $(SANITIZE)
+
+# Random play on the same build, for about a minute. To repeat: make stress SEED=5
+stress:
+	$(MAKE) sanitize-build/rom $(SANITIZE)
+	ROM_BIN=$(abspath sanitize-build/rom) python3 ../tests/stress.py $(SEED)
 
 clean:
 	rm -f rom $(OBJECTS) $(OBJECTS:.o=.d)
 	rm -rf sanitize-build
 
-.PHONY: test sanitize clean
+.PHONY: test sanitize stress clean
 
 -include $(O_FILES:.o=.d)

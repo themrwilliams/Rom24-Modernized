@@ -73,6 +73,7 @@ credit for their work.
 	telnet localhost 9000
 
     To run the tests, which need Python 3.10 or later, use 'make test' in 'src'.
+    'make stress' plays random games for a minute, looking for crashes.
 
 (6) To make your first immortal character, just start as a mortal
     character, play at least as far as level 2, and then edit the

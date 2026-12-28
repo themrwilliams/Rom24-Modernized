@@ -1,5 +1,31 @@
 # Worklog
 
+## 2026-12-28: Stress test
+
+- `make stress` runs `tests/stress.py`: several sessions of random play on the
+  sanitizer build, about 60,000 commands each. The commands, spells, mobs,
+  objects and rooms are read from the source and area files, so new ones are
+  covered without changing it. One run reaches about 70% of the code.
+- Problems are grouped by where they happen, and the server's log, including
+  every command, is kept in `src/sanitize-build/stress-<seed>.log`.
+
+Fixed, having been found by it:
+
+- Typed text was used as a message template in `order`, `force` and the wiznet
+  spam and log messages, so `$p` could crash the server. Any player could do it
+  by repeating such a line while an immortal watched for spam. Use `$t` with
+  the text as an argument to `act` and `wiznet`, whose third argument can now be
+  any pointer. `string` replaces dollar signs, as names are put in templates.
+- `farsight` with no direction read outside a table, and with one could use a
+  missing room.
+- Negative vnums read outside the mob, object and room tables.
+- `string obj <object> ed` could write past the end of the command.
+- `set obj` accepted values that are not a valid spell, liquid, attack or song,
+  and the next save or look could crash. `set char` accepted negative gold.
+- `affect_to_char` and `affect_to_obj` marked the wrong copy as valid, so most
+  spell effects were never freed. Also fix leaks in `whois`, `owhere`, `clone`
+  and abandoned character creation.
+
 ## 2026-12-28: Faster tests
 
 - The tests spent nearly all their time waiting for the game's 250 ms pulse.
