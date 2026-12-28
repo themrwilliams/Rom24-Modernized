@@ -39,7 +39,7 @@
 /*
  * Local functions.
  */
-ROOM_INDEX_DATA *	find_location	args( ( CHAR_DATA *ch, char *arg ) );
+ROOM_INDEX_DATA *	find_location	( CHAR_DATA *ch, char *arg );
 
 void do_wiznet( CHAR_DATA *ch, char *argument )
 {

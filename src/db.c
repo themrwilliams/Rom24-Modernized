@@ -41,7 +41,7 @@
 #include "lookup.h"
 
 
-extern	int	_filbuf		args( (FILE *) );
+extern	int	_filbuf		(FILE *);
 
 
 
@@ -191,24 +191,24 @@ char			strArea[MAX_INPUT_LENGTH];
 /*
  * Local booting procedures.
 */
-void    init_mm         args( ( void ) );
-void	load_area	args( ( FILE *fp ) );
-void	load_helps	args( ( FILE *fp ) );
-void	load_old_mob	args( ( FILE *fp ) );
-void 	load_mobiles	args( ( FILE *fp ) );
-void	load_old_obj	args( ( FILE *fp ) );
-void 	load_objects	args( ( FILE *fp ) );
-void	load_resets	args( ( FILE *fp ) );
-void	load_rooms	args( ( FILE *fp ) );
-void	load_shops	args( ( FILE *fp ) );
-void 	load_socials	args( ( FILE *fp ) );
-void	load_specials	args( ( FILE *fp ) );
-void	load_notes	args( ( void ) );
-void	load_bans	args( ( void ) );
+void    init_mm         ( void );
+void	load_area	( FILE *fp );
+void	load_helps	( FILE *fp );
+void	load_old_mob	( FILE *fp );
+void 	load_mobiles	( FILE *fp );
+void	load_old_obj	( FILE *fp );
+void 	load_objects	( FILE *fp );
+void	load_resets	( FILE *fp );
+void	load_rooms	( FILE *fp );
+void	load_shops	( FILE *fp );
+void 	load_socials	( FILE *fp );
+void	load_specials	( FILE *fp );
+void	load_notes	( void );
+void	load_bans	( void );
 
-void	fix_exits	args( ( void ) );
+void	fix_exits	( void );
 
-void	reset_area	args( ( AREA_DATA * pArea ) );
+void	reset_area	( AREA_DATA * pArea );
 
 /*
  * Big mama top level function.
@@ -2990,7 +2990,7 @@ int number_bits( int width )
 /*
  * Random numbers come from the system generator, random().
  */
-void init_mm( )
+void init_mm( void )
 {
     srandom(time(NULL)^getpid());
     return;

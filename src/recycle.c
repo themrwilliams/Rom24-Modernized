@@ -36,7 +36,7 @@
 /* stuff for recyling notes */
 NOTE_DATA *note_free;
 
-NOTE_DATA *new_note()
+NOTE_DATA *new_note( void )
 {
     NOTE_DATA *note;
 
@@ -514,7 +514,7 @@ int get_size (int val)
     return -1;
 }
 
-BUFFER *new_buf()
+BUFFER *new_buf( void )
 {
     BUFFER *buffer;
 

@@ -37,7 +37,7 @@
 #include "tables.h"
 
 /* globals from db.c for load_notes */
-extern  int     _filbuf         args( (FILE *) );
+extern  int     _filbuf         (FILE *);
 extern FILE *                  fpArea;
 extern char                    strArea[MAX_INPUT_LENGTH];
 

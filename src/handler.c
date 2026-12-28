@@ -39,7 +39,7 @@
 /*
  * Local functions.
  */
-void	affect_modify	args( ( CHAR_DATA *ch, AFFECT_DATA *paf, bool fAdd ) );
+void	affect_modify	( CHAR_DATA *ch, AFFECT_DATA *paf, bool fAdd );
 
 
 /* friend stuff -- for NPC's mostly */

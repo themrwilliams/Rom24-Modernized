@@ -36,7 +36,7 @@
 #include "lookup.h"
 #include "tables.h"
  
-extern  int     _filbuf         args( (FILE *) );
+extern  int     _filbuf         (FILE *);
 
 
 int rename(const char *oldfname, const char *newfname);
@@ -82,13 +82,13 @@ static	OBJ_DATA *	rgObjNest	[MAX_NEST];
 /*
  * Local functions.
  */
-void	fwrite_char	args( ( CHAR_DATA *ch,  FILE *fp ) );
-void	fwrite_obj	args( ( CHAR_DATA *ch,  OBJ_DATA  *obj,
-			    FILE *fp, int iNest ) );
-void	fwrite_pet	args( ( CHAR_DATA *pet, FILE *fp) );
-void	fread_char	args( ( CHAR_DATA *ch,  FILE *fp ) );
-void    fread_pet	args( ( CHAR_DATA *ch,  FILE *fp ) );
-void	fread_obj	args( ( CHAR_DATA *ch,  FILE *fp ) );
+void	fwrite_char	( CHAR_DATA *ch,  FILE *fp );
+void	fwrite_obj	( CHAR_DATA *ch,  OBJ_DATA  *obj,
+			    FILE *fp, int iNest );
+void	fwrite_pet	( CHAR_DATA *pet, FILE *fp);
+void	fread_char	( CHAR_DATA *ch,  FILE *fp );
+void    fread_pet	( CHAR_DATA *ch,  FILE *fp );
+void	fread_obj	( CHAR_DATA *ch,  FILE *fp );
 
 
 
