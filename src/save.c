@@ -25,11 +25,7 @@
 *	ROM license, in the file Rom24/doc/rom.license			   *
 ***************************************************************************/
 
-#if defined(macintosh)
-#include <types.h>
-#else
 #include <sys/types.h>
-#endif
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
@@ -40,9 +36,7 @@
 #include "lookup.h"
 #include "tables.h"
  
-#if !defined(macintosh)
 extern  int     _filbuf         args( (FILE *) );
-#endif
 
 
 int rename(const char *oldfname, const char *newfname);
@@ -114,7 +108,6 @@ void save_char_obj( CHAR_DATA *ch )
     if ( ch->desc != NULL && ch->desc->original != NULL )
 	ch = ch->desc->original;
 
-#if defined(unix)
     /* create god log */
     if (IS_IMMORTAL(ch) || ch->level >= LEVEL_IMMORTAL)
     {
@@ -131,7 +124,6 @@ void save_char_obj( CHAR_DATA *ch )
 	fclose( fp );
 	fpReserve = fopen( NULL_FILE, "r" );
     }
-#endif
 
     fclose( fpReserve );
     sprintf( strsave, "%s%s", PLAYER_DIR, capitalize( ch->name ) );
@@ -571,7 +563,6 @@ bool load_char_obj( DESCRIPTOR_DATA *d, char *name )
     found = FALSE;
     fclose( fpReserve );
     
-    #if defined(unix)
     /* decompress if .gz file exists */
     sprintf( strsave, "%s%s%s", PLAYER_DIR, capitalize(name),".gz");
     if ( ( fp = fopen( strsave, "r" ) ) != NULL )
@@ -581,7 +572,6 @@ bool load_char_obj( DESCRIPTOR_DATA *d, char *name )
 	if (system(buf) != 0)
 	    log_string("Load_char_obj: could not decompress player file.");
     }
-    #endif
 
     sprintf( strsave, "%s%s", PLAYER_DIR, capitalize( name ) );
     if ( ( fp = fopen( strsave, "r" ) ) != NULL )
