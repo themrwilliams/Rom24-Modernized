@@ -139,8 +139,6 @@ const	struct	cmd_type	cmd_table	[] =
     /*
      * Configuration commands.
      */
-    { "alia",		do_alia,	POS_DEAD,	 0,  LOG_NORMAL, 0 },
-    { "alias",		do_alias,	POS_DEAD,	 0,  LOG_NORMAL, 1 },
     { "autolist",	do_autolist,	POS_DEAD,	 0,  LOG_NORMAL, 1 },
     { "autoassist",	do_autoassist,	POS_DEAD,        0,  LOG_NORMAL, 1 },
     { "autoexit",	do_autoexit,	POS_DEAD,        0,  LOG_NORMAL, 1 },
@@ -163,7 +161,6 @@ const	struct	cmd_type	cmd_table	[] =
     { "prompt",		do_prompt,	POS_DEAD,        0,  LOG_NORMAL, 1 },
     { "scroll",		do_scroll,	POS_DEAD,	 0,  LOG_NORMAL, 1 },
     { "title",		do_title,	POS_DEAD,	 0,  LOG_NORMAL, 1 },
-    { "unalias",	do_unalias,	POS_DEAD,	 0,  LOG_NORMAL, 1 },
     { "wimpy",		do_wimpy,	POS_DEAD,	 0,  LOG_NORMAL, 1 },
 
     /*
@@ -343,8 +340,6 @@ const	struct	cmd_type	cmd_table	[] =
     { "imotd",          do_imotd,       POS_DEAD,       IM,  LOG_NORMAL, 1 },
     { ":",		do_immtalk,	POS_DEAD,	IM,  LOG_NORMAL, 0 },
     { "smote",		do_smote,	POS_DEAD,	IM,  LOG_NORMAL, 1 },
-    { "prefi",		do_prefi,	POS_DEAD,	IM,  LOG_NORMAL, 0 },
-    { "prefix",		do_prefix,	POS_DEAD,	IM,  LOG_NORMAL, 1 },
 
     /*
      * End of list.

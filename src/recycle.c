@@ -311,7 +311,6 @@ CHAR_DATA *new_char (void)
     ch->long_descr              = &str_empty[0];
     ch->description             = &str_empty[0];
     ch->prompt                  = &str_empty[0];
-    ch->prefix			= &str_empty[0];
     ch->logon                   = current_time;
     ch->lines                   = PAGELEN;
     for (i = 0; i < 4; i++)
@@ -363,7 +362,6 @@ void free_char (CHAR_DATA *ch)
     free_string(ch->long_descr);
     free_string(ch->description);
     free_string(ch->prompt);
-    free_string(ch->prefix);
     free_note  (ch->pnote);
     free_pcdata(ch->pcdata);
 
@@ -378,8 +376,6 @@ PC_DATA *pcdata_free;
 
 PC_DATA *new_pcdata(void)
 {
-    int alias;
-
     static PC_DATA pcdata_zero;
     PC_DATA *pcdata;
 
@@ -393,12 +389,6 @@ PC_DATA *new_pcdata(void)
 
     *pcdata = pcdata_zero;
 
-    for (alias = 0; alias < MAX_ALIAS; alias++)
-    {
-	pcdata->alias[alias] = NULL;
-	pcdata->alias_sub[alias] = NULL;
-    }
-
     pcdata->buffer = new_buf();
     
     VALIDATE(pcdata);
@@ -408,8 +398,6 @@ PC_DATA *new_pcdata(void)
 
 void free_pcdata(PC_DATA *pcdata)
 {
-    int alias;
-
     if (!IS_VALID(pcdata))
 	return;
 
@@ -418,12 +406,6 @@ void free_pcdata(PC_DATA *pcdata)
     free_string(pcdata->bamfout);
     free_string(pcdata->title);
     free_buf(pcdata->buffer);
-    
-    for (alias = 0; alias < MAX_ALIAS; alias++)
-    {
-	free_string(pcdata->alias[alias]);
-	free_string(pcdata->alias_sub[alias]);
-    }
     INVALIDATE(pcdata);
     pcdata->next = pcdata_free;
     pcdata_free = pcdata;

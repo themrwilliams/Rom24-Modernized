@@ -159,7 +159,7 @@ void save_char_obj( CHAR_DATA *ch )
 void fwrite_char( CHAR_DATA *ch, FILE *fp )
 {
     AFFECT_DATA *paf;
-    int sn, gn, pos;
+    int sn, gn;
 
     fprintf( fp, "#%s\n", IS_NPC(ch) ? "MOB" : "PLAYER"	);
 
@@ -271,17 +271,6 @@ void fwrite_char( CHAR_DATA *ch, FILE *fp )
 	    ch->pcdata->condition[1],
 	    ch->pcdata->condition[2],
 	    ch->pcdata->condition[3] );
-
-	/* write alias */
-        for (pos = 0; pos < MAX_ALIAS; pos++)
-	{
-	    if (ch->pcdata->alias[pos] == NULL
-	    ||  ch->pcdata->alias_sub[pos] == NULL)
-		break;
-
-	    fprintf(fp,"Alias %s %s~\n",ch->pcdata->alias[pos],
-		    ch->pcdata->alias_sub[pos]);
-	}
 
 	for ( sn = 0; sn < MAX_SKILL; sn++ )
 	{
@@ -687,7 +676,6 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
     char buf[MAX_STRING_LENGTH];
     char *word;
     bool fMatch;
-    int count = 0;
     int lastlogoff = current_time;
     int percent;
 
@@ -710,22 +698,6 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
 	    KEY( "Act",		ch->act,		fread_flag( fp ) );
 	    KEY( "AfBy",	ch->affected_by,	fread_flag( fp ) );
 	    KEY( "Alig",	ch->alignment,		fread_number( fp ) );
-
-            if (!str_cmp( word, "Alias"))
-            {
-                if (count >= MAX_ALIAS)
-                {
-                    fread_to_eol(fp);
-                    fMatch = true;
-                    break;
-                }
- 
-                ch->pcdata->alias[count]        = str_dup(fread_word(fp));
-                ch->pcdata->alias_sub[count]    = fread_string(fp);
-                count++;
-                fMatch = true;
-                break;
-            }
 
 	    if (!str_cmp(word,"ACs"))
 	    {

@@ -334,7 +334,7 @@ void game_loop_unix( int control )
 		if (d->showstr_point)
 		    show_string(d,d->incomm);
 		else if ( d->connected == CON_PLAYING )
-		    substitute_alias( d, d->incomm );
+		    interpret( d->character, d->incomm );
 		else
 		    nanny( d, d->incomm );
 
@@ -874,8 +874,8 @@ void bust_a_prompt( CHAR_DATA *ch )
     str = ch->prompt;
     if (str == NULL || str[0] == '\0')
     {
-        sprintf( buf, "<%dhp %dm %dmv> %s",
-	    ch->hit,ch->mana,ch->move,ch->prefix);
+        sprintf( buf, "<%dhp %dm %dmv> ",
+	    ch->hit,ch->mana,ch->move);
 	send_to_char(buf,ch);
 	return;
     }
@@ -989,9 +989,6 @@ void bust_a_prompt( CHAR_DATA *ch )
          ++point, ++i;
    }
    write_to_buffer( ch->desc, buf, point - buf );
-
-   if (ch->prefix[0] != '\0')
-        write_to_buffer(ch->desc,ch->prefix,0);
    return;
 }
 

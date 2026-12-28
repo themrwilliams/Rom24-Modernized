@@ -1,5 +1,12 @@
 # Worklog
 
+## 2026-12-28: Remove aliases and prefixes
+
+- Remove the `alias`, `unalias` and `prefix` commands, `alias.c`, the alias help
+  entry and the related character fields. MUD clients do this better.
+- Aliases in existing player files are skipped, with one `Fread_char: no match`
+  in the log for each, and disappear at the next save.
+
 ## 2026-12-28: Integration tests
 
 - Add `tests/`, which plays a real server over a socket. Each test gets its own

@@ -64,11 +64,10 @@ class CharacterTest(GameTest):
     def test_everything_survives_save_and_load(self):
         self.server.login(
             "Tester", level=20, objects=BAG + SWORD_IN_BAG, pet=PET,
-            extra="Alias gg get all corpse~\n"
-                  "Affc 'bless'   0  30  50   2  18          0\n").quit()
+            extra="Affc 'bless'   0  30  50   2  18          0\n").quit()
         path = self.server.player_path("Tester")
         first = path.read_text("latin-1")
-        for text in ("Alias gg get all corpse~", "Affc 'bless'", "Vnum 3010",
+        for text in ("Affc 'bless'", "Vnum 3010",
                      "ShD  an odd sword~", "Enchanted", "Time 33",
                      "Affc 'reserved'", "ExDe odd~ Very", "Name kitten rex~"):
             self.assertIn(text, first)
@@ -105,3 +104,17 @@ class CharacterTest(GameTest):
         self.assertIn("denied access", client.expect_closed())
         self.assertEqual(path.read_bytes(), before)
         self.assertIn("unsupported player file (version 4", self.server.log())
+
+
+class RemovedFieldTest(GameTest):
+    allowed_bugs = ("Fread_char: no match",)
+
+    def test_saved_aliases_are_dropped(self):
+        """Older player files can contain aliases, which no longer exist."""
+        client = self.server.login("Tester", level=7,
+                                   extra="Alias gg get all corpse~\n")
+        self.assertIn("Huh?", client.run("gg"))
+        self.assertIn("level 7,", client.run("score"))
+        client.quit()
+        saved = self.server.player_path("Tester").read_text("latin-1")
+        self.assertNotIn("Alias", saved)

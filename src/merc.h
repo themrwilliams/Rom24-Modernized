@@ -89,7 +89,6 @@ typedef void SPELL_FUN	( int sn, int level, CHAR_DATA *ch, void *vo,
 #define MAX_SKILL		  150
 #define MAX_GROUP		   30
 #define MAX_IN_GROUP		   15
-#define MAX_ALIAS		    5
 #define MAX_CLASS		    4
 #define MAX_PC_RACE		    5
 #define MAX_CLAN		    3
@@ -1323,7 +1322,6 @@ struct	char_data
     char *		long_descr;
     char *		description;
     char *		prompt;
-    char *		prefix;
     short		group;
     short		clan;
     short		sex;
@@ -1411,8 +1409,6 @@ struct	pc_data
     bool		group_known	[MAX_GROUP];
     short		points;
     bool              	confirm_delete;
-    char *		alias[MAX_ALIAS];
-    char * 		alias_sub[MAX_ALIAS];
 };
 
 /* Data for generating characters -- only used during generation */
@@ -1932,8 +1928,6 @@ void    get_obj         ( CHAR_DATA *ch, OBJ_DATA *obj,
 /* act_wiz.c */
 void wiznet		(char *string, CHAR_DATA *ch, OBJ_DATA *obj,
 			       long flag, long flag_skip, int min_level );
-/* alias.c */
-void 	substitute_alias (DESCRIPTOR_DATA *d, char *input);
 
 /* ban.c */
 bool	check_ban	( char *site, int type);
