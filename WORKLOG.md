@@ -1,5 +1,10 @@
 # Worklog
 
+## 2026-12-28: String guidelines
+
+- `README.md` says which string functions to use in new code, and when to convert
+  old calls.
+
 ## 2026-12-28: No more tail_chain
 
 - Remove `tail_chain`, an empty function called last in a few places to keep the

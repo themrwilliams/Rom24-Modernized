@@ -11,6 +11,7 @@ release; see [License and credits](#license-and-credits).
   - [Testing](#testing)
   - [Debugging](#debugging)
   - [Editor setup](#editor-setup)
+  - [Working with strings](#working-with-strings)
 - [License and credits](#license-and-credits)
 
 ## Getting started
@@ -191,6 +192,48 @@ file, add it to `OBJECTS` in `src/Makefile`.
 
 `.editorconfig` sets the indentation: 4 columns, with 8-column tabs. Use
 `.clang-format` on new code only, as it would rewrite most of an old file.
+
+### Working with strings
+
+The code mixes old C string calls with newer helpers. That is history, not
+design: the riskiest places were converted and the rest were left alone. In new
+code, do not use `strcat`, `strcpy`, `strncat` or `sprintf`. Use these instead:
+
+| To do this | Use |
+|---|---|
+| Send a formatted message to a player | `printf_to_char( ch, "You have %d gold.\n\r", n )` |
+| Send fixed text | `send_to_char` |
+| Write to the log | `log_printf`, or `log_string` for fixed text |
+| Build text in pieces or in a loop | `GString`, as below |
+| Format something small with a known maximum size | `snprintf( buf, sizeof(buf), ... )` |
+| Keep a copy in a game structure | `str_dup`, and later `free_string` |
+
+If the length depends on a list, a name or anything a player typed, use a
+`GString`. It grows as needed:
+
+```c
+GString *out = g_string_new( NULL );
+
+g_string_append( out, "Players:\n\r" );
+for ( d = descriptor_list; d != NULL; d = d->next )
+    if ( d->character != NULL )
+        g_string_append_printf( out, "  %s\n\r", d->character->name );
+
+page_to_char( out->str, ch );
+g_string_free( out, true );
+```
+
+- Free every `GString`, also before an early `return`. `make sanitize` reports
+  leaks, but only in code that the tests reach.
+- Never use a player's text as the format. Write `"%s"` and pass the text, or a
+  `%` in it is treated as a formatting code. `act` has the same problem with
+  `$`, so pass the text as an argument and write `$t`.
+- `sizeof(buf)` is only right for an array. For a `char *` parameter it is the
+  size of the pointer.
+
+Leave old calls alone if you are only passing through. If you change a function
+anyway, convert all of it. `_FORTIFY_SOURCE` stops the server if most of the old
+calls would overflow, but it is a safety net, not a reason to add more.
 
 ## License and credits
 
