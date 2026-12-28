@@ -1,7 +1,7 @@
 # ROM 2.4 - builds on 64-bit Linux with GNU make and GCC.
 
 CC      = gcc
-CFLAGS  = -std=gnu17 -Wall -O -g
+CFLAGS  = -std=gnu23 -Wall -O -g
 LDLIBS  = -lcrypt
 
 O_FILES = act_comm.o act_enter.o act_info.o act_move.o act_obj.o act_wiz.o \

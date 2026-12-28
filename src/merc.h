@@ -32,7 +32,6 @@
 
 /* system calls */
 #include <crypt.h>
-#include <stdbool.h>
 #include <stdlib.h>
 #include <unistd.h>
 
@@ -42,7 +41,6 @@
  * Short scalar types.
  */
 #define FALSE	 false
-
 #define TRUE	 true
 
 typedef short   int			sh_int;

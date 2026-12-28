@@ -2,9 +2,30 @@
 
 ## Goals
 
-- Migrate the codebase to C23 (currently pinned to `-std=gnu17`). Known
-  blockers: the `bool` typedef in `merc.h`, and any remaining `()`
-  declarations that rely on unspecified arguments.
+- Fix the older undefined behavior the sanitizer reports (see the C23 entry).
+
+## 2026-12-28: Migrate to C23
+
+The build now uses `-std=gnu23`, which needs GCC 14 or later. `gnu` is still
+used because the code relies on POSIX and BSD functions. One commit per step:
+
+- Remove code for platforms other than Linux, and the alternative `OLD_RAND`
+  generator. `NOCRYPT` is kept. No change to the compiled code.
+- Replace the `args()` macro for pre-ANSI compilers with ordinary prototypes,
+  and `()` with `( void )`. Also drop the prototype for `act()`, which only
+  exists as a macro. No change to the compiled code.
+- Replace the `unsigned char` typedef with the real `bool`. `TRUE` and `FALSE`
+  remain as names for `true` and `false`. Every store to a `bool` was checked;
+  only `is_clan` stored anything but 0 or 1, and it now compares explicitly.
+- Switch to `-std=gnu23`. The only change to the compiled code is that `atoi`
+  calls glibc's C23 version of `strtol`, which acts the same in base 10.
+
+A test session with `-fsanitize=undefined` found no `bool` problems, but did
+find older issues, harmless on x86-64 and not yet fixed:
+
+- Memory from the game's allocator can be misaligned for pointers (seen in
+  `show_list_to_char`, `act_info.c`).
+- `save.c:52` shifts 1 into the sign bit of an `int`.
 
 ## 2026-12-28: Warning-free build
 
