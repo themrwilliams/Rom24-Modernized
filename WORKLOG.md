@@ -9,6 +9,8 @@
   spaces. `.clang-format` is for formatting new code, not whole files.
 - Every header has an include guard and includes what it needs. Unused includes
   are gone. The compiled code did not change.
+- `shutdown` by an invisible immortal used a message it had not set. If that was
+  empty, `area/startup` restarted the server instead of stopping.
 
 ## 2026-12-28: Safe file writes
 

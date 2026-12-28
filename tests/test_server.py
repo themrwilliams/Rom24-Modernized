@@ -69,6 +69,13 @@ class ShutdownTest(GameTest):
         self.assertEqual(self.server.process.wait(TIMEOUT), 0)
         self.assertFalse((self.server.root / "area/shutdown.txt").exists())
 
+    def test_shutdown_by_an_invisible_immortal(self):
+        client = self.server.login("Tester", level=60)
+        client.run("invis")
+        client.send_line("shutdown")
+        client.expect_closed()
+        self.assertEqual(self.server.process.wait(TIMEOUT), 0)
+
     def test_stopping_startup_stops_the_server(self):
         pid = self.server.rom_pid()
         self.server.process.terminate()
