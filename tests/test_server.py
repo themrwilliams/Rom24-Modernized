@@ -69,6 +69,18 @@ class ShutdownTest(GameTest):
         self.assertEqual(self.server.process.wait(TIMEOUT), 0)
         self.assertFalse((self.server.root / "area/shutdown.txt").exists())
 
+    def test_old_core_dumps_are_removed(self):
+        area = self.server.root / "area"
+        for age in range(1, 6):
+            path = area / f"core.{age}"
+            path.write_text("")
+            os.utime(path, (1_000_000 - age, 1_000_000 - age))
+        # Not a signal that dumps core, so that the result is the same anywhere.
+        os.kill(self.server.rom_pid(), signal.SIGKILL)
+        self.server.wait_ready(boots=2)
+        self.assertEqual(sorted(path.name for path in area.glob("core*")),
+                         ["core.1", "core.2", "core.3"])
+
     def test_shutdown_by_an_invisible_immortal(self):
         client = self.server.login("Tester", level=60)
         client.run("invis")

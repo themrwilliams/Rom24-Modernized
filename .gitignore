@@ -2,6 +2,7 @@
 *.d
 /src/rom
 /src/sanitize-build/
+/src/debug-build/
 /src/compile_commands.json
 .cache/
 __pycache__/
@@ -16,3 +17,4 @@ __pycache__/
 /area/bugs.txt
 /area/typos.txt
 /area/shutdown.txt
+/area/core*

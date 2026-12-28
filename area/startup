@@ -28,6 +28,9 @@ if [[ ! -x ../src/rom ]]; then
     exit 1
 fi
 
+# Keep a core dump if the server crashes. 'make core' in src opens it.
+ulimit -S -c "$(ulimit -H -c)" 2>/dev/null
+
 mkdir -p ../player ../log || exit 1
 rm -f shutdown.txt
 
@@ -60,6 +63,11 @@ while :; do
         echo "startup: server shut down"
         exit 0
     fi
+
+    # Only the newest core dumps are useful, and a crash loop makes many.
+    ls -t core* 2>/dev/null | tail -n +4 | while read -r old; do
+        rm -f -- "$old"
+    done
 
     # Give old connections a chance to die.
     echo "startup: server exited with status $status; restarting in ${delay}s"

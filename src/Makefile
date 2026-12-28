@@ -56,10 +56,29 @@ stress:
 	$(MAKE) sanitize-build/rom $(SANITIZE)
 	ROM_BIN=$(abspath sanitize-build/rom) python3 ../tests/stress.py $(SEED)
 
+# A build that is easy to step through, because the compiler changes nothing.
+debug:
+	$(MAKE) debug-build/rom BUILD=debug-build CFLAGS='-std=gnu23 -Wall -O0 -g3'
+
+GDB = gdb -q -iex 'set debuginfod enabled off' -x rom.gdb
+
+# Debug the server. Type 'run' to start it, and 'help rom' for more commands.
+gdb: debug
+	$(GDB) debug-build/rom
+
+# Look at the last crash of a server that was started with area/startup.
+core:
+	@core=$$(ls -t ../area/core* 2>/dev/null | head -n 1); \
+	if [ -z "$$core" ]; then \
+	    echo "No core dump in area/. If your system collects them, try: coredumpctl gdb"; \
+	    exit 1; \
+	fi; \
+	$(GDB) -ex backtrace rom "$$core"
+
 clean:
 	rm -f rom $(OBJECTS) $(OBJECTS:.o=.d)
-	rm -rf sanitize-build
+	rm -rf sanitize-build debug-build
 
-.PHONY: all test sanitize stress clean
+.PHONY: all test sanitize stress debug gdb core clean
 
 -include $(O_FILES:.o=.d)

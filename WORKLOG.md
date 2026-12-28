@@ -1,5 +1,15 @@
 # Worklog
 
+## 2026-12-28: Debugging
+
+- `make debug` builds an unoptimized server in `src/debug-build`, and `make gdb`
+  runs it in gdb with `src/rom.gdb`, which adds commands for looking at the game
+  (`players`, `pchar`, `pobj`, `proom`, `break-bugs`).
+- `area/startup` turns on core dumps and keeps the newest three. `make core` opens
+  the last one. Dumps hold everything in memory, so do not share them.
+- In Vim or Neovim, from `src`: `:packadd termdebug`, then
+  `:Termdebug debug-build/rom`, then `source rom.gdb` in the gdb window.
+
 ## 2026-12-28: Editor support
 
 - `make` writes `src/compile_commands.json`, so clangd knows the compiler flags.
