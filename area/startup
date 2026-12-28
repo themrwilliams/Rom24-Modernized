@@ -1,35 +1,70 @@
-#!/bin/csh
-# Written by Furey.
-# With additions from Tony and Alander.
+#!/usr/bin/env bash
+#
+# Run the ROM server, restarting it if it crashes or reboots.
+#
+# Usage: startup [port]        (default port: 9000)
+#
+# Each run logs to ../log/NNNN.log, counting up from 1000. The loop ends when
+# the server leaves a shutdown.txt behind, which it does on an in-game
+# 'shutdown' and on a fatal error while loading the area files.
+#
+# ROM_RESTART_DELAY sets the seconds to wait before a restart (default 15).
 
-# Set the port number.
-set port = 9000
-if ( "$1" != "" ) set port="$1"
+set -u
 
-# Change to area directory.
-cd ../area
+port=${1:-9000}
+delay=${ROM_RESTART_DELAY:-15}
 
-# Set limits.
-if ( -e shutdown.txt ) rm -f shutdown.txt
+if [[ ! $port =~ ^[1-9][0-9]{3,4}$ ]] || (( port <= 1024 || port > 65535 )); then
+    echo "startup: port must be a number from 1025 to 65535" >&2
+    exit 1
+fi
 
-while ( 1 )
-    # If you want to have logs in a different directory,
-    #   change the 'set logfile' line to reflect the directory name.
-    set index = 1000
-    while ( 1 )
-	set logfile = ../log/$index.log
-	if ( ! -e $logfile ) break
-	@ index++
-    end
+# The server finds all of its files relative to the area directory.
+cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
 
-    # Run rom.
-    ../src/rom $port >&! $logfile
+if [[ ! -x ../src/rom ]]; then
+    echo "startup: ../src/rom not found; run 'make' in src first" >&2
+    exit 1
+fi
 
+mkdir -p ../player ../gods ../log || exit 1
+rm -f shutdown.txt
 
-    # Restart, giving old connections a chance to die.
-    if ( -e shutdown.txt ) then
-	rm -f shutdown.txt
-	exit 0
-    endif
-    sleep 15
-end
+# Stopping this script stops the server too.
+child=
+stop() {
+    trap - INT TERM
+    [[ -n $child ]] && kill "$child" 2>/dev/null && wait "$child" 2>/dev/null
+    exit "$1"
+}
+trap 'stop 130' INT
+trap 'stop 143' TERM
+
+index=1000
+while :; do
+    while [[ -e ../log/$index.log ]]; do
+        (( index++ ))
+    done
+    logfile=../log/$index.log
+
+    echo "startup: running on port $port, logging to log/$index.log"
+    ../src/rom "$port" > "$logfile" 2>&1 &
+    child=$!
+    wait "$child"
+    status=$?
+    child=
+
+    if [[ -e shutdown.txt ]]; then
+        rm -f shutdown.txt
+        echo "startup: server shut down"
+        exit 0
+    fi
+
+    # Give old connections a chance to die.
+    echo "startup: server exited with status $status; restarting in ${delay}s"
+    sleep "$delay" &
+    child=$!
+    wait "$child"
+    child=
+done

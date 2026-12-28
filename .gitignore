@@ -1,3 +1,15 @@
 *.o
 *.d
 /src/rom
+
+# Runtime data
+/player/*
+/gods/*
+/log/*
+!.gitkeep
+/area/*.not
+/area/*.dmp
+/area/ban.txt
+/area/bugs.txt
+/area/typos.txt
+/area/shutdown.txt

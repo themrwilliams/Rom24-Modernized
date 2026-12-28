@@ -6,6 +6,16 @@
   blockers: the `bool` typedef in `merc.h`, and any remaining `()`
   declarations that rely on unspecified arguments.
 
+## 2026-12-28: Run from a fresh checkout
+
+- Rewrite `area/startup` in bash (it was `csh`). The default port (9000), log
+  numbering, restart loop and `shutdown.txt` handling are unchanged. New: it
+  runs from any directory, checks the port and that the server is built, creates
+  missing data directories, and stops the server when it is stopped itself.
+  `ROM_RESTART_DELAY` overrides the 15-second restart delay.
+- Add the empty `player/`, `gods/` and `log/` directories the server expects,
+  and ignore the files the server writes at runtime.
+
 ## 2026-12-28: Single Linux Makefile
 
 - Remove `Makefile.linux`, `Makefile.normal` and `Makefile.solaris`;
@@ -42,5 +52,3 @@ Known follow-ups:
 
 - 41 compiler warnings remain, including an undefined expression in
   `affect_join` (`handler.c`) and possible `sprintf` overflows.
-- `area/startup` needs `csh`, and the `player/`, `gods/` and `log/` directories
-  it and the server expect are not in the repository.
