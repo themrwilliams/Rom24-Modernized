@@ -157,7 +157,7 @@ void show_list_to_char( OBJ_DATA *list, CHAR_DATA *ch, bool fShort, bool fShowNo
 	{
 	    pstrShow = format_obj_to_char( obj, ch, fShort );
 
-	    fCombine = FALSE;
+	    fCombine = false;
 
 	    if ( IS_NPC(ch) || IS_SET(ch->comm, COMM_COMBINE) )
 	    {
@@ -170,7 +170,7 @@ void show_list_to_char( OBJ_DATA *list, CHAR_DATA *ch, bool fShort, bool fShowNo
 		    if ( !strcmp( prgpstrShow[iShow], pstrShow ) )
 		    {
 			prgnShow[iShow]++;
-			fCombine = TRUE;
+			fCombine = true;
 			break;
 		    }
 		}
@@ -455,7 +455,7 @@ void show_char_to_char_1( CHAR_DATA *victim, CHAR_DATA *ch )
     buf[0] = UPPER(buf[0]);
     send_to_char( buf, ch );
 
-    found = FALSE;
+    found = false;
     for ( iWear = 0; iWear < MAX_WEAR; iWear++ )
     {
 	if ( ( obj = get_eq_char( victim, iWear ) ) != NULL
@@ -465,10 +465,10 @@ void show_char_to_char_1( CHAR_DATA *victim, CHAR_DATA *ch )
 	    {
 		send_to_char( "\n\r", ch );
 		act( "$N is using:", ch, NULL, victim, TO_CHAR );
-		found = TRUE;
+		found = true;
 	    }
 	    send_to_char( where_name[iWear], ch );
-	    send_to_char( format_obj_to_char( obj, ch, TRUE ), ch );
+	    send_to_char( format_obj_to_char( obj, ch, true ), ch );
 	    send_to_char( "\n\r", ch );
 	}
     }
@@ -478,8 +478,8 @@ void show_char_to_char_1( CHAR_DATA *victim, CHAR_DATA *ch )
     &&   number_percent( ) < get_skill(ch,gsn_peek))
     {
 	send_to_char( "\n\rYou peek at the inventory:\n\r", ch );
-	check_improve(ch,gsn_peek,TRUE,4);
-	show_list_to_char( victim->carrying, ch, TRUE, TRUE );
+	check_improve(ch,gsn_peek,true,4);
+	show_list_to_char( victim->carrying, ch, true, true );
     }
 
     return;
@@ -519,15 +519,15 @@ bool check_blind( CHAR_DATA *ch )
 {
 
     if (!IS_NPC(ch) && IS_SET(ch->act,PLR_HOLYLIGHT))
-	return TRUE;
+	return true;
 
     if ( IS_AFFECTED(ch, AFF_BLIND) )
     { 
 	send_to_char( "You can't see a thing!\n\r", ch ); 
-	return FALSE; 
+	return false; 
     }
 
-    return TRUE;
+    return true;
 }
 
 /* changes your scroll */
@@ -1045,7 +1045,7 @@ void do_look( CHAR_DATA *ch, char *argument )
             do_function(ch, &do_exits, "auto" );
 	}
 
-	show_list_to_char( ch->in_room->contents, ch, FALSE, FALSE );
+	show_list_to_char( ch->in_room->contents, ch, false, false );
 	show_char_to_char( ch->in_room->people,   ch );
 	return;
     }
@@ -1099,7 +1099,7 @@ void do_look( CHAR_DATA *ch, char *argument )
 	    }
 
 	    act( "$p holds:", ch, obj, NULL, TO_CHAR );
-	    show_list_to_char( obj->contains, ch, TRUE, TRUE );
+	    show_list_to_char( obj->contains, ch, true, true );
 	    break;
 	}
 	return;
@@ -1336,7 +1336,7 @@ void do_exits( CHAR_DATA *ch, char *argument )
     else
 	sprintf(buf,"Obvious exits:\n\r");
 
-    found = FALSE;
+    found = false;
     for ( door = 0; door <= 5; door++ )
     {
 	if ( ( pexit = ch->in_room->exit[door] ) != NULL
@@ -1344,7 +1344,7 @@ void do_exits( CHAR_DATA *ch, char *argument )
 	&&   can_see_room(ch,pexit->u1.to_room) 
 	&&   !IS_SET(pexit->exit_info, EX_CLOSED) )
 	{
-	    found = TRUE;
+	    found = true;
 	    if ( fAuto )
 	    {
 		strcat( buf, " " );
@@ -1747,7 +1747,7 @@ void do_help( CHAR_DATA *ch, char *argument )
 {
     HELP_DATA *pHelp;
     BUFFER *output;
-    bool found = FALSE;
+    bool found = false;
     char argall[MAX_INPUT_LENGTH],argone[MAX_INPUT_LENGTH];
     int level;
 
@@ -1792,7 +1792,7 @@ void do_help( CHAR_DATA *ch, char *argument )
 		add_buf(output,pHelp->text+1);
 	    else
 		add_buf(output,pHelp->text);
-	    found = TRUE;
+	    found = true;
 	    /* small hack :) */
 	    if (ch->desc != NULL && ch->desc->connected != CON_PLAYING 
 	    &&  		    ch->desc->connected != CON_GEN_GROUPS)
@@ -1815,7 +1815,7 @@ void do_whois (CHAR_DATA *ch, char *argument)
     BUFFER *output;
     char buf[MAX_STRING_LENGTH];
     DESCRIPTOR_DATA *d;
-    bool found = FALSE;
+    bool found = false;
 
     one_argument(argument,arg);
   
@@ -1842,7 +1842,7 @@ void do_whois (CHAR_DATA *ch, char *argument)
 
 	if (!str_prefix(arg,wch->name))
 	{
-	    found = TRUE;
+	    found = true;
 	    
 	    /* work out the printing */
 	    class = class_table[wch->class].who_name;
@@ -1906,11 +1906,11 @@ void do_who( CHAR_DATA *ch, char *argument )
     bool rgfClass[MAX_CLASS];
     bool rgfRace[MAX_PC_RACE];
     bool rgfClan[MAX_CLAN];
-    bool fClassRestrict = FALSE;
-    bool fClanRestrict = FALSE;
-    bool fClan = FALSE;
-    bool fRaceRestrict = FALSE;
-    bool fImmortalOnly = FALSE;
+    bool fClassRestrict = false;
+    bool fClanRestrict = false;
+    bool fClan = false;
+    bool fRaceRestrict = false;
+    bool fImmortalOnly = false;
  
     /*
      * Set default arguments.
@@ -1918,11 +1918,11 @@ void do_who( CHAR_DATA *ch, char *argument )
     iLevelLower    = 0;
     iLevelUpper    = MAX_LEVEL;
     for ( iClass = 0; iClass < MAX_CLASS; iClass++ )
-        rgfClass[iClass] = FALSE;
+        rgfClass[iClass] = false;
     for ( iRace = 0; iRace < MAX_PC_RACE; iRace++ )
-        rgfRace[iRace] = FALSE;
+        rgfRace[iRace] = false;
     for (iClan = 0; iClan < MAX_CLAN; iClan++)
-	rgfClan[iClan] = FALSE;
+	rgfClan[iClan] = false;
  
     /*
      * Parse arguments.
@@ -1955,7 +1955,7 @@ void do_who( CHAR_DATA *ch, char *argument )
              */
             if (!str_prefix(arg,"immortals"))
             {
-                fImmortalOnly = TRUE;
+                fImmortalOnly = true;
             }
             else
             {
@@ -1967,14 +1967,14 @@ void do_who( CHAR_DATA *ch, char *argument )
                     if (iRace == 0 || iRace >= MAX_PC_RACE)
 		    {
 			if (!str_prefix(arg,"clan"))
-			    fClan = TRUE;
+			    fClan = true;
 			else
 		        {
 			    iClan = clan_lookup(arg);
 			    if (iClan)
 			    {
-				fClanRestrict = TRUE;
-			   	rgfClan[iClan] = TRUE;
+				fClanRestrict = true;
+			   	rgfClan[iClan] = true;
 			    }
 			    else
 			    {
@@ -1987,14 +1987,14 @@ void do_who( CHAR_DATA *ch, char *argument )
 		    }
                     else
                     {
-                        fRaceRestrict = TRUE;
-                        rgfRace[iRace] = TRUE;
+                        fRaceRestrict = true;
+                        rgfRace[iRace] = true;
                     }
                 }
                 else
                 {
-                    fClassRestrict = TRUE;
-                    rgfClass[iClass] = TRUE;
+                    fClassRestrict = true;
+                    rgfClass[iClass] = true;
                 }
             }
         }
@@ -2107,7 +2107,7 @@ void do_count ( CHAR_DATA *ch, char *argument )
 void do_inventory( CHAR_DATA *ch, char *argument )
 {
     send_to_char( "You are carrying:\n\r", ch );
-    show_list_to_char( ch->carrying, ch, TRUE, TRUE );
+    show_list_to_char( ch->carrying, ch, true, true );
     return;
 }
 
@@ -2120,7 +2120,7 @@ void do_equipment( CHAR_DATA *ch, char *argument )
     bool found;
 
     send_to_char( "You are using:\n\r", ch );
-    found = FALSE;
+    found = false;
     for ( iWear = 0; iWear < MAX_WEAR; iWear++ )
     {
 	if ( ( obj = get_eq_char( ch, iWear ) ) == NULL )
@@ -2129,14 +2129,14 @@ void do_equipment( CHAR_DATA *ch, char *argument )
 	send_to_char( where_name[iWear], ch );
 	if ( can_see_obj( ch, obj ) )
 	{
-	    send_to_char( format_obj_to_char( obj, ch, TRUE ), ch );
+	    send_to_char( format_obj_to_char( obj, ch, true ), ch );
 	    send_to_char( "\n\r", ch );
 	}
 	else
 	{
 	    send_to_char( "something.\n\r", ch );
 	}
-	found = TRUE;
+	found = true;
     }
 
     if ( !found )
@@ -2268,7 +2268,7 @@ void do_where( CHAR_DATA *ch, char *argument )
     if ( arg[0] == '\0' )
     {
 	send_to_char( "Players near you:\n\r", ch );
-	found = FALSE;
+	found = false;
 	for ( d = descriptor_list; d; d = d->next )
 	{
 	    if ( d->connected == CON_PLAYING
@@ -2281,7 +2281,7 @@ void do_where( CHAR_DATA *ch, char *argument )
 	    &&   victim->in_room->area == ch->in_room->area
 	    &&   can_see( ch, victim ) )
 	    {
-		found = TRUE;
+		found = true;
 		sprintf( buf, "%-28s %s\n\r",
 		    victim->name, victim->in_room->name );
 		send_to_char( buf, ch );
@@ -2292,7 +2292,7 @@ void do_where( CHAR_DATA *ch, char *argument )
     }
     else
     {
-	found = FALSE;
+	found = false;
 	for ( victim = char_list; victim != NULL; victim = victim->next )
 	{
 	    if ( victim->in_room != NULL
@@ -2302,7 +2302,7 @@ void do_where( CHAR_DATA *ch, char *argument )
 	    &&   can_see( ch, victim )
 	    &&   is_name( arg, victim->name ) )
 	    {
-		found = TRUE;
+		found = true;
 		sprintf( buf, "%-28s %s\n\r",
 		    PERS(victim, ch), victim->in_room->name );
 		send_to_char( buf, ch );
@@ -2422,7 +2422,7 @@ void do_description( CHAR_DATA *ch, char *argument )
     	if (argument[0] == '-')
     	{
             int len;
-            bool found = FALSE;
+            bool found = false;
  
             if (ch->description == NULL || ch->description[0] == '\0')
             {
@@ -2440,7 +2440,7 @@ void do_description( CHAR_DATA *ch, char *argument )
                     {
                         if (len > 0)
                             len--;
-                        found = TRUE;
+                        found = true;
                     }
                     else /* found the second one */
                     {

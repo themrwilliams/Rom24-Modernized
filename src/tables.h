@@ -36,7 +36,7 @@ struct clan_type
 {
     char 	*name;
     char 	*who_name;
-    sh_int 	hall;
+    short 	hall;
     bool	independent; /* true for loners */
 };
 

@@ -70,60 +70,60 @@ OBJ_DATA *		object_list;
 TIME_INFO_DATA		time_info;
 WEATHER_DATA		weather_info;
 
-sh_int			gsn_backstab;
-sh_int			gsn_dodge;
-sh_int			gsn_envenom;
-sh_int			gsn_hide;
-sh_int			gsn_peek;
-sh_int			gsn_pick_lock;
-sh_int			gsn_sneak;
-sh_int			gsn_steal;
+short			gsn_backstab;
+short			gsn_dodge;
+short			gsn_envenom;
+short			gsn_hide;
+short			gsn_peek;
+short			gsn_pick_lock;
+short			gsn_sneak;
+short			gsn_steal;
 
-sh_int			gsn_disarm;
-sh_int			gsn_enhanced_damage;
-sh_int			gsn_kick;
-sh_int			gsn_parry;
-sh_int			gsn_rescue;
-sh_int			gsn_second_attack;
-sh_int			gsn_third_attack;
+short			gsn_disarm;
+short			gsn_enhanced_damage;
+short			gsn_kick;
+short			gsn_parry;
+short			gsn_rescue;
+short			gsn_second_attack;
+short			gsn_third_attack;
 
-sh_int			gsn_blindness;
-sh_int			gsn_charm_person;
-sh_int			gsn_curse;
-sh_int			gsn_invis;
-sh_int			gsn_mass_invis;
-sh_int			gsn_poison;
-sh_int			gsn_plague;
-sh_int			gsn_sleep;
-sh_int			gsn_sanctuary;
-sh_int			gsn_fly;
+short			gsn_blindness;
+short			gsn_charm_person;
+short			gsn_curse;
+short			gsn_invis;
+short			gsn_mass_invis;
+short			gsn_poison;
+short			gsn_plague;
+short			gsn_sleep;
+short			gsn_sanctuary;
+short			gsn_fly;
 /* new gsns */
 
-sh_int  		gsn_axe;
-sh_int  		gsn_dagger;
-sh_int  		gsn_flail;
-sh_int  		gsn_mace;
-sh_int  		gsn_polearm;
-sh_int			gsn_shield_block;
-sh_int  		gsn_spear;
-sh_int  		gsn_sword;
-sh_int  		gsn_whip;
+short  		gsn_axe;
+short  		gsn_dagger;
+short  		gsn_flail;
+short  		gsn_mace;
+short  		gsn_polearm;
+short			gsn_shield_block;
+short  		gsn_spear;
+short  		gsn_sword;
+short  		gsn_whip;
  
-sh_int  		gsn_bash;
-sh_int  		gsn_berserk;
-sh_int  		gsn_dirt;
-sh_int  		gsn_hand_to_hand;
-sh_int  		gsn_trip;
+short  		gsn_bash;
+short  		gsn_berserk;
+short  		gsn_dirt;
+short  		gsn_hand_to_hand;
+short  		gsn_trip;
  
-sh_int  		gsn_fast_healing;
-sh_int  		gsn_haggle;
-sh_int  		gsn_lore;
-sh_int  		gsn_meditation;
+short  		gsn_fast_healing;
+short  		gsn_haggle;
+short  		gsn_lore;
+short  		gsn_meditation;
  
-sh_int  		gsn_scrolls;
-sh_int  		gsn_staves;
-sh_int  		gsn_wands;
-sh_int  		gsn_recall;
+short  		gsn_scrolls;
+short  		gsn_staves;
+short  		gsn_wands;
+short  		gsn_recall;
 
 
 
@@ -226,7 +226,7 @@ void boot_db( void )
 	    exit( 1 );
 	}
 	top_string	= string_space;
-	fBootDb		= TRUE;
+	fBootDb		= true;
     }
 
     /*
@@ -361,7 +361,7 @@ void boot_db( void )
      */
     {
 	fix_exits( );
-	fBootDb	= FALSE;
+	fBootDb	= false;
 	area_update( );
 	load_notes( );
 	load_bans();
@@ -390,7 +390,7 @@ void load_area( FILE *fp )
     pArea->max_vnum	= fread_number(fp);
     pArea->age		= 15;
     pArea->nplayer	= 0;
-    pArea->empty	= FALSE;
+    pArea->empty	= false;
 
     if ( area_first == NULL )
 	area_first = pArea;
@@ -451,7 +451,7 @@ void load_old_mob( FILE *fp )
 
     for ( ; ; )
     {
-	sh_int vnum;
+	short vnum;
 	char letter;
 	int iHash;
 
@@ -466,17 +466,17 @@ void load_old_mob( FILE *fp )
 	if ( vnum == 0 )
 	    break;
 
-	fBootDb = FALSE;
+	fBootDb = false;
 	if ( get_mob_index( vnum ) != NULL )
 	{
 	    bug( "Load_mobiles: vnum %d duplicated.", vnum );
 	    exit( 1 );
 	}
-	fBootDb = TRUE;
+	fBootDb = true;
 
 	pMobIndex			= alloc_perm( sizeof(*pMobIndex) );
 	pMobIndex->vnum			= vnum;
-	pMobIndex->new_format		= FALSE;
+	pMobIndex->new_format		= false;
 	pMobIndex->player_name		= fread_string( fp );
 	pMobIndex->short_descr		= fread_string( fp );
 	pMobIndex->long_descr		= fread_string( fp );
@@ -575,7 +575,7 @@ void load_old_obj( FILE *fp )
 
     for ( ; ; )
     {
-	sh_int vnum;
+	short vnum;
 	char letter;
 	int iHash;
 
@@ -590,17 +590,17 @@ void load_old_obj( FILE *fp )
 	if ( vnum == 0 )
 	    break;
 
-	fBootDb = FALSE;
+	fBootDb = false;
 	if ( get_obj_index( vnum ) != NULL )
 	{
 	    bug( "Load_objects: vnum %d duplicated.", vnum );
 	    exit( 1 );
 	}
-	fBootDb = TRUE;
+	fBootDb = true;
 
 	pObjIndex			= alloc_perm( sizeof(*pObjIndex) );
 	pObjIndex->vnum			= vnum;
-	pObjIndex->new_format		= FALSE;
+	pObjIndex->new_format		= false;
 	pObjIndex->reset_num	 	= 0;
 	pObjIndex->name			= fread_string( fp );
 	pObjIndex->short_descr		= fread_string( fp );
@@ -850,7 +850,7 @@ void load_rooms( FILE *fp )
 
     for ( ; ; )
     {
-	sh_int vnum;
+	short vnum;
 	char letter;
 	int door;
 	int iHash;
@@ -866,13 +866,13 @@ void load_rooms( FILE *fp )
 	if ( vnum == 0 )
 	    break;
 
-	fBootDb = FALSE;
+	fBootDb = false;
 	if ( get_room_index( vnum ) != NULL )
 	{
 	    bug( "Load_rooms: vnum %d duplicated.", vnum );
 	    exit( 1 );
 	}
-	fBootDb = TRUE;
+	fBootDb = true;
 
 	pRoomIndex			= alloc_perm( sizeof(*pRoomIndex) );
 	pRoomIndex->owner		= str_dup("");
@@ -1080,7 +1080,7 @@ void load_specials( FILE *fp )
  */
 void fix_exits( void )
 {
-    extern const sh_int rev_dir [];
+    extern const short rev_dir [];
     char buf[MAX_STRING_LENGTH];
     ROOM_INDEX_DATA *pRoomIndex;
     ROOM_INDEX_DATA *to_room;
@@ -1097,7 +1097,7 @@ void fix_exits( void )
 	{
 	    bool fexit;
 
-	    fexit = FALSE;
+	    fexit = false;
 	    for ( door = 0; door <= 5; door++ )
 	    {
 		if ( ( pexit = pRoomIndex->exit[door] ) != NULL )
@@ -1107,7 +1107,7 @@ void fix_exits( void )
 			pexit->u1.to_room = NULL;
 		    else
 		    {
-		   	fexit = TRUE; 
+		   	fexit = true; 
 			pexit->u1.to_room = get_room_index( pexit->u1.vnum );
 		    }
 		}
@@ -1179,7 +1179,7 @@ void area_update( void )
 	    if ( pRoomIndex != NULL && pArea == pRoomIndex->area )
 		pArea->age = 15 - 2;
 	    else if (pArea->nplayer == 0) 
-		pArea->empty = TRUE;
+		pArea->empty = true;
 	}
     }
 
@@ -1199,7 +1199,7 @@ void reset_area( AREA_DATA *pArea )
     int level;
 
     mob 	= NULL;
-    last	= TRUE;
+    last	= true;
     level	= 0;
     for ( pReset = pArea->reset_first; pReset != NULL; pReset = pReset->next )
     {
@@ -1233,7 +1233,7 @@ void reset_area( AREA_DATA *pArea )
 
 	    if ( pMobIndex->count >= pReset->arg2 )
 	    {
-		last = FALSE;
+		last = false;
 		break;
 	    }
 
@@ -1244,7 +1244,7 @@ void reset_area( AREA_DATA *pArea )
 		    count++;
 		    if (count >= pReset->arg4)
 		    {
-		    	last = FALSE;
+		    	last = false;
 		    	break;
 		    }
 		}
@@ -1270,7 +1270,7 @@ void reset_area( AREA_DATA *pArea )
 
 	    char_to_room( mob, pRoomIndex );
 	    level = URANGE( 0, mob->level - 2, LEVEL_HERO - 1 );
-	    last  = TRUE;
+	    last  = true;
 	    break;
 
 	case 'O':
@@ -1289,7 +1289,7 @@ void reset_area( AREA_DATA *pArea )
 	    if ( pArea->nplayer > 0
 	    ||   count_obj_list( pObjIndex, pRoomIndex->contents ) > 0 )
 	    {
-		last = FALSE;
+		last = false;
 		break;
 	    }
 
@@ -1297,7 +1297,7 @@ void reset_area( AREA_DATA *pArea )
 						       LEVEL_HERO - 1) );
 	    obj->cost = 0;
 	    obj_to_room( obj, pRoomIndex );
-	    last = TRUE;
+	    last = true;
 	    break;
 
 	case 'P':
@@ -1327,7 +1327,7 @@ void reset_area( AREA_DATA *pArea )
 	    || (count = count_obj_list(pObjIndex,obj_to->contains)) 
 		> pReset->arg4 )
 	    {
-		last = FALSE;
+		last = false;
 		break;
 	    }
 
@@ -1341,7 +1341,7 @@ void reset_area( AREA_DATA *pArea )
 	    }
 	    /* fix object lock state! */
 	    obj_to->value[1] = obj_to->pIndexData->value[1];
-	    last = TRUE;
+	    last = true;
 	    break;
 
 	case 'G':
@@ -1359,7 +1359,7 @@ void reset_area( AREA_DATA *pArea )
 	    {
 		bug( "Reset_area: 'E' or 'G': null mob for vnum %d.",
 		    pReset->arg1 );
-		last = FALSE;
+		last = false;
 		break;
 	    }
 
@@ -1429,7 +1429,7 @@ void reset_area( AREA_DATA *pArea )
 	    obj_to_char( obj, mob );
 	    if ( pReset->command == 'E' )
 		equip_char( mob, obj, pReset->arg3 );
-	    last = TRUE;
+	    last = true;
 	    break;
 
 	case 'D':
@@ -1460,7 +1460,7 @@ void reset_area( AREA_DATA *pArea )
 		break;
 	    }
 
-	    last = TRUE;
+	    last = true;
 	    break;
 
 	case 'R':
@@ -1817,7 +1817,7 @@ OBJ_DATA *create_object( OBJ_INDEX_DATA *pObjIndex, int level )
 
     obj->pIndexData	= pObjIndex;
     obj->in_room	= NULL;
-    obj->enchanted	= FALSE;
+    obj->enchanted	= false;
 
     if (pObjIndex->new_format)
 	obj->level = pObjIndex->level;
@@ -2157,14 +2157,14 @@ int fread_number( FILE *fp )
 
     number = 0;
 
-    sign   = FALSE;
+    sign   = false;
     if ( c == '+' )
     {
 	c = getc( fp );
     }
     else if ( c == '-' )
     {
-	sign = TRUE;
+	sign = true;
 	c = getc( fp );
     }
 
@@ -2195,7 +2195,7 @@ long fread_flag( FILE *fp)
 {
     int number;
     char c;
-    bool negative = FALSE;
+    bool negative = false;
 
     do
     {
@@ -2205,7 +2205,7 @@ long fread_flag( FILE *fp)
 
     if (c == '-')
     {
-	negative = TRUE;
+	negative = true;
 	c = getc(fp);
     }
 
@@ -2379,11 +2379,11 @@ char *fread_string_eol( FILE *fp )
     char *plast;
     char c;
  
-    if ( char_special[EOF-EOF] != TRUE )
+    if ( char_special[EOF-EOF] != true )
     {
-        char_special[EOF -  EOF] = TRUE;
-        char_special['\n' - EOF] = TRUE;
-        char_special['\r' - EOF] = TRUE;
+        char_special[EOF -  EOF] = true;
+        char_special['\n' - EOF] = true;
+        char_special['\r' - EOF] = true;
     }
  
     plast = top_string + sizeof(char *);
@@ -3062,7 +3062,7 @@ void smash_tilde( char *str )
 
 /*
  * Compare strings, case insensitive.
- * Return TRUE if different
+ * Return true if different
  *   (compatibility with historical functions).
  */
 bool str_cmp( const char *astr, const char *bstr )
@@ -3070,29 +3070,29 @@ bool str_cmp( const char *astr, const char *bstr )
     if ( astr == NULL )
     {
 	bug( "Str_cmp: null astr.", 0 );
-	return TRUE;
+	return true;
     }
 
     if ( bstr == NULL )
     {
 	bug( "Str_cmp: null bstr.", 0 );
-	return TRUE;
+	return true;
     }
 
     for ( ; *astr || *bstr; astr++, bstr++ )
     {
 	if ( LOWER(*astr) != LOWER(*bstr) )
-	    return TRUE;
+	    return true;
     }
 
-    return FALSE;
+    return false;
 }
 
 
 
 /*
  * Compare strings, case insensitive, for prefix matching.
- * Return TRUE if astr not a prefix of bstr
+ * Return true if astr not a prefix of bstr
  *   (compatibility with historical functions).
  */
 bool str_prefix( const char *astr, const char *bstr )
@@ -3100,29 +3100,29 @@ bool str_prefix( const char *astr, const char *bstr )
     if ( astr == NULL )
     {
 	bug( "Strn_cmp: null astr.", 0 );
-	return TRUE;
+	return true;
     }
 
     if ( bstr == NULL )
     {
 	bug( "Strn_cmp: null bstr.", 0 );
-	return TRUE;
+	return true;
     }
 
     for ( ; *astr; astr++, bstr++ )
     {
 	if ( LOWER(*astr) != LOWER(*bstr) )
-	    return TRUE;
+	    return true;
     }
 
-    return FALSE;
+    return false;
 }
 
 
 
 /*
  * Compare strings, case insensitive, for match anywhere.
- * Returns TRUE is astr not part of bstr.
+ * Returns true is astr not part of bstr.
  *   (compatibility with historical functions).
  */
 bool str_infix( const char *astr, const char *bstr )
@@ -3133,7 +3133,7 @@ bool str_infix( const char *astr, const char *bstr )
     char c0;
 
     if ( ( c0 = LOWER(astr[0]) ) == '\0' )
-	return FALSE;
+	return false;
 
     sstr1 = strlen(astr);
     sstr2 = strlen(bstr);
@@ -3141,17 +3141,17 @@ bool str_infix( const char *astr, const char *bstr )
     for ( ichar = 0; ichar <= sstr2 - sstr1; ichar++ )
     {
 	if ( c0 == LOWER(bstr[ichar]) && !str_prefix( astr, bstr + ichar ) )
-	    return FALSE;
+	    return false;
     }
 
-    return TRUE;
+    return true;
 }
 
 
 
 /*
  * Compare strings, case insensitive, for suffix matching.
- * Return TRUE if astr not a suffix of bstr
+ * Return true if astr not a suffix of bstr
  *   (compatibility with historical functions).
  */
 bool str_suffix( const char *astr, const char *bstr )
@@ -3162,9 +3162,9 @@ bool str_suffix( const char *astr, const char *bstr )
     sstr1 = strlen(astr);
     sstr2 = strlen(bstr);
     if ( sstr1 <= sstr2 && !str_cmp( astr, bstr + sstr2 - sstr1 ) )
-	return FALSE;
+	return false;
     else
-	return TRUE;
+	return true;
 }
 
 

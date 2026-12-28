@@ -38,16 +38,16 @@ char *const distance[4]=
 };
 
 void scan_list           (ROOM_INDEX_DATA *scan_room, CHAR_DATA *ch,
-                               sh_int depth, sh_int door);
+                               short depth, short door);
 void scan_char           (CHAR_DATA *victim, CHAR_DATA *ch,
-                               sh_int depth, sh_int door);
+                               short depth, short door);
 void do_scan(CHAR_DATA *ch, char *argument)
 {
    extern char *const dir_name[];
    char arg1[MAX_INPUT_LENGTH], buf[MAX_INPUT_LENGTH];
    ROOM_INDEX_DATA *scan_room;
    EXIT_DATA *pExit;
-   sh_int door, depth;
+   short door, depth;
 
    argument = one_argument(argument, arg1);
 
@@ -89,8 +89,8 @@ void do_scan(CHAR_DATA *ch, char *argument)
    return;
 }
 
-void scan_list(ROOM_INDEX_DATA *scan_room, CHAR_DATA *ch, sh_int depth,
-               sh_int door)
+void scan_list(ROOM_INDEX_DATA *scan_room, CHAR_DATA *ch, short depth,
+               short door)
 {
    CHAR_DATA *rch;
 
@@ -104,7 +104,7 @@ void scan_list(ROOM_INDEX_DATA *scan_room, CHAR_DATA *ch, sh_int depth,
    return;
 }
 
-void scan_char(CHAR_DATA *victim, CHAR_DATA *ch, sh_int depth, sh_int door)
+void scan_char(CHAR_DATA *victim, CHAR_DATA *ch, short depth, short door)
 {
    extern char *const dir_name[];
    extern char *const distance[];

@@ -301,7 +301,7 @@ void game_loop_unix( int control )
 	for ( d = descriptor_list; d != NULL; d = d_next )
 	{
 	    d_next	= d->next;
-	    d->fcommand	= FALSE;
+	    d->fcommand	= false;
 
 	    if ( FD_ISSET( d->descriptor, &in_set ) )
 	    {
@@ -330,7 +330,7 @@ void game_loop_unix( int control )
 	    read_from_buffer( d );
 	    if ( d->incomm[0] != '\0' )
 	    {
-		d->fcommand	= TRUE;
+		d->fcommand	= true;
 		stop_idling( d->character );
 
 		if (d->showstr_point)
@@ -363,7 +363,7 @@ void game_loop_unix( int control )
 	    if ( ( d->fcommand || d->outtop > 0 )
 	    &&   FD_ISSET(d->descriptor, &out_set) )
 	    {
-		if ( !process_output( d, TRUE ) )
+		if ( !process_output( d, true ) )
 		{
 		    if ( d->character != NULL && d->connected == CON_PLAYING)
 			save_char_obj( d->character );
@@ -529,7 +529,7 @@ void close_socket( DESCRIPTOR_DATA *dclose )
     CHAR_DATA *ch;
 
     if ( dclose->outtop > 0 )
-	process_output( dclose, FALSE );
+	process_output( dclose, false );
 
     if ( dclose->snoop_by != NULL )
     {
@@ -597,7 +597,7 @@ bool read_from_descriptor( DESCRIPTOR_DATA *d )
 
     /* Hold horses if pending command already. */
     if ( d->incomm[0] != '\0' )
-	return TRUE;
+	return true;
 
     /* Check for overflow. */
     iStart = strlen(d->inbuf);
@@ -607,7 +607,7 @@ bool read_from_descriptor( DESCRIPTOR_DATA *d )
 	log_string( log_buf );
 	write_to_descriptor( d->descriptor,
 	    "\n\r*** PUT A LID ON IT!!! ***\n\r", 0 );
-	return FALSE;
+	return false;
     }
 
     /* Snarf input. */
@@ -627,19 +627,19 @@ bool read_from_descriptor( DESCRIPTOR_DATA *d )
 	else if ( nRead == 0 )
 	{
 	    log_string( "EOF encountered on read." );
-	    return FALSE;
+	    return false;
 	}
 	else if ( errno == EWOULDBLOCK )
 	    break;
 	else
 	{
 	    perror( "Read_from_descriptor" );
-	    return FALSE;
+	    return false;
 	}
     }
 
     d->inbuf[iStart] = '\0';
-    return TRUE;
+    return true;
 }
 
 
@@ -827,7 +827,7 @@ bool process_output( DESCRIPTOR_DATA *d, bool fPrompt )
      * Short-circuit if nothing to write.
      */
     if ( d->outtop == 0 )
-	return TRUE;
+	return true;
 
     /*
      * Snoop-o-rama.
@@ -846,12 +846,12 @@ bool process_output( DESCRIPTOR_DATA *d, bool fPrompt )
     if ( !write_to_descriptor( d->descriptor, d->outbuf, d->outtop ) )
     {
 	d->outtop = 0;
-	return FALSE;
+	return false;
     }
     else
     {
 	d->outtop = 0;
-	return TRUE;
+	return true;
     }
 }
 
@@ -901,7 +901,7 @@ void bust_a_prompt( CHAR_DATA *ch )
          default :
             i = " "; break;
 	case 'e':
-	    found = FALSE;
+	    found = false;
 	    doors[0] = '\0';
 	    for (door = 0; door < 6; door++)
 	    {
@@ -912,7 +912,7 @@ void bust_a_prompt( CHAR_DATA *ch )
 		&&    !IS_AFFECTED(ch,AFF_BLIND)))
 		&&  !IS_SET(pexit->exit_info,EX_CLOSED))
 		{
-		    found = TRUE;
+		    found = true;
 		    strcat(doors,dir_name[door]);
 		}
 	    }
@@ -1070,10 +1070,10 @@ bool write_to_descriptor( int desc, char *txt, int length )
     {
 	nBlock = UMIN( length - iStart, 4096 );
 	if ( ( nWrite = write( desc, txt + iStart, nBlock ) ) < 0 )
-	    { perror( "Write_to_descriptor" ); return FALSE; }
+	    { perror( "Write_to_descriptor" ); return false; }
     } 
 
-    return TRUE;
+    return true;
 }
 
 
@@ -1138,9 +1138,9 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 	    return;
 	}
 
-	if ( check_reconnect( d, argument, FALSE ) )
+	if ( check_reconnect( d, argument, false ) )
 	{
-	    fOld = TRUE;
+	    fOld = true;
 	}
 	else
 	{
@@ -1200,7 +1200,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 	if (check_playing(d,ch->name))
 	    return;
 
-	if ( check_reconnect( d, ch->name, TRUE ) )
+	if ( check_reconnect( d, ch->name, true ) )
 	    return;
 
 	sprintf( log_buf, "%s@%s has connected.", ch->name, d->host );
@@ -1237,7 +1237,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 
 		close_socket(d_old);
 	    }
-	    if (check_reconnect(d,ch->name,TRUE))
+	    if (check_reconnect(d,ch->name,true))
 	    	return;
 	    write_to_buffer(d,"Reconnect attempt failed.\n\rName: ",0);
             if ( d->character != NULL )
@@ -1391,7 +1391,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 	{
 	    if (pc_race_table[race].skills[i] == NULL)
 	 	break;
-	    group_add(ch,pc_race_table[race].skills[i],FALSE);
+	    group_add(ch,pc_race_table[race].skills[i],false);
 	}
 	/* add cost */
 	ch->pcdata->points = pc_race_table[race].points;
@@ -1465,8 +1465,8 @@ case CON_GET_ALIGNMENT:
 
 	write_to_buffer(d,"\n\r",0);
 
-        group_add(ch,"rom basics",FALSE);
-        group_add(ch,class_table[ch->class].base_group,FALSE);
+        group_add(ch,"rom basics",false);
+        group_add(ch,class_table[ch->class].base_group,false);
         ch->pcdata->learned[gsn_recall] = 50;
 	write_to_buffer(d,"Do you wish to customize this character?\n\r",0);
 	write_to_buffer(d,"Customization takes time, but allows a wider range of skills and abilities.\n\r",0);
@@ -1489,7 +1489,7 @@ case CON_DEFAULT_CHOICE:
 	    d->connected = CON_GEN_GROUPS;
 	    break;
         case 'n': case 'N': 
-	    group_add(ch,class_table[ch->class].default_group,TRUE);
+	    group_add(ch,class_table[ch->class].default_group,true);
             write_to_buffer( d, "\n\r", 2 );
 	    write_to_buffer(d,
 		"Please pick a weapon from the following choices:\n\r",0);
@@ -1683,7 +1683,7 @@ bool check_parse_name( char *name )
     if (is_exact_name(name,
 	"all auto immortal self someone something the you loner"))
     {
-	return FALSE;
+	return false;
     }
 
     /* check clans */
@@ -1691,23 +1691,23 @@ bool check_parse_name( char *name )
     {
 	if (LOWER(name[0]) == LOWER(clan_table[clan].name[0])
 	&&  !str_cmp(name,clan_table[clan].name))
-	   return FALSE;
+	   return false;
     }
 	
     if (str_cmp(capitalize(name),"Alander") && (!str_prefix("Alan",name)
     || !str_suffix("Alander",name)))
-	return FALSE;
+	return false;
 
     /*
      * Length restrictions.
      */
      
     if ( strlen(name) <  2 )
-	return FALSE;
+	return false;
 
 
     if ( strlen(name) > 12 )
-	return FALSE;
+	return false;
 
     /*
      * Alphanumerics only.
@@ -1715,34 +1715,34 @@ bool check_parse_name( char *name )
      */
     {
 	char *pc;
-	bool fIll,adjcaps = FALSE,cleancaps = FALSE;
+	bool fIll,adjcaps = false,cleancaps = false;
  	int total_caps = 0;
 
-	fIll = TRUE;
+	fIll = true;
 	for ( pc = name; *pc != '\0'; pc++ )
 	{
 	    if ( !isalpha(*pc) )
-		return FALSE;
+		return false;
 
 	    if ( isupper(*pc)) /* ugly anti-caps hack */
 	    {
 		if (adjcaps)
-		    cleancaps = TRUE;
+		    cleancaps = true;
 		total_caps++;
-		adjcaps = TRUE;
+		adjcaps = true;
 	    }
 	    else
-		adjcaps = FALSE;
+		adjcaps = false;
 
 	    if ( LOWER(*pc) != 'i' && LOWER(*pc) != 'l' )
-		fIll = FALSE;
+		fIll = false;
 	}
 
 	if ( fIll )
-	    return FALSE;
+	    return false;
 
 	if (cleancaps || (total_caps > (strlen(name)) / 2 && strlen(name) < 3))
-	    return FALSE;
+	    return false;
     }
 
     /*
@@ -1760,12 +1760,12 @@ bool check_parse_name( char *name )
 		  pMobIndex  = pMobIndex->next )
 	    {
 		if ( is_name( name, pMobIndex->player_name ) )
-		    return FALSE;
+		    return false;
 	    }
 	}
     }
 
-    return TRUE;
+    return true;
 }
 
 
@@ -1783,7 +1783,7 @@ bool check_reconnect( DESCRIPTOR_DATA *d, char *name, bool fConn )
 	&&   (!fConn || ch->desc == NULL)
 	&&   !str_cmp( d->character->name, ch->name ) )
 	{
-	    if ( fConn == FALSE )
+	    if ( fConn == false )
 	    {
 		free_string( d->character->pcdata->pwd );
 		d->character->pcdata->pwd = str_dup( ch->pcdata->pwd );
@@ -1804,11 +1804,11 @@ bool check_reconnect( DESCRIPTOR_DATA *d, char *name, bool fConn )
 		    ch,NULL,WIZ_LINKS,0,0);
 		d->connected = CON_PLAYING;
 	    }
-	    return TRUE;
+	    return true;
 	}
     }
 
-    return FALSE;
+    return false;
 }
 
 
@@ -1832,11 +1832,11 @@ bool check_playing( DESCRIPTOR_DATA *d, char *name )
 	    write_to_buffer( d, "That character is already playing.\n\r",0);
 	    write_to_buffer( d, "Do you wish to connect anyway (Y/N)?",0);
 	    d->connected = CON_BREAK_CONNECT;
-	    return TRUE;
+	    return true;
 	}
     }
 
-    return FALSE;
+    return false;
 }
 
 
