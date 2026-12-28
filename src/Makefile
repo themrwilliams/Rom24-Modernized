@@ -1,8 +1,10 @@
 CC      = gcc
 PROF    = -O -g
 NOCRYPT =
-C_FLAGS =  -Wall $(PROF) $(NOCRYPT)
+STD     = -std=gnu17
+C_FLAGS =  $(STD) -Wall $(PROF) $(NOCRYPT)
 L_FLAGS =  $(PROF)
+LIBS    = -lcrypt
 
 O_FILES = act_comm.o act_enter.o act_info.o act_move.o act_obj.o act_wiz.o \
           alias.o ban.o comm.o const.o db.o db2.o effects.o fight.o flags.o \
@@ -12,7 +14,9 @@ O_FILES = act_comm.o act_enter.o act_info.o act_move.o act_obj.o act_wiz.o \
 
 rom: $(O_FILES)
 	rm -f rom
-	$(CC) $(L_FLAGS) -o rom $(O_FILES)
+	$(CC) $(L_FLAGS) -o rom $(O_FILES) $(LIBS)
 
-.c.o: merc.h
+$(O_FILES): merc.h
+
+.c.o:
 	$(CC) -c $(C_FLAGS) $<

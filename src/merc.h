@@ -43,8 +43,8 @@
 #endif
 
 /* system calls */
-int unlink();
-int system();
+#include <stdlib.h>
+#include <unistd.h>
 
 
 
