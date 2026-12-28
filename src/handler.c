@@ -1035,7 +1035,7 @@ void affect_to_char( CHAR_DATA *ch, AFFECT_DATA *paf )
 
     *paf_new		= *paf;
 
-    VALIDATE(paf);	/* in case we missed it when we set up paf */
+    VALIDATE(paf_new);	/* in case we missed it when we set up paf */
     paf_new->next	= ch->affected;
     ch->affected	= paf_new;
 
@@ -1052,7 +1052,7 @@ void affect_to_obj(OBJ_DATA *obj, AFFECT_DATA *paf)
 
     *paf_new		= *paf;
 
-    VALIDATE(paf);	/* in case we missed it when we set up paf */
+    VALIDATE(paf_new);	/* in case we missed it when we set up paf */
     paf_new->next	= obj->affected;
     obj->affected	= paf_new;
 

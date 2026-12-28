@@ -90,6 +90,41 @@ class WorldTest(GameTest):
         player.send_line("kill andromeda")
         player.expect("Andromeda screams and attacks")
 
+    def test_typed_text_is_not_a_message_template(self):
+        # '$p' means an object in the server's own messages.
+        boss = self.server.login("Boss", level=60)
+        boss.run("wiznet on", "wiznet spam", "wiznet secure", "log all")
+        player = self.server.login("Tester", level=5)
+        player.run(*["say $p $P"] * 30)
+        self.assertIn("spam", boss.run("look"))
+        boss.run("force tester say $p $P")
+        self.assertIn("forces you to 'say $p $P'", player.run("look"))
+
+    def test_farsight(self):
+        client = self.server.login("Tester", level=60, skills=["farsight"])
+        client.run("load mob 3060")
+        for _ in range(10):
+            if "cityguard, right here" in client.run("cast farsight"):
+                break
+        else:
+            self.fail("did not see the cityguard")
+
+    def test_negative_vnums(self):
+        client = self.server.login("Tester", level=60)
+        for command in ("goto -1", "at -1 look", "load mob -1", "load obj -5"):
+            self.assertRegex(client.run(command), "No such|no such|has that vnum")
+
+    def test_set_refuses_an_unknown_spell(self):
+        client = self.server.login("Tester", level=60)
+        client.run("load obj 3041")
+        self.assertIn("not valid", client.run("set obj potion v3 99999"))
+        self.assertIn("Saving.", client.run("save"))
+
+    def test_long_extra_description(self):
+        client = self.server.login("Tester", level=60)
+        client.run("load obj 3022", "string obj sword ed blade " + "x" * 228)
+        self.assertIn("x" * 228, client.run("look blade"))
+
     def test_buy_from_a_shop(self):
         client = self.server.login("Tester", level=5, room=BAKERY)
 

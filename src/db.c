@@ -1371,10 +1371,14 @@ void clone_mobile(CHAR_DATA *parent, CHAR_DATA *clone)
 	return;
     
     /* start fixing values */ 
+    free_string(clone->name);
     clone->name 	= str_dup(parent->name);
     clone->version	= parent->version;
+    free_string(clone->short_descr);
     clone->short_descr	= str_dup(parent->short_descr);
+    free_string(clone->long_descr);
     clone->long_descr	= str_dup(parent->long_descr);
+    free_string(clone->description);
     clone->description	= str_dup(parent->description);
     clone->group	= parent->group;
     clone->sex		= parent->sex;
@@ -1411,6 +1415,7 @@ void clone_mobile(CHAR_DATA *parent, CHAR_DATA *clone)
     clone->form		= parent->form;
     clone->parts	= parent->parts;
     clone->size		= parent->size;
+    free_string(clone->material);
     clone->material	= str_dup(parent->material);
     clone->off_flags	= parent->off_flags;
     clone->dam_type	= parent->dam_type;
@@ -1546,8 +1551,11 @@ void clone_object(OBJ_DATA *parent, OBJ_DATA *clone)
 	return;
 
     /* start fixing the object */
+    free_string(clone->name);
     clone->name 	= str_dup(parent->name);
+    free_string(clone->short_descr);
     clone->short_descr 	= str_dup(parent->short_descr);
+    free_string(clone->description);
     clone->description	= str_dup(parent->description);
     clone->item_type	= parent->item_type;
     clone->extra_flags	= parent->extra_flags;
@@ -1556,6 +1564,7 @@ void clone_object(OBJ_DATA *parent, OBJ_DATA *clone)
     clone->cost		= parent->cost;
     clone->level	= parent->level;
     clone->condition	= parent->condition;
+    free_string(clone->material);
     clone->material	= str_dup(parent->material);
     clone->timer	= parent->timer;
 
@@ -1605,7 +1614,7 @@ MOB_INDEX_DATA *get_mob_index( int vnum )
 {
     MOB_INDEX_DATA *pMobIndex;
 
-    for ( pMobIndex  = mob_index_hash[vnum % MAX_KEY_HASH];
+    for ( pMobIndex  = mob_index_hash[(unsigned) vnum % MAX_KEY_HASH];
 	  pMobIndex != NULL;
 	  pMobIndex  = pMobIndex->next )
     {
@@ -1632,7 +1641,7 @@ OBJ_INDEX_DATA *get_obj_index( int vnum )
 {
     OBJ_INDEX_DATA *pObjIndex;
 
-    for ( pObjIndex  = obj_index_hash[vnum % MAX_KEY_HASH];
+    for ( pObjIndex  = obj_index_hash[(unsigned) vnum % MAX_KEY_HASH];
 	  pObjIndex != NULL;
 	  pObjIndex  = pObjIndex->next )
     {
@@ -1659,7 +1668,7 @@ ROOM_INDEX_DATA *get_room_index( int vnum )
 {
     ROOM_INDEX_DATA *pRoomIndex;
 
-    for ( pRoomIndex  = room_index_hash[vnum % MAX_KEY_HASH];
+    for ( pRoomIndex  = room_index_hash[(unsigned) vnum % MAX_KEY_HASH];
 	  pRoomIndex != NULL;
 	  pRoomIndex  = pRoomIndex->next )
     {
@@ -2656,6 +2665,20 @@ void smash_tilde( char *str )
     }
 
     return;
+}
+
+
+/*
+ * Removes dollar signs, which have a special meaning to act().
+ * Used for names, which are often made part of its messages.
+ */
+void smash_dollar( char *str )
+{
+    for ( ; *str != '\0'; str++ )
+    {
+	if ( *str == '$' )
+	    *str = 'S';
+    }
 }
 
 

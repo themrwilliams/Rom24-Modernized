@@ -1598,7 +1598,6 @@ void die_follower( CHAR_DATA *ch )
 
 void do_order( CHAR_DATA *ch, char *argument )
 {
-    char buf[MAX_STRING_LENGTH];
     char arg[MAX_INPUT_LENGTH],arg2[MAX_INPUT_LENGTH];
     CHAR_DATA *victim;
     CHAR_DATA *och;
@@ -1665,8 +1664,7 @@ void do_order( CHAR_DATA *ch, char *argument )
 	&& ( fAll || och == victim ) )
 	{
 	    found = true;
-	    sprintf( buf, "$n orders you to '%s'.", argument );
-	    act( buf, ch, NULL, och, TO_VICT );
+	    act( "$n orders you to '$t'.", ch, argument, och, TO_VICT );
 	    interpret( och, argument );
 	}
     }

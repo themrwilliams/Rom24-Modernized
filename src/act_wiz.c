@@ -30,6 +30,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "merc.h"
+#include "music.h"
 #include "interp.h"
 #include "recycle.h"
 #include "tables.h"
@@ -144,7 +145,7 @@ void do_wiznet( CHAR_DATA *ch, char *argument )
 
 }
 
-void wiznet(char *string, CHAR_DATA *ch, OBJ_DATA *obj,
+void wiznet(char *string, CHAR_DATA *ch, const void *arg1,
 	    long flag, long flag_skip, int min_level) 
 {
     DESCRIPTOR_DATA *d;
@@ -161,7 +162,7 @@ void wiznet(char *string, CHAR_DATA *ch, OBJ_DATA *obj,
         {
 	    if (IS_SET(d->character->wiznet,WIZ_PREFIX))
 	  	send_to_char("--> ",d->character);
-            act_new(string,d->character,obj,ch,TO_CHAR,POS_DEAD);
+            act_new(string,d->character,arg1,ch,TO_CHAR,POS_DEAD);
         }
     }
  
@@ -1864,13 +1865,13 @@ void do_owhere(CHAR_DATA *ch, char *argument )
     number = 0;
     max_found = 200;
 
-    buffer = new_buf();
-
     if (argument[0] == '\0')
     {
 	send_to_char("Find what?\n\r",ch);
 	return;
     }
+
+    buffer = new_buf();
  
     for ( obj = object_list; obj != NULL; obj = obj->next )
     {
@@ -3471,12 +3472,22 @@ void do_mset( CHAR_DATA *ch, char *argument )
 
     if ( !str_prefix( arg2, "gold" ) )
     {
+	if ( value < 0 )
+	{
+	    send_to_char( "Gold cannot be negative.\n\r", ch );
+	    return;
+	}
 	victim->gold = value;
 	return;
     }
 
     if ( !str_prefix(arg2, "silver" ) )
     {
+	if ( value < 0 )
+	{
+	    send_to_char( "Silver cannot be negative.\n\r", ch );
+	    return;
+	}
 	victim->silver = value;
 	return;
     }
@@ -3676,6 +3687,7 @@ void do_string( CHAR_DATA *ch, char *argument )
     OBJ_DATA *obj;
 
     smash_tilde( argument );
+    smash_dollar( argument );
     argument = one_argument( argument, type );
     argument = one_argument( argument, arg1 );
     argument = one_argument( argument, arg2 );
@@ -3802,21 +3814,22 @@ void do_string( CHAR_DATA *ch, char *argument )
     	if ( !str_prefix( arg2, "ed" ) || !str_prefix( arg2, "extended"))
     	{
 	    EXTRA_DESCR_DATA *ed;
+	    char buf[MAX_STRING_LENGTH];
 
 	    argument = one_argument( argument, arg3 );
-	    if ( argument == NULL )
+	    if ( argument[0] == '\0' )
 	    {
 	    	send_to_char( "Syntax: oset <object> ed <keyword> <string>\n\r",
 		    ch );
 	    	return;
 	    }
 
- 	    strcat(argument,"\n\r");
+	    snprintf( buf, sizeof(buf), "%s\n\r", argument );
 
 	    ed = new_extra_descr();
 
 	    ed->keyword		= str_dup( arg3     );
-	    ed->description	= str_dup( argument );
+	    ed->description	= str_dup( buf );
 	    ed->next		= obj->extra_descr;
 	    obj->extra_descr	= ed;
 	    return;
@@ -3830,6 +3843,56 @@ void do_string( CHAR_DATA *ch, char *argument )
 
 
 
+/*
+ * Some values of some objects are indexes into tables.
+ */
+static bool valid_obj_value( OBJ_DATA *obj, int i, int value )
+{
+    int liquid;
+
+    switch ( obj->item_type )
+    {
+    case ITEM_POTION:
+    case ITEM_PILL:
+    case ITEM_SCROLL:
+	if ( i == 0 )
+	    return true;
+	return value >= 0 && value < MAX_SKILL
+	    && skill_table[value].name != NULL;
+
+    case ITEM_WAND:
+    case ITEM_STAFF:
+	if ( i != 3 )
+	    return true;
+	return value >= 0 && value < MAX_SKILL
+	    && skill_table[value].name != NULL;
+
+    case ITEM_DRINK_CON:
+    case ITEM_FOUNTAIN:
+	if ( i != 2 )
+	    return true;
+	for ( liquid = 0; liq_table[liquid].liq_name != NULL; liquid++ )
+	{
+	    if ( liquid == value )
+		return true;
+	}
+	return false;
+
+    case ITEM_WEAPON:
+	return i != 3 || ( value >= 0 && value < MAX_DAMAGE_MESSAGE );
+
+    case ITEM_JUKEBOX:
+	if ( i == 0 )
+	    return value >= -1;
+	return value == -1 || ( value >= 0 && value < MAX_SONGS
+	    && song_table[value].name != NULL );
+    }
+
+    return true;
+}
+
+
+
 void do_oset( CHAR_DATA *ch, char *argument )
 {
     char arg1 [MAX_INPUT_LENGTH];
@@ -3837,6 +3900,7 @@ void do_oset( CHAR_DATA *ch, char *argument )
     char arg3 [MAX_INPUT_LENGTH];
     OBJ_DATA *obj;
     int value;
+    int i;
 
     smash_tilde( argument );
     argument = one_argument( argument, arg1 );
@@ -3863,6 +3927,20 @@ void do_oset( CHAR_DATA *ch, char *argument )
      * Snarf the value (which need not be numeric).
      */
     value = atoi( arg3 );
+
+    for ( i = 0; i < 5; i++ )
+    {
+	char full[] = "value0", brief[] = "v0";
+
+	full[5] += i;
+	brief[1] += i;
+	if ( ( !str_cmp( arg2, full ) || !str_cmp( arg2, brief ) )
+	&&   !valid_obj_value( obj, i, value ) )
+	{
+	    send_to_char( "That value is not valid for that object.\n\r", ch );
+	    return;
+	}
+    }
 
     /*
      * Set something.
@@ -4078,7 +4156,7 @@ void do_force( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    sprintf( buf, "$n forces you to '%s'.", argument );
+    sprintf( buf, "$n forces you to '$t'." );
 
     if ( !str_cmp( arg, "all" ) )
     {
@@ -4097,7 +4175,7 @@ void do_force( CHAR_DATA *ch, char *argument )
 
 	    if ( IS_VALID(vch) && !IS_NPC(vch) && get_trust( vch ) < get_trust( ch ) )
 	    {
-		act( buf, ch, NULL, vch, TO_VICT );
+		act( buf, ch, argument, vch, TO_VICT );
 		interpret( vch, argument );
 	    }
 	}
@@ -4120,7 +4198,7 @@ void do_force( CHAR_DATA *ch, char *argument )
             if ( IS_VALID(vch) && !IS_NPC(vch) && get_trust( vch ) < get_trust( ch ) 
 	    &&	 vch->level < LEVEL_HERO)
             {
-                act( buf, ch, NULL, vch, TO_VICT );
+                act( buf, ch, argument, vch, TO_VICT );
                 interpret( vch, argument );
             }
         }
@@ -4143,7 +4221,7 @@ void do_force( CHAR_DATA *ch, char *argument )
             if ( IS_VALID(vch) && !IS_NPC(vch) && get_trust( vch ) < get_trust( ch )
             &&   vch->level >= LEVEL_HERO)
             {
-                act( buf, ch, NULL, vch, TO_VICT );
+                act( buf, ch, argument, vch, TO_VICT );
                 interpret( vch, argument );
             }
         }
@@ -4184,7 +4262,7 @@ void do_force( CHAR_DATA *ch, char *argument )
 	    return;
 	}
 
-	act( buf, ch, NULL, victim, TO_VICT );
+	act( buf, ch, argument, victim, TO_VICT );
 	interpret( victim, argument );
     }
 

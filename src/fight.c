@@ -872,9 +872,9 @@ bool damage(CHAR_DATA *ch,CHAR_DATA *victim,int dam,int dt,int dam_type,
             ch->in_room->name, ch->in_room->vnum);
  
         if (IS_NPC(victim))
-            wiznet(log_buf,NULL,NULL,WIZ_MOBDEATHS,0,0);
+            wiznet("$t",NULL,log_buf,WIZ_MOBDEATHS,0,0);
         else
-            wiznet(log_buf,NULL,NULL,WIZ_DEATHS,0,0);
+            wiznet("$t",NULL,log_buf,WIZ_DEATHS,0,0);
 
 	raw_kill( victim );
         /* dump the flags */

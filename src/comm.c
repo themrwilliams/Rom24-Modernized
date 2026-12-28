@@ -730,10 +730,10 @@ void read_from_buffer( DESCRIPTOR_DATA *d )
 		wiznet("Spam spam spam $N spam spam spam spam spam!",
 		       d->character,NULL,WIZ_SPAM,0,get_trust(d->character));
 		if (d->incomm[0] == '!')
-		    wiznet(d->inlast,d->character,NULL,WIZ_SPAM,0,
+		    wiznet("$t",d->character,d->inlast,WIZ_SPAM,0,
 			get_trust(d->character));
 		else
-		    wiznet(d->incomm,d->character,NULL,WIZ_SPAM,0,
+		    wiznet("$t",d->character,d->incomm,WIZ_SPAM,0,
 			get_trust(d->character));
 
 		d->repeat = 0;
@@ -1212,7 +1212,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 
 	sprintf( log_buf, "%s@%s has connected.", ch->name, d->host );
 	log_string( log_buf );
-	wiznet(log_buf,NULL,NULL,WIZ_SITES,0,get_trust(ch));
+	wiznet("$t",NULL,log_buf,WIZ_SITES,0,get_trust(ch));
 
 	if ( IS_IMMORTAL(ch) )
 	{
@@ -1446,7 +1446,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 	sprintf( log_buf, "%s@%s new player.", ch->name, d->host );
 	log_string( log_buf );
 	wiznet("Newbie alert!  $N sighted.",ch,NULL,WIZ_NEWBIE,0,0);
-        wiznet(log_buf,NULL,NULL,WIZ_SITES,0,get_trust(ch));
+        wiznet("$t",NULL,log_buf,WIZ_SITES,0,get_trust(ch));
 
 	write_to_buffer( d, "\n\r", 2 );
 	write_to_buffer( d, "You may be good, neutral, or evil.\n\r",0);
@@ -2038,7 +2038,7 @@ void act_new( const char *format, CHAR_DATA *ch, const void *arg1,
                 case 'S': i = his_her [URANGE(0, vch ->sex, 2)];        break;
  
                 case 'p':
-                    i = can_see_obj( to, obj1 )
+                    i = obj1 != NULL && can_see_obj( to, obj1 )
                             ? obj1->short_descr
                             : "something";
                     break;
@@ -2063,6 +2063,9 @@ void act_new( const char *format, CHAR_DATA *ch, const void *arg1,
                 }
             }
  
+            if ( i == NULL )
+                i = "";
+
             ++str;
             while ( ( *point = *i ) != '\0' )
                 ++point, ++i;

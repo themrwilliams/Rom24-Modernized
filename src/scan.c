@@ -79,11 +79,11 @@ void do_scan(CHAR_DATA *ch, char *argument)
 
    for (depth = 1; depth < 4; depth++)
    {
-      if ((pExit = scan_room->exit[door]) != NULL)
-      {
-         scan_room = pExit->u1.to_room;
-         scan_list(pExit->u1.to_room, ch, depth, door);
-      }
+      if ((pExit = scan_room->exit[door]) == NULL
+      ||  pExit->u1.to_room == NULL)
+         break;
+      scan_room = pExit->u1.to_room;
+      scan_list(scan_room, ch, depth, door);
    }
    return;
 }
@@ -113,7 +113,7 @@ void scan_char(CHAR_DATA *victim, CHAR_DATA *ch, short depth, short door)
 
    strcat(buf, PERS(victim, ch));
    strcat(buf, ", ");
-   sprintf(buf2, distance[depth], dir_name[door]);
+   sprintf(buf2, distance[depth], door >= 0 ? dir_name[door] : "");
    strcat(buf, buf2);
    strcat(buf, "\n\r");
  

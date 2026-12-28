@@ -1920,7 +1920,7 @@ void    get_obj         ( CHAR_DATA *ch, OBJ_DATA *obj,
                             OBJ_DATA *container );
 
 /* act_wiz.c */
-void wiznet		(char *string, CHAR_DATA *ch, OBJ_DATA *obj,
+void wiznet		(char *string, CHAR_DATA *ch, const void *arg1,
 			       long flag, long flag_skip, int min_level );
 
 /* ban.c */
@@ -1972,6 +1972,7 @@ long     number_mm       ( void );
 int	dice		( int number, int size );
 int	interpolate	( int level, int value_00, int value_32 );
 void	smash_tilde	( char *str );
+void	smash_dollar	( char *str );
 bool	str_cmp		( const char *astr, const char *bstr );
 bool	str_prefix	( const char *astr, const char *bstr );
 bool	str_suffix	( const char *astr, const char *bstr );

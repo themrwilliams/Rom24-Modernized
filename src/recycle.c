@@ -371,6 +371,7 @@ void free_char (CHAR_DATA *ch)
     free_string(ch->prompt);
     free_string(ch->material);
     free_note  (ch->pnote);
+    free_gen_data(ch->gen_data);
     free_pcdata(ch->pcdata);
 
     INVALIDATE(ch);
