@@ -1,5 +1,10 @@
 # Worklog
 
+## 2026-12-28: More room for area text
+
+- Raise `MAX_STRING`, the space for all text in the area files, from 1.4 MB to
+  4 MB. It was 98% full. The error on running out now says what to change.
+
 ## 2026-12-28: Telnet go ahead
 
 - Send the telnet "go ahead" signal after every in-game and "Hit Return" prompt,

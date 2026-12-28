@@ -150,7 +150,7 @@ int 			mobile_count = 0;
  * All text in the area files is kept in one block, with duplicates shared.
  * Increase MAX_STRING if you have to.
  */
-#define			MAX_STRING	1413120
+#define			MAX_STRING	(4 * 1024 * 1024)
 
 int			nAllocString;
 int			sAllocString;
@@ -1826,7 +1826,8 @@ char *fread_string( FILE *fp )
     plast = top_string + sizeof(char *);
     if ( plast > &string_space[MAX_STRING - MAX_STRING_LENGTH] )
     {
-	bug( "Fread_string: MAX_STRING %d exceeded.", MAX_STRING );
+	bug( "The area text is over %d bytes.  Raise MAX_STRING in db.c.",
+	    MAX_STRING );
 	exit( 1 );
     }
 
@@ -1938,7 +1939,8 @@ char *fread_string_eol( FILE *fp )
     plast = top_string + sizeof(char *);
     if ( plast > &string_space[MAX_STRING - MAX_STRING_LENGTH] )
     {
-        bug( "Fread_string: MAX_STRING %d exceeded.", MAX_STRING );
+        bug( "The area text is over %d bytes.  Raise MAX_STRING in db.c.",
+	    MAX_STRING );
         exit( 1 );
     }
  
