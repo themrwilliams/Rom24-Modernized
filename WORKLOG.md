@@ -1,5 +1,15 @@
 # Worklog
 
+## 2026-12-28: Faster tests
+
+- The tests spent nearly all their time waiting for the game's 250 ms pulse.
+  The server now reads `ROM_PULSE_MS`, and the tests set it to 10, so they play
+  the same game about 25 times faster. Normal play is unchanged.
+- A test that measures real time sets `pulse_ms = NORMAL_PULSE_MS`. To run every
+  test at normal speed: `make test TEST_PULSE_MS=250`.
+- The full-disk test could read `/dev/full` until memory ran out if saving was
+  broken. It now checks for a real file first.
+
 ## 2026-12-28: Fix gate and assisting mobs
 
 - `gate` cast on your own pet no longer sends the pet to the temple.

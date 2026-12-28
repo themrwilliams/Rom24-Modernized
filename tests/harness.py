@@ -16,6 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ROM_BIN = Path(os.environ.get("ROM_BIN", ROOT / "src" / "rom")).resolve()
 TIMEOUT = 20            # seconds to wait for anything before failing
+NORMAL_PULSE_MS = 250   # the length of a game pulse in normal play
+PULSE_MS = int(os.environ.get("TEST_PULSE_MS", 10))     # and in tests
 PASSWORD = "secret"
 PASSWORD_HASH = (
     "$y$j9T$yBAI3kYgQW1yQHyyTT7Aw."
@@ -170,7 +172,7 @@ class Server:
     With startup=True it is run by area/startup, as in normal use.
     """
 
-    def __init__(self, startup=False):
+    def __init__(self, startup=False, pulse_ms=PULSE_MS):
         if not ROM_BIN.is_file():
             raise GameError(f"{ROM_BIN} not found; run 'make' in src first")
         self.root = Path(tempfile.mkdtemp(prefix="rom-test-"))
@@ -184,6 +186,7 @@ class Server:
             probe.bind(("127.0.0.1", 0))
             self.port = probe.getsockname()[1]
         self.startup = startup
+        self.pulse_ms = pulse_ms
         self.process = None
         self.clients = []
 
@@ -194,7 +197,8 @@ class Server:
             self.process = subprocess.Popen(
                 [program, str(self.port)], cwd=self.root / "area",
                 stdin=subprocess.DEVNULL, stdout=stream, stderr=stream,
-                env=dict(os.environ, ROM_RESTART_DELAY="1"),
+                env=dict(os.environ, ROM_RESTART_DELAY="0",
+                         ROM_PULSE_MS=str(self.pulse_ms)),
                 start_new_session=True)
         self.wait_ready()
 
@@ -279,11 +283,12 @@ class GameTest(unittest.TestCase):
     """
 
     startup = False             # run the server through area/startup
+    pulse_ms = PULSE_MS         # game speed; 250 is normal play
     may_exit = False            # the test shuts the server down itself
     allowed_bugs = ()           # BUG messages the test causes on purpose
 
     def setUp(self):
-        self.server = Server(startup=self.startup)
+        self.server = Server(startup=self.startup, pulse_ms=self.pulse_ms)
         self.addCleanup(self.server.remove)
         self.addCleanup(self._stop)
         self.server.start()

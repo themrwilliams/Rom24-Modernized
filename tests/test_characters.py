@@ -3,7 +3,7 @@
 import re
 import time
 
-from harness import PASSWORD, PASSWORD_HASH, PET, GameTest
+from harness import PASSWORD, PASSWORD_HASH, PET, NORMAL_PULSE_MS, GameTest
 
 BAG = "#O\nVnum 3010\nNest 0\nWt   7\nEnd\n\n"
 SWORD_IN_BAG = (
@@ -46,16 +46,6 @@ class CharacterTest(GameTest):
         client.send_line("guess")
         self.assertIn("Wrong password", client.expect_closed())
 
-    def test_save_is_immediate(self):
-        client = self.server.login("Tester", level=5)
-        path = self.server.player_path("Tester")
-        path.unlink()
-        started = time.monotonic()
-        output = client.run("save", "save", "save")
-        self.assertLess(time.monotonic() - started, 5)
-        self.assertEqual(output.count("Saving."), 3)
-        self.assertIn("Name Tester~", path.read_text("latin-1"))
-
     def test_everything_survives_save_and_load(self):
         self.server.login(
             "Tester", level=20, objects=BAG + SWORD_IN_BAG, pet=PET,
@@ -94,6 +84,20 @@ class CharacterTest(GameTest):
         self.assertIn("unsupported player file (version 4", self.server.log())
 
 
+class NormalSpeedTest(GameTest):
+    pulse_ms = NORMAL_PULSE_MS
+
+    def test_save_is_immediate(self):
+        client = self.server.login("Tester", level=5)
+        path = self.server.player_path("Tester")
+        path.unlink()
+        started = time.monotonic()
+        output = client.run("save", "save", "save")
+        self.assertLess(time.monotonic() - started, 5)
+        self.assertEqual(output.count("Saving."), 3)
+        self.assertIn("Name Tester~", path.read_text("latin-1"))
+
+
 class FailedSaveTest(GameTest):
     allowed_bugs = ("Save_char_obj: could not save",)
 
@@ -105,6 +109,8 @@ class FailedSaveTest(GameTest):
         temporary = self.server.root / "player" / "romtmp"
         block(temporary)
         self.assertIn("could not be saved", client.run("save"))
+        # Reading a link to /dev/full would never end.
+        self.assertFalse(path.is_symlink(), "a failed save replaced the file")
         self.assertEqual(path.read_bytes(), before)
         unblock(temporary)
         self.assertIn("Saving.", client.run("save"))

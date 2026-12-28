@@ -91,6 +91,7 @@ bool		    wizlock;		/* Game is wizlocked		*/
 bool		    newlock;		/* Game is newlocked		*/
 char		    str_boot_time[MAX_INPUT_LENGTH];
 time_t		    current_time;	/* time of this pulse */	
+long		    pulse_usec = 1000000 / PULSE_PER_SECOND; /* real length */
 
 
 
@@ -133,6 +134,21 @@ int main( int argc, char **argv )
     gettimeofday( &now_time, NULL );
     current_time 	= (time_t) now_time.tv_sec;
     strcpy( str_boot_time, ctime( &current_time ) );
+
+    /*
+     * Tests shorten the pulse to run the game faster than real time.
+     */
+    if ( getenv( "ROM_PULSE_MS" ) != NULL )
+    {
+	int pulse_ms = atoi( getenv( "ROM_PULSE_MS" ) );
+
+	if ( pulse_ms < 1 || pulse_ms > 1000 )
+	{
+	    fprintf( stderr, "ROM_PULSE_MS must be from 1 to 1000.\n" );
+	    exit( 1 );
+	}
+	pulse_usec = pulse_ms * 1000L;
+    }
 
     /*
      * Get the port number.
@@ -369,7 +385,7 @@ void game_loop_unix( int control )
 
 	/*
 	 * Synchronize to a clock.
-	 * Sleep( last_time + 1/PULSE_PER_SECOND - now ).
+	 * Sleep( last_time + pulse_usec - now ).
 	 * Careful here of signed versus unsigned arithmetic.
 	 */
 	{
@@ -379,7 +395,7 @@ void game_loop_unix( int control )
 
 	    gettimeofday( &now_time, NULL );
 	    usecDelta	= ((int) last_time.tv_usec) - ((int) now_time.tv_usec)
-			+ 1000000 / PULSE_PER_SECOND;
+			+ pulse_usec;
 	    secDelta	= ((int) last_time.tv_sec ) - ((int) now_time.tv_sec );
 	    while ( usecDelta < 0 )
 	    {

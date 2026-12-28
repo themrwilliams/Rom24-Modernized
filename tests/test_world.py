@@ -88,7 +88,7 @@ class WorldTest(GameTest):
         # The mobs are older than the player, but enter the room later.
         boss.run(f"transfer andromeda {VOID}", f"transfer andromeda {VOID}")
         player.send_line("kill andromeda")
-        player.expect("Andromeda screams and attacks", timeout=45)
+        player.expect("Andromeda screams and attacks")
 
     def test_buy_from_a_shop(self):
         client = self.server.login("Tester", level=5, room=BAKERY)
