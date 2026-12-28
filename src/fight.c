@@ -67,13 +67,11 @@ void	disarm		args( ( CHAR_DATA *ch, CHAR_DATA *victim ) );
 void violence_update( void )
 {
     CHAR_DATA *ch;
-    CHAR_DATA *ch_next;
     CHAR_DATA *victim;
 
+    /* Don't save ch->next up front: that mob may be killed and freed below. */
     for ( ch = char_list; ch != NULL; ch = ch->next )
     {
-	ch_next	= ch->next;
-
 	if ( ( victim = ch->fighting ) == NULL || ch->in_room == NULL )
 	    continue;
 
@@ -569,10 +567,12 @@ void one_hit( CHAR_DATA *ch, CHAR_DATA *victim, int dt )
 	dam = dam * 3 / 2;
 
     if ( dt == gsn_backstab && wield != NULL) 
+    {
     	if ( wield->value[0] != 2 )
 	    dam *= 2 + (ch->level / 10); 
 	else 
 	    dam *= 2 + (ch->level / 8);
+    }
 
     dam += GET_DAMROLL(ch) * UMIN(100,skill) /100;
 
@@ -1693,7 +1693,6 @@ void group_gain( CHAR_DATA *ch, CHAR_DATA *victim )
 {
     char buf[MAX_STRING_LENGTH];
     CHAR_DATA *gch;
-    CHAR_DATA *lch;
     int xp;
     int members;
     int group_levels;
@@ -1724,8 +1723,6 @@ void group_gain( CHAR_DATA *ch, CHAR_DATA *victim )
 	group_levels = ch->level ;
     }
 
-    lch = (ch->leader != NULL) ? ch->leader : ch;
-
     for ( gch = ch->in_room->people; gch != NULL; gch = gch->next_in_room )
     {
 	OBJ_DATA *obj;
@@ -1735,6 +1732,8 @@ void group_gain( CHAR_DATA *ch, CHAR_DATA *victim )
 	    continue;
 
 /*	Taken out, add it back if you want it
+	CHAR_DATA *lch = (ch->leader != NULL) ? ch->leader : ch;
+
 	if ( gch->level - lch->level >= 5 )
 	{
 	    send_to_char( "You are too high for this group.\n\r", gch );

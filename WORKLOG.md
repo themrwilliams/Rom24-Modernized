@@ -6,6 +6,26 @@
   blockers: the `bool` typedef in `merc.h`, and any remaining `()`
   declarations that rely on unspecified arguments.
 
+## 2026-12-28: Warning-free build
+
+All 41 `-Wall` warnings are fixed. None was hiding a visible gameplay bug.
+
+- `affect_join`: replace an undefined double assignment with a plain average.
+- Use bounded `snprintf` with adequate buffers in `say_spell`, `ban_site`,
+  `do_socials` and `load_char_obj`. The last one builds a `gzip` command, and
+  now also logs if decompression fails.
+- `do_dump`: print sizes with `%zu`, since `size_t` is 64-bit.
+- Correct misleading indentation in `show_string`, `affect_check`,
+  `obj_cast_spell` and `spell_dispel_magic`.
+- Add braces around ambiguous `else` blocks, use `socklen_t`, and remove unused
+  variables. The compiled code was identical before and after this group.
+- `violence_update` deliberately does not save `ch->next` before a fight: that
+  mob may be killed and freed during the round.
+
+Possible bug, not changed: in `do_put`, `put <item> pit` checks whether the
+*container* can be taken, but `put all pit` checks the *item*, so the two give
+items different decay timers.
+
 ## 2026-12-28: Run from a fresh checkout
 
 - Rewrite `area/startup` in bash (it was `csh`). The default port (9000), log
@@ -47,8 +67,3 @@ current GCC (tested with GCC 16 on Ubuntu). No gameplay changes intended.
   (owned by `note.c` and `recycle.c`). GCC 10+ defaults to `-fno-common`, so
   duplicates are now link errors.
 - **.gitignore**: ignore build output.
-
-Known follow-ups:
-
-- 41 compiler warnings remain, including an undefined expression in
-  `affect_join` (`handler.c`) and possible `sprintf` overflows.
