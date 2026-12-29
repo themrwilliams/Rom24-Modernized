@@ -4,6 +4,10 @@
 
 - Remove commented-out code, statements that can never run, and variables and
   struct fields that were set but never read.
+- Skip unknown lines when loading a pet. The check for them could never run, so
+  the rest of the line was read as other fields.
+- Add the missing `off` field to `flag mob`, which its help already listed. The
+  table of its flags was there, but unused.
 
 ## 2026-12-29: Code style
 

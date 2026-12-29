@@ -1043,12 +1043,12 @@ void fread_pet( CHAR_DATA *ch, FILE *fp )
 	    KEYS( "ShD", pet->short_descr, fread_string( fp ) );
 	    KEY( "Silv", pet->silver, fread_number( fp ) );
 	    break;
+	}
 
-	    if ( !fMatch )
-	    {
-		bug( "Fread_pet: no match.", 0 );
-		fread_to_eol( fp );
-	    }
+	if ( !fMatch )
+	{
+	    bug( "Fread_pet: no match.", 0 );
+	    fread_to_eol( fp );
 	}
     }
 }

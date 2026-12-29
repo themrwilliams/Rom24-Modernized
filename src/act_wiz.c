@@ -4158,6 +4158,18 @@ void do_flag( CHAR_DATA *ch, char *argument )
 	    flag_table = affect_flags;
 	}
 
+	else if ( !str_prefix( arg3, "off" ) )
+	{
+	    if ( !IS_NPC( victim ) )
+	    {
+		send_to_char( "Off can't be set on PCs.\n\r", ch );
+		return;
+	    }
+
+	    flag = &victim->off_flags;
+	    flag_table = off_flags;
+	}
+
 	else if ( !str_prefix( arg3, "immunity" ) )
 	{
 	    flag = &victim->imm_flags;

@@ -224,7 +224,13 @@ class PasswordTest(GameTest):
 
 
 class RemovedFieldTest(GameTest):
-    allowed_bugs = ("Fread_char: no match",)
+    allowed_bugs = ("Fread_char: no match", "Fread_pet: no match")
+
+    def test_unknown_pet_field_is_skipped(self):
+        """The rest of its line must not be read as other fields."""
+        pet = PET.replace("Pos  8\n", "Pos  8\nMood Gold 999\n")
+        client = self.server.login("Tester", level=60, pet=pet)
+        self.assertRegex(client.run("stat mob rex"), r"Gold: 0\b")
 
     def test_saved_aliases_are_dropped(self):
         """Older player files can contain aliases, which no longer exist."""

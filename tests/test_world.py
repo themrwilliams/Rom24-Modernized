@@ -102,6 +102,15 @@ class WorldTest(GameTest):
         self.assertIn("protecting you", client.run("cast armor"))
         self.assertIn("armor", client.run("affects"))
 
+    def test_flag_sets_offensive_flags(self):
+        client = self.server.login("Tester", level=60, room=BAKERY, pet=PET)
+        client.run("flag mob rex off + bash dodge")
+        self.assertRegex(client.run("stat mob rex"), r"Offense:.* bash dodge")
+        client.run("flag mob rex off - bash")
+        self.assertNotRegex(client.run("stat mob rex"), r"Offense:.* bash")
+        self.assertIn("can't be set on PCs",
+                      client.run("flag char tester off + bash"))
+
     def test_gate_to_own_pet(self):
         client = self.server.login("Tester", level=60, room=BAKERY,
                                    skills=["gate"], pet=PET)
