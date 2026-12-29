@@ -45,6 +45,7 @@
 
 #include <sys/time.h>
 
+#include <crypt.h>
 #include <ctype.h>
 #include <errno.h>
 #include <stdarg.h>
@@ -2079,4 +2080,34 @@ void act_new( const char *format, CHAR_DATA *ch, const void *arg1,
  
     g_string_free( out, true );
     return;
+}
+
+
+
+/*
+ * Hash a new password with yescrypt and a random salt.
+ * Returns NULL on failure.  The result is valid until the next call, and never
+ * contains a tilde, which would end the string early in a player file.
+ */
+const char *hash_password( const char *password )
+{
+    const char *setting = crypt_gensalt( "$y$", 0, NULL, 0 );
+    const char *hash;
+
+    if ( setting == NULL )
+	return NULL;
+
+    /* On failure, crypt returns NULL or a string starting with '*'. */
+    hash = crypt( password, setting );
+    if ( hash == NULL || hash[0] == '*' )
+	return NULL;
+
+    return hash;
+}
+
+bool check_password( const char *password, const char *hash )
+{
+    const char *result = crypt( password, hash );
+
+    return result != NULL && result[0] != '*' && !strcmp( result, hash );
 }

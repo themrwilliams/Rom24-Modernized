@@ -10,7 +10,7 @@ Kahn	michael@uclink.berkeley.edu
 === Skills and Spells
 
 The central organizing table for skills and spells is skill_table, an array
-of type 'struct skill_type' (merc.h), and is defined in const.c.  Skills
+of type 'struct skill_type' (merc.h), and is defined in tables.c.  Skills
 include spells as a special case.  Indexes into this table are 'skill numbers'
 or 'spell numbers', abbreviated 'sn'.  An 'sn' is a purely internal value, and
 can vary over time as skills and spells are added.  This way, the skill table
@@ -183,7 +183,7 @@ original Diku spell numbers.]
 
 === The spell driver
 
-The spell driver level is the first half of 'magic.c'.  It consists of
+The spell driver level is in 'magic.c'.  It consists of
 'do_cast' for the 'cast' command and 'obj_cast_spell' which is called from
 'do_brandish', 'do_eat', 'do_quaff', 'do_recite', and 'do_zap'.
 
@@ -205,19 +205,19 @@ driver).
 
 === Adding a new spell
 
-(1) Find a free slot number.  Make sure it's not already used in 'const.c'.
+(1) Find a free slot number.  Make sure it's not already used in 'tables.c'.
     Merc reserves slot numbers below 500 for future expansion.  We promise we
     won't use numbers 500 or above in future Merc releases.  Thus if you number
     your spells 500 or above, you will have an easier time upgrading to future
     releases of the Merc base code.
 
 (2) Choose appropriate values for the other 'skill_table' fields, and write
-    your new paragraph into 'const.c'.  Order is immaterial.
+    your new paragraph into 'tables.c'.  Order is immaterial.
 
 (3) Add the 'spell_*' function declaration to the 'DECLARE_SPELL_FUN' section
     of 'merc.h'.
 
-(4) Drop the code for the spell function into 'magic.c'.
+(4) Drop the code for the spell function into 'spells.c'.
 
 (5) If your spell needs 'AFF_*' bits, create new 'AFF_* bits' in 'merc.h'.
 
@@ -242,10 +242,10 @@ This command is defined and called in the normal way in interp.c.  Within
 To add a new skill:
 
 (1) Choose appropriate values for the 'skill_table' fields, and write your new
-    paragraph into 'const.c'.  Order is immaterial.
+    paragraph into 'tables.c'.  Order is immaterial.
 
 (2) You'll probably need a 'gsn'.  Declare it in 'merc.h' and 'db.c'.  Drop its
-    address into the 'pgsn' field of the paragraph in 'const.c'.
+    address into the 'pgsn' field of the paragraph in 'tables.c'.
 
 (3) If the skill is automatic, just use 'ch->pcdata->learned[gsn_new_skill]'
     in your code.  If your skill is manual, you need to write an appropriate

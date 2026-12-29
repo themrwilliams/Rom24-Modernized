@@ -41,8 +41,6 @@ extern int  		top_affect;
 extern int		top_ed; 
 extern AREA_DATA 	* area_first;
 
-
-/* from db2.c */
 extern int	social_count;
 
 #endif /* DB_H */

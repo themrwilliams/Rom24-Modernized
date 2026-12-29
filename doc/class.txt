@@ -10,7 +10,7 @@ Kahn	michael@uclink.berkeley.edu
 === Classes
 
 The central organizing table for classes is class_table, which is an array of
-type 'struct class_type' (defined in 'merc.h') and is defined in 'const.c'.
+type 'struct class_type' (defined in 'merc.h') and is defined in 'tables.c'.
 Mobs have class 0, and players have classes 0 through MAX_CLASS-1.
 
 The fields of class_table are:
@@ -61,13 +61,13 @@ The fields of class_table are:
 
 === Other class-specific tables
 
-(1) In const.c, skill_table contains the level needed for each class to use a
+(1) In tables.c, skill_table contains the level needed for each class to use a
     particular skill or spell.  If the class cannot use that skill or spell,
     the level needed is set to 37, so that immortals (angels and above) can use
     it.  This table is indexed first by sn (skill/spell number) and then by
     class.
 
-(2) In const.c, title_table contains the titles, indexed by class, then by
+(2) In tables.c, title_table contains the titles, indexed by class, then by
     level, then by sex.  There are two titles for each class at each level.
 
 (3) In act_comm.c, pose_table contains the pose messages, indexed first by
@@ -83,12 +83,12 @@ Here's how to add a new class:
 
 (1) Increment 'MAX_CLASS' in 'merc.h'
 
-(2) Add a new entry to 'class_table' in 'const.c'.
+(2) Add a new entry to 'class_table' in 'tables.c'.
 
-(3) Add sn level numbers to 'skill_table' in 'const.c' for the new class.  Set
+(3) Add sn level numbers to 'skill_table' in 'tables.c' for the new class.  Set
     the level to 37 for all skills or spells which the class is unable to use.
 
-(4) Add an entire new block of titles to 'title_table' in 'const.c'.
+(4) Add an entire new block of titles to 'title_table' in 'tables.c'.
 
 (5) Add new lines to 'pose_table' in act_comm.c.  You need two lines at each
     level for that class.  To keep the 'pose' messages from looking like

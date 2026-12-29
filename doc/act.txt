@@ -25,7 +25,7 @@ The string 'txt' is sent to the character 'ch'.  That's all there is to it.
 The function 'act' is much hairier.  The following section is a precise
 reference guide.  If you don't already have some notion of what 'act' format
 strings look like, then you should read some code which uses 'act' (such as
-some of the spell functions in magic.c) to get a concrete introduction to this
+some of the spell functions in spells.c) to get a concrete introduction to this
 function.
 
     void act( const char *str, CHAR_DATA *ch,

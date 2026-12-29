@@ -132,7 +132,7 @@ All other characters in the syntax description are literal characters.
 
 The file 'merc.h' lists the meanings of most of the flags and values.  The
 section useful to area builders is set off by big comments; you can't miss it.
-The file 'const.c' contains the spell list with slot numbers, and the file
+The file 'tables.c' contains the spell list with slot numbers, and the file
 'special.c' contains the list of special procedures.
 
 Mobiles, objects, and rooms are identified by vnum (virtual number).  The range
@@ -712,7 +712,7 @@ negative sn means 'no spell'.
 17 ITEM_DRINK_CON
    value[0]	capacity
    value[1]	current quantity
-   value[2]	liquid number (see 'liq_table' in const.c)
+   value[2]	liquid number (see 'liq_table' in tables.c)
    value[3]	if non-zero, drink is poisoned
 
 18 ITEM_KEY

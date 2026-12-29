@@ -34,7 +34,7 @@
 
 /*
  * Spell functions.
- * Defined in magic.c.
+ * Defined in spells.c.
  */
 SPELL_FUN	spell_null;
 SPELL_FUN	spell_acid_blast;
@@ -134,5 +134,8 @@ SPELL_FUN	spell_gas_breath;
 SPELL_FUN	spell_lightning_breath;
 SPELL_FUN	spell_general_purpose;
 SPELL_FUN	spell_high_explosive;
+
+/* The rest of the command line, for spells that need it.  Set in magic.c. */
+extern char *target_name;
 
 #endif /* MAGIC_H */

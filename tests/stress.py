@@ -70,7 +70,7 @@ def read_commands():
 def read_skills():
     """Return the names of spells and of other skills."""
     table = re.search(r"skill_table\s*\[MAX_SKILL\]\s*=(.*?)\n};",
-                      source("const.c"), re.S)
+                      source("tables.c"), re.S)
     entries = re.findall(
         r'"([^"]+)",\s*{[^}]*},\s*{[^}]*},\s*(\w+),', table[1])
     spells = [name for name, function in entries if function != "spell_null"]

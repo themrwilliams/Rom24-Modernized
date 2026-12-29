@@ -1,5 +1,16 @@
 # Worklog
 
+## 2026-12-29: Fewer, clearer source files
+
+- `spells.c` holds every spell, from `magic.c` and `magic2.c`. `magic.c` keeps
+  casting and saving throws.
+- Merged: `db2.c` into `db.c`, `const.c` into `tables.c`, `password.c` into
+  `comm.c`, `scan.c` into `act_info.c`, `effects.c` into `handler.c`, and
+  `ban.c` and `flags.c` into `act_wiz.c`.
+- The tables in `tables.c` are in alphabetical order. Their entries are not
+  reordered, because the order of many of them matters.
+- The guides in `doc/` name the new files.
+
 ## 2026-12-28: String guidelines
 
 - `README.md` says which string functions to use in new code, and when to convert

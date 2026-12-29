@@ -1912,10 +1912,7 @@ void    get_obj         ( CHAR_DATA *ch, OBJ_DATA *obj,
 /* act_wiz.c */
 void wiznet		(char *string, CHAR_DATA *ch, const void *arg1,
 			       long flag, long flag_skip, int min_level );
-
-/* ban.c */
 bool	check_ban	( char *site, int type);
-
 
 /* comm.c */
 void	show_string	( struct descriptor_data *d, char *input);
@@ -1929,6 +1926,8 @@ void	page_to_char	( const char *txt, CHAR_DATA *ch );
 void	act_new		( const char *format, CHAR_DATA *ch, 
 			    const void *arg1, const void *arg2, int type,
 			    int min_pos);
+const char *hash_password ( const char *password );
+bool	check_password	( const char *password, const char *hash );
 
 /* db.c */
 char *	print_flags	( int flag );
@@ -1973,13 +1972,6 @@ void	bug		( const char *str, int param );
 void	bug_string	( const char *str );
 void	log_string	( const char *str );
 void	log_printf	( const char *format, ... ) G_GNUC_PRINTF( 1, 2 );
-
-/* effect.c */
-void	acid_effect	(void *vo, int level, int dam, int target);
-void	cold_effect	(void *vo, int level, int dam, int target);
-void	fire_effect	(void *vo, int level, int dam, int target);
-void	poison_effect	(void *vo, int level, int dam, int target);
-void	shock_effect	(void *vo, int level, int dam, int target);
 
 
 /* fight.c */
@@ -2079,6 +2071,11 @@ char *	part_bit_name	( int part_flags );
 char *	weapon_bit_name	( int weapon_flags );
 char *  comm_bit_name	( int comm_flags );
 char *	cont_bit_name	( int cont_flags);
+void	acid_effect	(void *vo, int level, int dam, int target);
+void	cold_effect	(void *vo, int level, int dam, int target);
+void	fire_effect	(void *vo, int level, int dam, int target);
+void	poison_effect	(void *vo, int level, int dam, int target);
+void	shock_effect	(void *vo, int level, int dam, int target);
 
 
 /* interp.c */
@@ -2092,11 +2089,10 @@ char *	one_argument	( char *argument, char *arg_first );
 int	find_spell	( CHAR_DATA *ch, const char *name);
 int	skill_lookup	( const char *name );
 bool	saves_spell	( int level, CHAR_DATA *victim, int dam_type );
+bool	saves_dispel	( int dis_level, int spell_level, int duration );
+bool	check_dispel	( int dis_level, CHAR_DATA *victim, int sn );
 void	obj_cast_spell	( int sn, int level, CHAR_DATA *ch,
 				    CHAR_DATA *victim, OBJ_DATA *obj );
-/* password.c */
-const char *hash_password ( const char *password );
-bool	check_password	( const char *password, const char *hash );
 
 /* save.c */
 bool	save_char_obj	( CHAR_DATA *ch );

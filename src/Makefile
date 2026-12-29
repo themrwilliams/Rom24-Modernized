@@ -13,9 +13,8 @@ GLIB_CFLAGS := $(shell pkg-config --cflags glib-2.0)
 BUILD   = .
 
 OBJECTS = act_comm.o act_enter.o act_info.o act_move.o act_obj.o act_wiz.o \
-          ban.o comm.o const.o db.o db2.o effects.o fight.o flags.o \
-          handler.o healer.o interp.o note.o lookup.o magic.o magic2.o \
-          music.o password.o recycle.o save.o scan.o skills.o special.o \
+          comm.o db.o fight.o handler.o healer.o interp.o lookup.o magic.o \
+          music.o note.o recycle.o save.o skills.o special.o spells.o \
           tables.o update.o
 
 O_FILES = $(addprefix $(BUILD)/,$(OBJECTS))

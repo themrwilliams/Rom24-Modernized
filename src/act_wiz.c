@@ -26,6 +26,7 @@
 ***************************************************************************/
 
 #include <sys/time.h>
+#include <errno.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -4378,5 +4379,485 @@ void do_holylight( CHAR_DATA *ch, char *argument )
 	send_to_char( "Holy light mode on.\n\r", ch );
     }
 
+    return;
+}
+
+
+
+int flag_lookup ( const char *name, const struct flag_type *flag_table);
+
+void do_flag(CHAR_DATA *ch, char *argument)
+{
+    char arg1[MAX_INPUT_LENGTH],arg2[MAX_INPUT_LENGTH],arg3[MAX_INPUT_LENGTH];
+    char word[MAX_INPUT_LENGTH];
+    CHAR_DATA *victim;
+    long *flag, old = 0, new = 0, marked = 0, pos;
+    char type;
+    const struct flag_type *flag_table;
+
+    argument = one_argument(argument,arg1);
+    argument = one_argument(argument,arg2);
+    argument = one_argument(argument,arg3);
+
+    type = argument[0];
+
+    if (type == '=' || type == '-' || type == '+')
+        argument = one_argument(argument,word);
+
+    if (arg1[0] == '\0')
+    {
+	send_to_char("Syntax:\n\r",ch);
+	send_to_char("  flag mob  <name> <field> <flags>\n\r",ch);
+	send_to_char("  flag char <name> <field> <flags>\n\r",ch);
+	send_to_char("  mob  flags: act,aff,off,imm,res,vuln,form,part\n\r",ch);
+	send_to_char("  char flags: plr,comm,aff,imm,res,vuln,\n\r",ch);
+	send_to_char("  +: add flag, -: remove flag, = set equal to\n\r",ch);
+	send_to_char("  otherwise flag toggles the flags listed.\n\r",ch);
+	return;
+    }
+
+    if (arg2[0] == '\0')
+    {
+	send_to_char("What do you wish to set flags on?\n\r",ch);
+	return;
+    }
+
+    if (arg3[0] == '\0')
+    {
+	send_to_char("You need to specify a flag to set.\n\r",ch);
+	return;
+    }
+
+    if (argument[0] == '\0')
+    {
+	send_to_char("Which flags do you wish to change?\n\r",ch);
+	return;
+    }
+
+    if (!str_prefix(arg1,"mob") || !str_prefix(arg1,"char"))
+    {
+	victim = get_char_world(ch,arg2);
+	if (victim == NULL)
+	{
+	    send_to_char("You can't find them.\n\r",ch);
+	    return;
+	}
+
+        /* select a flag to set */
+	if (!str_prefix(arg3,"act"))
+	{
+	    if (!IS_NPC(victim))
+	    {
+		send_to_char("Use plr for PCs.\n\r",ch);
+		return;
+	    }
+
+	    flag = &victim->act;
+	    flag_table = act_flags;
+	}
+
+	else if (!str_prefix(arg3,"plr"))
+	{
+	    if (IS_NPC(victim))
+	    {
+		send_to_char("Use act for NPCs.\n\r",ch);
+		return;
+	    }
+
+	    flag = &victim->act;
+	    flag_table = plr_flags;
+	}
+
+ 	else if (!str_prefix(arg3,"aff"))
+	{
+	    flag = &victim->affected_by;
+	    flag_table = affect_flags;
+	}
+
+  	else if (!str_prefix(arg3,"immunity"))
+	{
+	    flag = &victim->imm_flags;
+	    flag_table = imm_flags;
+	}
+
+	else if (!str_prefix(arg3,"resist"))
+	{
+	    flag = &victim->res_flags;
+	    flag_table = imm_flags;
+	}
+
+	else if (!str_prefix(arg3,"vuln"))
+	{
+	    flag = &victim->vuln_flags;
+	    flag_table = imm_flags;
+	}
+
+	else if (!str_prefix(arg3,"form"))
+	{
+	    if (!IS_NPC(victim))
+	    {
+	 	send_to_char("Form can't be set on PCs.\n\r",ch);
+		return;
+	    }
+
+	    flag = &victim->form;
+	    flag_table = form_flags;
+	}
+
+	else if (!str_prefix(arg3,"parts"))
+	{
+	    if (!IS_NPC(victim))
+	    {
+		send_to_char("Parts can't be set on PCs.\n\r",ch);
+		return;
+	    }
+
+	    flag = &victim->parts;
+	    flag_table = part_flags;
+	}
+
+	else if (!str_prefix(arg3,"comm"))
+	{
+	    if (IS_NPC(victim))
+	    {
+		send_to_char("Comm can't be set on NPCs.\n\r",ch);
+		return;
+	    }
+
+	    flag = &victim->comm;
+	    flag_table = comm_flags;
+	}
+
+	else 
+	{
+	    send_to_char("That's not an acceptable flag.\n\r",ch);
+	    return;
+	}
+
+	old = *flag;
+	victim->zone = NULL;
+
+	if (type != '=')
+	    new = old;
+
+        /* mark the words */
+        for (; ;)
+        {
+	    argument = one_argument(argument,word);
+
+	    if (word[0] == '\0')
+		break;
+
+	    pos = flag_lookup(word,flag_table);
+	    if (pos == 0)
+	    {
+		send_to_char("That flag doesn't exist!\n\r",ch);
+		return;
+	    }
+	    else
+		SET_BIT(marked,pos);
+	}
+
+	for (pos = 0; flag_table[pos].name != NULL; pos++)
+	{
+	    if (!flag_table[pos].settable && IS_SET(old,flag_table[pos].bit))
+	    {
+		SET_BIT(new,flag_table[pos].bit);
+		continue;
+	    }
+
+	    if (IS_SET(marked,flag_table[pos].bit))
+	    {
+		switch(type)
+		{
+		    case '=':
+		    case '+':
+			SET_BIT(new,flag_table[pos].bit);
+			break;
+		    case '-':
+			REMOVE_BIT(new,flag_table[pos].bit);
+			break;
+		    default:
+			if (IS_SET(new,flag_table[pos].bit))
+			    REMOVE_BIT(new,flag_table[pos].bit);
+			else
+			    SET_BIT(new,flag_table[pos].bit);
+		}
+	    }
+	}
+	*flag = new;
+	return;
+    }
+}
+
+
+
+BAN_DATA *ban_list;
+
+static void save_bans( CHAR_DATA *ch )
+{
+    BAN_DATA *pban;
+    GString *out;
+    bool saved;
+
+    out = g_string_new( NULL );
+    for (pban = ban_list; pban != NULL; pban = pban->next)
+    {
+	if (IS_SET(pban->ban_flags,BAN_PERMANENT))
+	    g_string_append_printf(out,"%-20s %-2d %s\n",pban->name,pban->level,
+		print_flags(pban->ban_flags));
+    }
+
+    if (out->len > 0)
+	saved = save_file(BAN_FILE,out);
+    else
+    {
+	g_string_free(out,true);
+	saved = unlink(BAN_FILE) == 0 || errno == ENOENT;
+    }
+
+    if (!saved)
+	send_to_char("The ban list could not be saved!\n\r",ch);
+}
+
+void load_bans(void)
+{
+    FILE *fp;
+    BAN_DATA *ban_last;
+ 
+    if ( ( fp = fopen( BAN_FILE, "r" ) ) == NULL )
+        return;
+ 
+    ban_last = NULL;
+    for ( ; ; )
+    {
+        BAN_DATA *pban;
+        if ( feof(fp) )
+        {
+            fclose( fp );
+            return;
+        }
+ 
+        pban = new_ban();
+ 
+        pban->name = str_dup(fread_word(fp));
+	pban->level = fread_number(fp);
+	pban->ban_flags = fread_flag(fp);
+	fread_to_eol(fp);
+
+        if (ban_list == NULL)
+	    ban_list = pban;
+	else
+	    ban_last->next = pban;
+	ban_last = pban;
+    }
+}
+
+bool check_ban(char *site,int type)
+{
+    BAN_DATA *pban;
+    char host[MAX_STRING_LENGTH];
+
+    strcpy(host,capitalize(site));
+    host[0] = LOWER(host[0]);
+
+    for ( pban = ban_list; pban != NULL; pban = pban->next ) 
+    {
+	if(!IS_SET(pban->ban_flags,type))
+	    continue;
+
+	if (IS_SET(pban->ban_flags,BAN_PREFIX) 
+	&&  IS_SET(pban->ban_flags,BAN_SUFFIX)  
+	&&  strstr(host,pban->name) != NULL)
+	    return true;
+
+	if (IS_SET(pban->ban_flags,BAN_PREFIX)
+	&&  !str_suffix(pban->name,host))
+	    return true;
+
+	if (IS_SET(pban->ban_flags,BAN_SUFFIX)
+	&&  !str_prefix(pban->name,host))
+	    return true;
+
+	if (!IS_SET(pban->ban_flags,BAN_PREFIX)
+	&&  !IS_SET(pban->ban_flags,BAN_SUFFIX)
+	&&  !str_cmp(pban->name,host))
+	    return true;
+    }
+
+    return false;
+}
+
+
+void ban_site(CHAR_DATA *ch, char *argument, bool fPerm)
+{
+    char buf[MAX_STRING_LENGTH],buf2[MAX_INPUT_LENGTH + 2];
+    char arg1[MAX_INPUT_LENGTH], arg2[MAX_INPUT_LENGTH];
+    char *name;
+    GString *buffer;
+    BAN_DATA *pban, *pban_next, *prev;
+    bool prefix = false,suffix = false;
+    int type;
+
+    argument = one_argument(argument,arg1);
+    argument = one_argument(argument,arg2);
+
+    if ( arg1[0] == '\0' )
+    {
+	if (ban_list == NULL)
+	{
+	    send_to_char("No sites banned at this time.\n\r",ch);
+	    return;
+  	}
+	buffer = g_string_new(NULL);
+
+        g_string_append(buffer,"Banned sites  level  type     status\n\r");
+        for (pban = ban_list;pban != NULL;pban = pban->next)
+        {
+	    snprintf(buf2,sizeof(buf2),"%s%s%s",
+		IS_SET(pban->ban_flags,BAN_PREFIX) ? "*" : "",
+		pban->name,
+		IS_SET(pban->ban_flags,BAN_SUFFIX) ? "*" : "");
+	    snprintf(buf,sizeof(buf),"%-12s    %-3d  %-7s  %s\n\r",
+		buf2, pban->level,
+		IS_SET(pban->ban_flags,BAN_NEWBIES) ? "newbies" :
+		IS_SET(pban->ban_flags,BAN_PERMIT)  ? "permit"  :
+		IS_SET(pban->ban_flags,BAN_ALL)     ? "all"	: "",
+	    	IS_SET(pban->ban_flags,BAN_PERMANENT) ? "perm" : "temp");
+	    g_string_append(buffer,buf);
+        }
+
+        page_to_char( buffer->str, ch );
+	g_string_free(buffer,true);
+        return;
+    }
+
+    /* find out what type of ban */
+    if (arg2[0] == '\0' || !str_prefix(arg2,"all"))
+	type = BAN_ALL;
+    else if (!str_prefix(arg2,"newbies"))
+	type = BAN_NEWBIES;
+    else if (!str_prefix(arg2,"permit"))
+	type = BAN_PERMIT;
+    else
+    {
+	send_to_char("Acceptable ban types are all, newbies, and permit.\n\r",
+	    ch); 
+	return;
+    }
+
+    name = arg1;
+
+    if (name[0] == '*')
+    {
+	prefix = true;
+	name++;
+    }
+
+    if (name[strlen(name) - 1] == '*')
+    {
+	suffix = true;
+	name[strlen(name) - 1] = '\0';
+    }
+
+    if (strlen(name) == 0)
+    {
+	send_to_char("You have to ban SOMETHING.\n\r",ch);
+	return;
+    }
+
+    prev = NULL;
+    for ( pban = ban_list; pban != NULL; pban = pban_next )
+    {
+	pban_next = pban->next;
+        if (!str_cmp(name,pban->name))
+        {
+	    if (pban->level > get_trust(ch))
+	    {
+            	send_to_char( "That ban was set by a higher power.\n\r", ch );
+            	return;
+	    }
+	    else
+	    {
+		if (prev == NULL)
+		    ban_list = pban->next;
+		else
+		    prev->next = pban->next;
+		free_ban(pban);
+		continue;
+	    }
+        }
+	prev = pban;
+    }
+
+    pban = new_ban();
+    pban->name = str_dup(name);
+    pban->level = get_trust(ch);
+
+    /* set ban type */
+    pban->ban_flags = type;
+
+    if (prefix)
+	SET_BIT(pban->ban_flags,BAN_PREFIX);
+    if (suffix)
+	SET_BIT(pban->ban_flags,BAN_SUFFIX);
+    if (fPerm)
+	SET_BIT(pban->ban_flags,BAN_PERMANENT);
+
+    pban->next  = ban_list;
+    ban_list    = pban;
+    save_bans( ch );
+    printf_to_char( ch, "%s has been banned.\n\r",pban->name );
+    return;
+}
+
+void do_ban(CHAR_DATA *ch, char *argument)
+{
+    ban_site(ch,argument,false);
+}
+
+void do_permban(CHAR_DATA *ch, char *argument)
+{
+    ban_site(ch,argument,true);
+}
+
+void do_allow( CHAR_DATA *ch, char *argument )                        
+{
+    char arg[MAX_INPUT_LENGTH];
+    BAN_DATA *prev;
+    BAN_DATA *curr;
+
+    one_argument( argument, arg );
+
+    if ( arg[0] == '\0' )
+    {
+        send_to_char( "Remove which site from the ban list?\n\r", ch );
+        return;
+    }
+
+    prev = NULL;
+    for ( curr = ban_list; curr != NULL; prev = curr, curr = curr->next )
+    {
+        if ( !str_cmp( arg, curr->name ) )
+        {
+	    if (curr->level > get_trust(ch))
+	    {
+		send_to_char(
+		   "You are not powerful enough to lift that ban.\n\r",ch);
+		return;
+	    }
+            if ( prev == NULL )
+                ban_list   = ban_list->next;
+            else
+                prev->next = curr->next;
+
+            free_ban(curr);
+	    printf_to_char( ch, "Ban on %s lifted.\n\r",arg );
+	    save_bans( ch );
+            return;
+        }
+    }
+
+    send_to_char( "Site is not banned.\n\r", ch );
     return;
 }
