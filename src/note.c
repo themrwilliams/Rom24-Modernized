@@ -73,33 +73,27 @@ void do_unread( CHAR_DATA *ch )
     if ( ( count = count_spool( ch, news_list ) ) > 0 )
     {
 	found = true;
-	printf_to_char( ch, "There %s %d new news article%s waiting.\n\r",
-			count > 1 ? "are" : "is", count, count > 1 ? "s" : "" );
+	printf_to_char( ch, "There %s %d new news article%s waiting.\n\r", count > 1 ? "are" : "is", count, count > 1 ? "s" : "" );
     }
     if ( ( count = count_spool( ch, changes_list ) ) > 0 )
     {
 	found = true;
-	printf_to_char( ch, "There %s %d change%s waiting to be read.\n\r",
-			count > 1 ? "are" : "is", count, count > 1 ? "s" : "" );
+	printf_to_char( ch, "There %s %d change%s waiting to be read.\n\r", count > 1 ? "are" : "is", count, count > 1 ? "s" : "" );
     }
     if ( ( count = count_spool( ch, note_list ) ) > 0 )
     {
 	found = true;
-	printf_to_char( ch, "You have %d new note%s waiting.\n\r", count,
-			count > 1 ? "s" : "" );
+	printf_to_char( ch, "You have %d new note%s waiting.\n\r", count, count > 1 ? "s" : "" );
     }
     if ( ( count = count_spool( ch, idea_list ) ) > 0 )
     {
 	found = true;
-	printf_to_char( ch, "You have %d unread idea%s to peruse.\n\r", count,
-			count > 1 ? "s" : "" );
+	printf_to_char( ch, "You have %d unread idea%s to peruse.\n\r", count, count > 1 ? "s" : "" );
     }
-    if ( IS_TRUSTED( ch, ANGEL )
-	 && ( count = count_spool( ch, penalty_list ) ) > 0 )
+    if ( IS_TRUSTED( ch, ANGEL ) && ( count = count_spool( ch, penalty_list ) ) > 0 )
     {
 	found = true;
-	printf_to_char( ch, "%d %s been added.\n\r", count,
-			count > 1 ? "penalties have" : "penalty has" );
+	printf_to_char( ch, "%d %s been added.\n\r", count, count > 1 ? "penalties have" : "penalty has" );
     }
 
     if ( !found )
@@ -177,8 +171,7 @@ static void save_notes( CHAR_DATA *ch, int type )
     }
 
     if ( !save_file( name, out ) )
-	send_to_char( "The notes could not be saved!  Tell an immortal.\n\r",
-		      ch );
+	send_to_char( "The notes could not be saved!  Tell an immortal.\n\r", ch );
 }
 
 void load_notes( void )
@@ -303,8 +296,7 @@ bool is_note_to( CHAR_DATA *ch, NOTE_DATA *pnote )
     if ( IS_IMMORTAL( ch ) && is_exact_name( "immortal", pnote->to_list ) )
 	return true;
 
-    if ( ch->clan
-	 && is_exact_name( clan_table[ch->clan].name, pnote->to_list ) )
+    if ( ch->clan && is_exact_name( clan_table[ch->clan].name, pnote->to_list ) )
 	return true;
 
     if ( is_exact_name( ch->name, pnote->to_list ) )
@@ -444,22 +436,12 @@ void update_read( CHAR_DATA *ch, NOTE_DATA *pnote )
 
     switch ( pnote->type )
     {
-    default: return;
-    case NOTE_NOTE:
-	ch->pcdata->last_note = UMAX( ch->pcdata->last_note, stamp );
-	break;
-    case NOTE_IDEA:
-	ch->pcdata->last_idea = UMAX( ch->pcdata->last_idea, stamp );
-	break;
-    case NOTE_PENALTY:
-	ch->pcdata->last_penalty = UMAX( ch->pcdata->last_penalty, stamp );
-	break;
-    case NOTE_NEWS:
-	ch->pcdata->last_news = UMAX( ch->pcdata->last_news, stamp );
-	break;
-    case NOTE_CHANGES:
-	ch->pcdata->last_changes = UMAX( ch->pcdata->last_changes, stamp );
-	break;
+    default:	       return;
+    case NOTE_NOTE:    ch->pcdata->last_note = UMAX( ch->pcdata->last_note, stamp ); break;
+    case NOTE_IDEA:    ch->pcdata->last_idea = UMAX( ch->pcdata->last_idea, stamp ); break;
+    case NOTE_PENALTY: ch->pcdata->last_penalty = UMAX( ch->pcdata->last_penalty, stamp ); break;
+    case NOTE_NEWS:    ch->pcdata->last_news = UMAX( ch->pcdata->last_news, stamp ); break;
+    case NOTE_CHANGES: ch->pcdata->last_changes = UMAX( ch->pcdata->last_changes, stamp ); break;
     }
 }
 
@@ -523,9 +505,8 @@ void parse_note( CHAR_DATA *ch, char *argument, int type )
 	    {
 		if ( !hide_note( ch, pnote ) )
 		{
-		    printf_to_char( ch, "[%3d] %s: %s\n\r%s\n\rTo: %s\n\r",
-				    vnum, pnote->sender, pnote->subject,
-				    pnote->date, pnote->to_list );
+		    printf_to_char( ch, "[%3d] %s: %s\n\r%s\n\rTo: %s\n\r", vnum, pnote->sender, pnote->subject, pnote->date,
+				    pnote->to_list );
 		    page_to_char( pnote->text, ch );
 		    update_read( ch, pnote );
 		    return;
@@ -553,9 +534,8 @@ void parse_note( CHAR_DATA *ch, char *argument, int type )
 	{
 	    if ( is_note_to( ch, pnote ) && ( vnum++ == anum || fAll ) )
 	    {
-		printf_to_char( ch, "[%3d] %s: %s\n\r%s\n\rTo: %s\n\r",
-				vnum - 1, pnote->sender, pnote->subject,
-				pnote->date, pnote->to_list );
+		printf_to_char( ch, "[%3d] %s: %s\n\r%s\n\rTo: %s\n\r", vnum - 1, pnote->sender, pnote->subject, pnote->date,
+				pnote->to_list );
 		page_to_char( pnote->text, ch );
 		update_read( ch, pnote );
 		return;
@@ -573,9 +553,7 @@ void parse_note( CHAR_DATA *ch, char *argument, int type )
 	{
 	    if ( is_note_to( ch, pnote ) )
 	    {
-		printf_to_char( ch, "[%3d%s] %s: %s\n\r", vnum,
-				hide_note( ch, pnote ) ? " " : "N",
-				pnote->sender, pnote->subject );
+		printf_to_char( ch, "[%3d%s] %s: %s\n\r", vnum, hide_note( ch, pnote ) ? " " : "N", pnote->sender, pnote->subject );
 		vnum++;
 	    }
 	}
@@ -583,21 +561,11 @@ void parse_note( CHAR_DATA *ch, char *argument, int type )
 	{
 	    switch ( type )
 	    {
-	    case NOTE_NOTE:
-		send_to_char( "There are no notes for you.\n\r", ch );
-		break;
-	    case NOTE_IDEA:
-		send_to_char( "There are no ideas for you.\n\r", ch );
-		break;
-	    case NOTE_PENALTY:
-		send_to_char( "There are no penalties for you.\n\r", ch );
-		break;
-	    case NOTE_NEWS:
-		send_to_char( "There is no news for you.\n\r", ch );
-		break;
-	    case NOTE_CHANGES:
-		send_to_char( "There are no changes for you.\n\r", ch );
-		break;
+	    case NOTE_NOTE:    send_to_char( "There are no notes for you.\n\r", ch ); break;
+	    case NOTE_IDEA:    send_to_char( "There are no ideas for you.\n\r", ch ); break;
+	    case NOTE_PENALTY: send_to_char( "There are no penalties for you.\n\r", ch ); break;
+	    case NOTE_NEWS:    send_to_char( "There is no news for you.\n\r", ch ); break;
+	    case NOTE_CHANGES: send_to_char( "There are no changes for you.\n\r", ch ); break;
 	    }
 	}
 	return;
@@ -665,11 +633,9 @@ void parse_note( CHAR_DATA *ch, char *argument, int type )
     }
 
     /* below this point only certain people can edit notes */
-    if ( ( type == NOTE_NEWS && !IS_TRUSTED( ch, ANGEL ) )
-	 || ( type == NOTE_CHANGES && !IS_TRUSTED( ch, CREATOR ) ) )
+    if ( ( type == NOTE_NEWS && !IS_TRUSTED( ch, ANGEL ) ) || ( type == NOTE_CHANGES && !IS_TRUSTED( ch, CREATOR ) ) )
     {
-	printf_to_char( ch, "You aren't high enough level to write %s.",
-			list_name );
+	printf_to_char( ch, "You aren't high enough level to write %s.", list_name );
 	return;
     }
 
@@ -678,8 +644,7 @@ void parse_note( CHAR_DATA *ch, char *argument, int type )
 	note_attach( ch, type );
 	if ( ch->pnote->type != type )
 	{
-	    send_to_char( "You already have a different note in progress.\n\r",
-			  ch );
+	    send_to_char( "You already have a different note in progress.\n\r", ch );
 	    return;
 	}
 
@@ -709,8 +674,7 @@ void parse_note( CHAR_DATA *ch, char *argument, int type )
 	note_attach( ch, type );
 	if ( ch->pnote->type != type )
 	{
-	    send_to_char( "You already have a different note in progress.\n\r",
-			  ch );
+	    send_to_char( "You already have a different note in progress.\n\r", ch );
 	    return;
 	}
 
@@ -752,8 +716,7 @@ void parse_note( CHAR_DATA *ch, char *argument, int type )
 	note_attach( ch, type );
 	if ( ch->pnote->type != type )
 	{
-	    send_to_char( "You already have a different note in progress.\n\r",
-			  ch );
+	    send_to_char( "You already have a different note in progress.\n\r", ch );
 	    return;
 	}
 
@@ -768,8 +731,7 @@ void parse_note( CHAR_DATA *ch, char *argument, int type )
 	note_attach( ch, type );
 	if ( ch->pnote->type != type )
 	{
-	    send_to_char( "You already have a different note in progress.\n\r",
-			  ch );
+	    send_to_char( "You already have a different note in progress.\n\r", ch );
 	    return;
 	}
 	free_string( ch->pnote->to_list );
@@ -804,8 +766,7 @@ void parse_note( CHAR_DATA *ch, char *argument, int type )
 	    return;
 	}
 
-	printf_to_char( ch, "%s: %s\n\rTo: %s\n\r", ch->pnote->sender,
-			ch->pnote->subject, ch->pnote->to_list );
+	printf_to_char( ch, "%s: %s\n\rTo: %s\n\r", ch->pnote->sender, ch->pnote->subject, ch->pnote->to_list );
 	send_to_char( ch->pnote->text, ch );
 	return;
     }
@@ -828,9 +789,7 @@ void parse_note( CHAR_DATA *ch, char *argument, int type )
 
 	if ( !str_cmp( ch->pnote->to_list, "" ) )
 	{
-	    send_to_char(
-		"You need to provide a recipient (name, all, or immortal).\n\r",
-		ch );
+	    send_to_char( "You need to provide a recipient (name, all, or immortal).\n\r", ch );
 	    return;
 	}
 

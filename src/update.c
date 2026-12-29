@@ -58,24 +58,16 @@ void advance_level( CHAR_DATA *ch, bool hide )
     int add_move;
     int add_prac;
 
-    ch->pcdata->last_level =
-	( ch->played + (int) ( current_time - ch->logon ) ) / 3600;
+    ch->pcdata->last_level = ( ch->played + (int) ( current_time - ch->logon ) ) / 3600;
 
-    sprintf( buf, "the %s",
-	     title_table[ch->class][ch->level][ch->sex == SEX_FEMALE ? 1 : 0] );
+    sprintf( buf, "the %s", title_table[ch->class][ch->level][ch->sex == SEX_FEMALE ? 1 : 0] );
     set_title( ch, buf );
 
-    add_hp = con_app[get_curr_stat( ch, STAT_CON )].hitp
-	     + number_range( class_table[ch->class].hp_min,
-			     class_table[ch->class].hp_max );
-    add_mana = number_range(
-	2, ( 2 * get_curr_stat( ch, STAT_INT ) + get_curr_stat( ch, STAT_WIS ) )
-	       / 5 );
+    add_hp = con_app[get_curr_stat( ch, STAT_CON )].hitp + number_range( class_table[ch->class].hp_min, class_table[ch->class].hp_max );
+    add_mana = number_range( 2, ( 2 * get_curr_stat( ch, STAT_INT ) + get_curr_stat( ch, STAT_WIS ) ) / 5 );
     if ( !class_table[ch->class].fMana )
 	add_mana /= 2;
-    add_move = number_range(
-	1,
-	( get_curr_stat( ch, STAT_CON ) + get_curr_stat( ch, STAT_DEX ) ) / 6 );
+    add_move = number_range( 1, ( get_curr_stat( ch, STAT_CON ) + get_curr_stat( ch, STAT_DEX ) ) / 6 );
     add_prac = wis_app[get_curr_stat( ch, STAT_WIS )].practice;
 
     add_hp = add_hp * 9 / 10;
@@ -98,11 +90,8 @@ void advance_level( CHAR_DATA *ch, bool hide )
 
     if ( !hide )
     {
-	sprintf(
-	    buf,
-	    "You gain %d hit point%s, %d mana, %d move, and %d practice%s.\n\r",
-	    add_hp, add_hp == 1 ? "" : "s", add_mana, add_move, add_prac,
-	    add_prac == 1 ? "" : "s" );
+	sprintf( buf, "You gain %d hit point%s, %d mana, %d move, and %d practice%s.\n\r", add_hp, add_hp == 1 ? "" : "s", add_mana,
+		 add_move, add_prac, add_prac == 1 ? "" : "s" );
 	send_to_char( buf, ch );
     }
     return;
@@ -116,9 +105,7 @@ void gain_exp( CHAR_DATA *ch, int gain )
 	return;
 
     ch->exp = UMAX( exp_per_level( ch, ch->pcdata->points ), ch->exp + gain );
-    while ( ch->level < LEVEL_HERO
-	    && ch->exp >= exp_per_level( ch, ch->pcdata->points )
-			      * ( ch->level + 1 ) )
+    while ( ch->level < LEVEL_HERO && ch->exp >= exp_per_level( ch, ch->pcdata->points ) * ( ch->level + 1 ) )
     {
 	send_to_char( "You raise a level!!  ", ch );
 	ch->level += 1;
@@ -223,9 +210,7 @@ int mana_gain( CHAR_DATA *ch )
     }
     else
     {
-	gain = ( get_curr_stat( ch, STAT_WIS ) + get_curr_stat( ch, STAT_INT )
-		 + ch->level )
-	       / 2;
+	gain = ( get_curr_stat( ch, STAT_WIS ) + get_curr_stat( ch, STAT_INT ) + ch->level ) / 2;
 	number = number_percent();
 	if ( number < get_skill( ch, gsn_meditation ) )
 	{
@@ -360,8 +345,7 @@ void mobile_update( void )
     {
 	ch_next = ch->next;
 
-	if ( !IS_NPC( ch ) || ch->in_room == NULL
-	     || IS_AFFECTED( ch, AFF_CHARM ) )
+	if ( !IS_NPC( ch ) || ch->in_room == NULL || IS_AFFECTED( ch, AFF_CHARM ) )
 	    continue;
 
 	if ( ch->in_room->area->empty && !IS_SET( ch->act, ACT_UPDATE_ALWAYS ) )
@@ -377,10 +361,8 @@ void mobile_update( void )
 	if ( ch->pIndexData->pShop != NULL ) /* give him some gold */
 	    if ( ( ch->gold * 100 + ch->silver ) < ch->pIndexData->wealth )
 	    {
-		ch->gold +=
-		    ch->pIndexData->wealth * number_range( 1, 20 ) / 5000000;
-		ch->silver +=
-		    ch->pIndexData->wealth * number_range( 1, 20 ) / 50000;
+		ch->gold += ch->pIndexData->wealth * number_range( 1, 20 ) / 5000000;
+		ch->silver += ch->pIndexData->wealth * number_range( 1, 20 ) / 50000;
 	    }
 
 	/* That's all for sleeping / busy monster, and empty zones */
@@ -388,8 +370,7 @@ void mobile_update( void )
 	    continue;
 
 	/* Scavenge */
-	if ( IS_SET( ch->act, ACT_SCAVENGER ) && ch->in_room->contents != NULL
-	     && number_bits( 6 ) == 0 )
+	if ( IS_SET( ch->act, ACT_SCAVENGER ) && ch->in_room->contents != NULL && number_bits( 6 ) == 0 )
 	{
 	    OBJ_DATA *obj;
 	    OBJ_DATA *obj_best;
@@ -399,8 +380,7 @@ void mobile_update( void )
 	    obj_best = 0;
 	    for ( obj = ch->in_room->contents; obj; obj = obj->next_content )
 	    {
-		if ( CAN_WEAR( obj, ITEM_TAKE ) && can_loot( ch, obj )
-		     && obj->cost > max && obj->cost > 0 )
+		if ( CAN_WEAR( obj, ITEM_TAKE ) && can_loot( ch, obj ) && obj->cost > max && obj->cost > 0 )
 		{
 		    obj_best = obj;
 		    max = obj->cost;
@@ -416,18 +396,12 @@ void mobile_update( void )
 	}
 
 	/* Wander */
-	if ( !IS_SET( ch->act, ACT_SENTINEL ) && number_bits( 3 ) == 0
-	     && ( door = number_bits( 5 ) ) <= 5
-	     && ( pexit = ch->in_room->exit[door] ) != NULL
-	     && pexit->u1.to_room != NULL
-	     && !IS_SET( pexit->exit_info, EX_CLOSED )
+	if ( !IS_SET( ch->act, ACT_SENTINEL ) && number_bits( 3 ) == 0 && ( door = number_bits( 5 ) ) <= 5
+	     && ( pexit = ch->in_room->exit[door] ) != NULL && pexit->u1.to_room != NULL && !IS_SET( pexit->exit_info, EX_CLOSED )
 	     && !IS_SET( pexit->u1.to_room->room_flags, ROOM_NO_MOB )
-	     && ( !IS_SET( ch->act, ACT_STAY_AREA )
-		  || pexit->u1.to_room->area == ch->in_room->area )
-	     && ( !IS_SET( ch->act, ACT_OUTDOORS )
-		  || !IS_SET( pexit->u1.to_room->room_flags, ROOM_INDOORS ) )
-	     && ( !IS_SET( ch->act, ACT_INDOORS )
-		  || IS_SET( pexit->u1.to_room->room_flags, ROOM_INDOORS ) ) )
+	     && ( !IS_SET( ch->act, ACT_STAY_AREA ) || pexit->u1.to_room->area == ch->in_room->area )
+	     && ( !IS_SET( ch->act, ACT_OUTDOORS ) || !IS_SET( pexit->u1.to_room->room_flags, ROOM_INDOORS ) )
+	     && ( !IS_SET( ch->act, ACT_INDOORS ) || IS_SET( pexit->u1.to_room->room_flags, ROOM_INDOORS ) ) )
 	{
 	    move_char( ch, door, false );
 	}
@@ -511,8 +485,7 @@ void weather_update( void )
 	break;
 
     case SKY_CLOUDLESS:
-	if ( weather_info.mmhg < 990
-	     || ( weather_info.mmhg < 1010 && number_bits( 2 ) == 0 ) )
+	if ( weather_info.mmhg < 990 || ( weather_info.mmhg < 1010 && number_bits( 2 ) == 0 ) )
 	{
 	    strcat( buf, "The sky is getting cloudy.\n\r" );
 	    weather_info.sky = SKY_CLOUDY;
@@ -520,8 +493,7 @@ void weather_update( void )
 	break;
 
     case SKY_CLOUDY:
-	if ( weather_info.mmhg < 970
-	     || ( weather_info.mmhg < 990 && number_bits( 2 ) == 0 ) )
+	if ( weather_info.mmhg < 970 || ( weather_info.mmhg < 990 && number_bits( 2 ) == 0 ) )
 	{
 	    strcat( buf, "It starts to rain.\n\r" );
 	    weather_info.sky = SKY_RAINING;
@@ -541,8 +513,7 @@ void weather_update( void )
 	    weather_info.sky = SKY_LIGHTNING;
 	}
 
-	if ( weather_info.mmhg > 1030
-	     || ( weather_info.mmhg > 1010 && number_bits( 2 ) == 0 ) )
+	if ( weather_info.mmhg > 1030 || ( weather_info.mmhg > 1010 && number_bits( 2 ) == 0 ) )
 	{
 	    strcat( buf, "The rain stopped.\n\r" );
 	    weather_info.sky = SKY_CLOUDY;
@@ -550,8 +521,7 @@ void weather_update( void )
 	break;
 
     case SKY_LIGHTNING:
-	if ( weather_info.mmhg > 1010
-	     || ( weather_info.mmhg > 990 && number_bits( 2 ) == 0 ) )
+	if ( weather_info.mmhg > 1010 || ( weather_info.mmhg > 990 && number_bits( 2 ) == 0 ) )
 	{
 	    strcat( buf, "The lightning has stopped.\n\r" );
 	    weather_info.sky = SKY_RAINING;
@@ -564,8 +534,7 @@ void weather_update( void )
     {
 	for ( d = descriptor_list; d != NULL; d = d->next )
 	{
-	    if ( d->connected == CON_PLAYING && IS_OUTSIDE( d->character )
-		 && IS_AWAKE( d->character ) )
+	    if ( d->connected == CON_PLAYING && IS_OUTSIDE( d->character ) && IS_AWAKE( d->character ) )
 		send_to_char( buf, d->character );
 	}
     }
@@ -606,10 +575,8 @@ void char_update( void )
 	if ( ch->position >= POS_STUNNED )
 	{
 	    /* check to see if we need to go home */
-	    if ( IS_NPC( ch ) && ch->zone != NULL
-		 && ch->zone != ch->in_room->area && ch->desc == NULL
-		 && ch->fighting == NULL && !IS_AFFECTED( ch, AFF_CHARM )
-		 && number_percent() < 5 )
+	    if ( IS_NPC( ch ) && ch->zone != NULL && ch->zone != ch->in_room->area && ch->desc == NULL && ch->fighting == NULL
+		 && !IS_AFFECTED( ch, AFF_CHARM ) && number_percent() < 5 )
 	    {
 		act( "$n wanders on home.", ch, NULL, NULL, TO_ROOM );
 		extract_char( ch, true );
@@ -639,8 +606,7 @@ void char_update( void )
 	{
 	    OBJ_DATA *obj;
 
-	    if ( ( obj = get_eq_char( ch, WEAR_LIGHT ) ) != NULL
-		 && obj->item_type == ITEM_LIGHT && obj->value[2] > 0 )
+	    if ( ( obj = get_eq_char( ch, WEAR_LIGHT ) ) != NULL && obj->item_type == ITEM_LIGHT && obj->value[2] > 0 )
 	    {
 		if ( --obj->value[2] == 0 && ch->in_room != NULL )
 		{
@@ -663,8 +629,7 @@ void char_update( void )
 		    ch->was_in_room = ch->in_room;
 		    if ( ch->fighting != NULL )
 			stop_fighting( ch, true );
-		    act( "$n disappears into the void.", ch, NULL, NULL,
-			 TO_ROOM );
+		    act( "$n disappears into the void.", ch, NULL, NULL, TO_ROOM );
 		    send_to_char( "You disappear into the void.\n\r", ch );
 		    if ( ch->level > 1 )
 			save_char_obj( ch );
@@ -692,8 +657,7 @@ void char_update( void )
 		;
 	    else
 	    {
-		if ( paf_next == NULL || paf_next->type != paf->type
-		     || paf_next->duration > 0 )
+		if ( paf_next == NULL || paf_next->type != paf->type || paf_next->duration > 0 )
 		{
 		    if ( paf->type > 0 && skill_table[paf->type].msg_off )
 		    {
@@ -721,8 +685,7 @@ void char_update( void )
 	    if ( ch->in_room == NULL )
 		continue;
 
-	    act( "$n writhes in agony as plague sores erupt from $s skin.", ch,
-		 NULL, NULL, TO_ROOM );
+	    act( "$n writhes in agony as plague sores erupt from $s skin.", ch, NULL, NULL, TO_ROOM );
 	    send_to_char( "You writhe in agony from the plague.\n\r", ch );
 	    for ( af = ch->affected; af != NULL; af = af->next )
 	    {
@@ -747,16 +710,13 @@ void char_update( void )
 	    plague.modifier = -5;
 	    plague.bitvector = AFF_PLAGUE;
 
-	    for ( vch = ch->in_room->people; vch != NULL;
-		  vch = vch->next_in_room )
+	    for ( vch = ch->in_room->people; vch != NULL; vch = vch->next_in_room )
 	    {
-		if ( !saves_spell( plague.level - 2, vch, DAM_DISEASE )
-		     && !IS_IMMORTAL( vch ) && !IS_AFFECTED( vch, AFF_PLAGUE )
+		if ( !saves_spell( plague.level - 2, vch, DAM_DISEASE ) && !IS_IMMORTAL( vch ) && !IS_AFFECTED( vch, AFF_PLAGUE )
 		     && number_bits( 4 ) == 0 )
 		{
 		    send_to_char( "You feel hot and feverish.\n\r", vch );
-		    act( "$n shivers and looks very ill.", vch, NULL, NULL,
-			 TO_ROOM );
+		    act( "$n shivers and looks very ill.", vch, NULL, NULL, TO_ROOM );
 		    affect_join( vch, &plague );
 		}
 	    }
@@ -766,8 +726,7 @@ void char_update( void )
 	    ch->move -= dam;
 	    damage( ch, ch, dam, gsn_plague, DAM_DISEASE, false );
 	}
-	else if ( IS_AFFECTED( ch, AFF_POISON ) && ch != NULL
-		  && !IS_AFFECTED( ch, AFF_SLOW ) )
+	else if ( IS_AFFECTED( ch, AFF_POISON ) && ch != NULL && !IS_AFFECTED( ch, AFF_SLOW ) )
 
 	{
 	    AFFECT_DATA *poison;
@@ -778,8 +737,7 @@ void char_update( void )
 	    {
 		act( "$n shivers and suffers.", ch, NULL, NULL, TO_ROOM );
 		send_to_char( "You shiver and suffer.\n\r", ch );
-		damage( ch, ch, poison->level / 10 + 1, gsn_poison, DAM_POISON,
-			false );
+		damage( ch, ch, poison->level / 10 + 1, gsn_poison, DAM_POISON, false );
 	    }
 	}
 
@@ -852,23 +810,19 @@ void obj_update( void )
 		;
 	    else
 	    {
-		if ( paf_next == NULL || paf_next->type != paf->type
-		     || paf_next->duration > 0 )
+		if ( paf_next == NULL || paf_next->type != paf->type || paf_next->duration > 0 )
 		{
 		    if ( paf->type > 0 && skill_table[paf->type].msg_obj )
 		    {
 			if ( obj->carried_by != NULL )
 			{
 			    rch = obj->carried_by;
-			    act( skill_table[paf->type].msg_obj, rch, obj, NULL,
-				 TO_CHAR );
+			    act( skill_table[paf->type].msg_obj, rch, obj, NULL, TO_CHAR );
 			}
-			if ( obj->in_room != NULL
-			     && obj->in_room->people != NULL )
+			if ( obj->in_room != NULL && obj->in_room->people != NULL )
 			{
 			    rch = obj->in_room->people;
-			    act( skill_table[paf->type].msg_obj, rch, obj, NULL,
-				 TO_ALL );
+			    act( skill_table[paf->type].msg_obj, rch, obj, NULL, TO_ALL );
 			}
 		    }
 		}
@@ -892,8 +846,7 @@ void obj_update( void )
 	case ITEM_CONTAINER:
 	    if ( CAN_WEAR( obj, ITEM_WEAR_FLOAT ) )
 		if ( obj->contains )
-		    message =
-			"$p flickers and vanishes, spilling its contents on the floor.";
+		    message = "$p flickers and vanishes, spilling its contents on the floor.";
 		else
 		    message = "$p flickers and vanishes.";
 	    else
@@ -903,8 +856,7 @@ void obj_update( void )
 
 	if ( obj->carried_by != NULL )
 	{
-	    if ( IS_NPC( obj->carried_by )
-		 && obj->carried_by->pIndexData->pShop != NULL )
+	    if ( IS_NPC( obj->carried_by ) && obj->carried_by->pIndexData->pShop != NULL )
 		obj->carried_by->silver += obj->cost / 5;
 	    else
 	    {
@@ -913,19 +865,16 @@ void obj_update( void )
 		    act( message, obj->carried_by, obj, NULL, TO_ROOM );
 	    }
 	}
-	else if ( obj->in_room != NULL
-		  && ( rch = obj->in_room->people ) != NULL )
+	else if ( obj->in_room != NULL && ( rch = obj->in_room->people ) != NULL )
 	{
-	    if ( !( obj->in_obj && obj->in_obj->pIndexData->vnum == OBJ_VNUM_PIT
-		    && !CAN_WEAR( obj->in_obj, ITEM_TAKE ) ) )
+	    if ( !( obj->in_obj && obj->in_obj->pIndexData->vnum == OBJ_VNUM_PIT && !CAN_WEAR( obj->in_obj, ITEM_TAKE ) ) )
 	    {
 		act( message, rch, obj, NULL, TO_ROOM );
 		act( message, rch, obj, NULL, TO_CHAR );
 	    }
 	}
 
-	if ( ( obj->item_type == ITEM_CORPSE_PC || obj->wear_loc == WEAR_FLOAT )
-	     && obj->contains )
+	if ( ( obj->item_type == ITEM_CORPSE_PC || obj->wear_loc == WEAR_FLOAT ) && obj->contains )
 	{ /* save the contents */
 	    OBJ_DATA *t_obj, *next_obj;
 
@@ -987,8 +936,7 @@ void aggr_update( void )
     for ( wch = char_list; wch != NULL; wch = wch_next )
     {
 	wch_next = wch->next;
-	if ( IS_NPC( wch ) || wch->level >= LEVEL_IMMORTAL
-	     || wch->in_room == NULL || wch->in_room->area->empty )
+	if ( IS_NPC( wch ) || wch->level >= LEVEL_IMMORTAL || wch->in_room == NULL || wch->in_room->area->empty )
 	    continue;
 
 	for ( ch = wch->in_room->people; ch != NULL; ch = ch_next )
@@ -997,12 +945,9 @@ void aggr_update( void )
 
 	    ch_next = ch->next_in_room;
 
-	    if ( !IS_NPC( ch ) || !IS_SET( ch->act, ACT_AGGRESSIVE )
-		 || IS_SET( ch->in_room->room_flags, ROOM_SAFE )
-		 || IS_AFFECTED( ch, AFF_CALM ) || ch->fighting != NULL
-		 || IS_AFFECTED( ch, AFF_CHARM ) || !IS_AWAKE( ch )
-		 || ( IS_SET( ch->act, ACT_WIMPY ) && IS_AWAKE( wch ) )
-		 || !can_see( ch, wch ) || number_bits( 1 ) == 0 )
+	    if ( !IS_NPC( ch ) || !IS_SET( ch->act, ACT_AGGRESSIVE ) || IS_SET( ch->in_room->room_flags, ROOM_SAFE )
+		 || IS_AFFECTED( ch, AFF_CALM ) || ch->fighting != NULL || IS_AFFECTED( ch, AFF_CHARM ) || !IS_AWAKE( ch )
+		 || ( IS_SET( ch->act, ACT_WIMPY ) && IS_AWAKE( wch ) ) || !can_see( ch, wch ) || number_bits( 1 ) == 0 )
 		continue;
 
 	    /*
@@ -1016,10 +961,8 @@ void aggr_update( void )
 	    {
 		vch_next = vch->next_in_room;
 
-		if ( !IS_NPC( vch ) && vch->level < LEVEL_IMMORTAL
-		     && ch->level >= vch->level - 5
-		     && ( !IS_SET( ch->act, ACT_WIMPY ) || !IS_AWAKE( vch ) )
-		     && can_see( ch, vch ) )
+		if ( !IS_NPC( vch ) && vch->level < LEVEL_IMMORTAL && ch->level >= vch->level - 5
+		     && ( !IS_SET( ch->act, ACT_WIMPY ) || !IS_AWAKE( vch ) ) && can_see( ch, vch ) )
 		{
 		    if ( number_range( 0, count ) == 0 )
 			victim = vch;

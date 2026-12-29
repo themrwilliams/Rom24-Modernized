@@ -193,8 +193,7 @@ int init_socket( int port )
 	exit( 1 );
     }
 
-    if ( setsockopt( fd, SOL_SOCKET, SO_REUSEADDR, (char *) &x, sizeof( x ) )
-	 < 0 )
+    if ( setsockopt( fd, SOL_SOCKET, SO_REUSEADDR, (char *) &x, sizeof( x ) ) < 0 )
     {
 	perror( "Init_socket: SO_REUSEADDR" );
 	close( fd );
@@ -256,8 +255,7 @@ void game_loop_unix( int control )
 	    FD_SET( d->descriptor, &exc_set );
 	}
 
-	if ( select( maxdesc + 1, &in_set, &out_set, &exc_set, &null_time )
-	     < 0 )
+	if ( select( maxdesc + 1, &in_set, &out_set, &exc_set, &null_time ) < 0 )
 	{
 	    perror( "Game_loop: select: poll" );
 	    exit( 1 );
@@ -351,8 +349,7 @@ void game_loop_unix( int control )
 	{
 	    d_next = d->next;
 
-	    if ( ( d->fcommand || d->outtop > 0 )
-		 && FD_ISSET( d->descriptor, &out_set ) )
+	    if ( ( d->fcommand || d->outtop > 0 ) && FD_ISSET( d->descriptor, &out_set ) )
 	    {
 		if ( !process_output( d, true ) )
 		{
@@ -375,8 +372,7 @@ void game_loop_unix( int control )
 	    long usecDelta;
 
 	    gettimeofday( &now_time, NULL );
-	    usecDelta = ( (int) last_time.tv_usec ) - ( (int) now_time.tv_usec )
-			+ pulse_usec;
+	    usecDelta = ( (int) last_time.tv_usec ) - ( (int) now_time.tv_usec ) + pulse_usec;
 	    secDelta = ( (int) last_time.tv_sec ) - ( (int) now_time.tv_sec );
 	    while ( usecDelta < 0 )
 	    {
@@ -471,8 +467,7 @@ void init_descriptor( int control )
      */
     if ( check_ban( dnew->host, BAN_ALL ) )
     {
-	write_to_descriptor(
-	    desc, "Your site has been banned from this mud.\n\r", 0 );
+	write_to_descriptor( desc, "Your site has been banned from this mud.\n\r", 0 );
 	close( desc );
 	free_descriptor( dnew );
 	return;
@@ -506,8 +501,7 @@ void close_socket( DESCRIPTOR_DATA *dclose )
 
     if ( dclose->snoop_by != NULL )
     {
-	write_to_buffer( dclose->snoop_by, "Your victim has left the game.\n\r",
-			 0 );
+	write_to_buffer( dclose->snoop_by, "Your victim has left the game.\n\r", 0 );
     }
 
     {
@@ -529,15 +523,13 @@ void close_socket( DESCRIPTOR_DATA *dclose )
 	    if ( !merc_down )
 	    {
 		act( "$n has lost $s link.", ch, NULL, NULL, TO_ROOM );
-		wiznet( "Net death has claimed $N.", ch, NULL, WIZ_LINKS, 0,
-			0 );
+		wiznet( "Net death has claimed $N.", ch, NULL, WIZ_LINKS, 0, 0 );
 	    }
 	    ch->desc = NULL;
 	}
 	else
 	{
-	    free_char( dclose->original ? dclose->original
-					: dclose->character );
+	    free_char( dclose->original ? dclose->original : dclose->character );
 	}
     }
 
@@ -578,8 +570,7 @@ bool read_from_descriptor( DESCRIPTOR_DATA *d )
     if ( iStart >= sizeof( d->inbuf ) - 10 )
     {
 	log_printf( "%s input overflow!", d->host );
-	write_to_descriptor( d->descriptor,
-			     "\n\r*** PUT A LID ON IT!!! ***\n\r", 0 );
+	write_to_descriptor( d->descriptor, "\n\r*** PUT A LID ON IT!!! ***\n\r", 0 );
 	return false;
     }
 
@@ -589,8 +580,7 @@ bool read_from_descriptor( DESCRIPTOR_DATA *d )
     {
 	int nRead;
 
-	nRead = read( d->descriptor, d->inbuf + iStart,
-		      sizeof( d->inbuf ) - 10 - iStart );
+	nRead = read( d->descriptor, d->inbuf + iStart, sizeof( d->inbuf ) - 10 - iStart );
 	if ( nRead > 0 )
 	{
 	    iStart += nRead;
@@ -682,19 +672,14 @@ void read_from_buffer( DESCRIPTOR_DATA *d )
 	}
 	else
 	{
-	    if ( ++d->repeat >= 25 && d->character
-		 && d->connected == CON_PLAYING )
+	    if ( ++d->repeat >= 25 && d->character && d->connected == CON_PLAYING )
 	    {
 		log_printf( "%s input spamming!", d->host );
-		wiznet( "Spam spam spam $N spam spam spam spam spam!",
-			d->character, NULL, WIZ_SPAM, 0,
-			get_trust( d->character ) );
+		wiznet( "Spam spam spam $N spam spam spam spam spam!", d->character, NULL, WIZ_SPAM, 0, get_trust( d->character ) );
 		if ( d->incomm[0] == '!' )
-		    wiznet( "$t", d->character, d->inlast, WIZ_SPAM, 0,
-			    get_trust( d->character ) );
+		    wiznet( "$t", d->character, d->inlast, WIZ_SPAM, 0, get_trust( d->character ) );
 		else
-		    wiznet( "$t", d->character, d->incomm, WIZ_SPAM, 0,
-			    get_trust( d->character ) );
+		    wiznet( "$t", d->character, d->incomm, WIZ_SPAM, 0, get_trust( d->character ) );
 
 		d->repeat = 0;
 		/*
@@ -756,18 +741,15 @@ bool process_output( DESCRIPTOR_DATA *d, bool fPrompt )
 		percent = -1;
 
 	    if ( percent >= 100 )
-		snprintf( wound, sizeof( wound ),
-			  "is in excellent condition." );
+		snprintf( wound, sizeof( wound ), "is in excellent condition." );
 	    else if ( percent >= 90 )
 		snprintf( wound, sizeof( wound ), "has a few scratches." );
 	    else if ( percent >= 75 )
-		snprintf( wound, sizeof( wound ),
-			  "has some small wounds and bruises." );
+		snprintf( wound, sizeof( wound ), "has some small wounds and bruises." );
 	    else if ( percent >= 50 )
 		snprintf( wound, sizeof( wound ), "has quite a few wounds." );
 	    else if ( percent >= 30 )
-		snprintf( wound, sizeof( wound ),
-			  "has some big nasty wounds and scratches." );
+		snprintf( wound, sizeof( wound ), "has some big nasty wounds and scratches." );
 	    else if ( percent >= 15 )
 		snprintf( wound, sizeof( wound ), "looks pretty hurt." );
 	    else if ( percent >= 0 )
@@ -775,9 +757,7 @@ bool process_output( DESCRIPTOR_DATA *d, bool fPrompt )
 	    else
 		snprintf( wound, sizeof( wound ), "is bleeding to death." );
 
-	    snprintf( buf, sizeof( buf ), "%s %s \n\r",
-		      IS_NPC( victim ) ? victim->short_descr : victim->name,
-		      wound );
+	    snprintf( buf, sizeof( buf ), "%s %s \n\r", IS_NPC( victim ) ? victim->short_descr : victim->name, wound );
 	    buf[0] = UPPER( buf[0] );
 	    write_to_buffer( d, buf, 0 );
 	}
@@ -810,8 +790,7 @@ bool process_output( DESCRIPTOR_DATA *d, bool fPrompt )
     /*
      * Mark the end of a prompt, so that clients can tell it from other text.
      */
-    if ( fPrompt && !merc_down
-	 && ( d->showstr_point || d->connected == CON_PLAYING ) )
+    if ( fPrompt && !merc_down && ( d->showstr_point || d->connected == CON_PLAYING ) )
 	write_to_buffer( d, go_ahead_str, 0 );
 
     /*
@@ -873,11 +852,8 @@ void bust_a_prompt( CHAR_DATA *ch )
 	    for ( door = 0; door < 6; door++ )
 	    {
 		/* NOLINTNEXTLINE(clang-analyzer-core.NullDereference) */
-		if ( ( pexit = ch->in_room->exit[door] ) != NULL
-		     && pexit->u1.to_room != NULL
-		     && ( can_see_room( ch, pexit->u1.to_room )
-			  || ( IS_AFFECTED( ch, AFF_INFRARED )
-			       && !IS_AFFECTED( ch, AFF_BLIND ) ) )
+		if ( ( pexit = ch->in_room->exit[door] ) != NULL && pexit->u1.to_room != NULL
+		     && ( can_see_room( ch, pexit->u1.to_room ) || ( IS_AFFECTED( ch, AFF_INFRARED ) && !IS_AFFECTED( ch, AFF_BLIND ) ) )
 		     && !IS_SET( pexit->exit_info, EX_CLOSED ) )
 		{
 		    found = true;
@@ -896,12 +872,7 @@ void bust_a_prompt( CHAR_DATA *ch )
 	case 'V': g_string_append_printf( out, "%d", ch->max_move ); break;
 	case 'x': g_string_append_printf( out, "%d", ch->exp ); break;
 	case 'X':
-	    g_string_append_printf(
-		out, "%d",
-		IS_NPC( ch ) ? 0
-			     : ( ch->level + 1 )
-				       * exp_per_level( ch, ch->pcdata->points )
-				   - ch->exp );
+	    g_string_append_printf( out, "%d", IS_NPC( ch ) ? 0 : ( ch->level + 1 ) * exp_per_level( ch, ch->pcdata->points ) - ch->exp );
 	    break;
 	case 'g': g_string_append_printf( out, "%ld", ch->gold ); break;
 	case 's': g_string_append_printf( out, "%ld", ch->silver ); break;
@@ -909,20 +880,15 @@ void bust_a_prompt( CHAR_DATA *ch )
 	    if ( ch->level > 9 )
 		g_string_append_printf( out, "%d", ch->alignment );
 	    else
-		g_string_append_printf( out, "%s",
-					IS_GOOD( ch )	? "good"
-					: IS_EVIL( ch ) ? "evil"
-							: "neutral" );
+		g_string_append_printf( out, "%s", IS_GOOD( ch ) ? "good" : IS_EVIL( ch ) ? "evil" : "neutral" );
 	    break;
 	case 'r':
 	    if ( ch->in_room != NULL )
-		g_string_append_printf(
-		    out, "%s",
-		    ( ( !IS_NPC( ch ) && IS_SET( ch->act, PLR_HOLYLIGHT ) )
-		      || ( !IS_AFFECTED( ch, AFF_BLIND )
-			   && !room_is_dark( ch->in_room ) ) )
-			? ch->in_room->name
-			: "darkness" );
+		g_string_append_printf( out, "%s",
+					( ( !IS_NPC( ch ) && IS_SET( ch->act, PLR_HOLYLIGHT ) )
+					  || ( !IS_AFFECTED( ch, AFF_BLIND ) && !room_is_dark( ch->in_room ) ) )
+					    ? ch->in_room->name
+					    : "darkness" );
 	    else
 		g_string_append_printf( out, " " );
 	    break;
@@ -1076,11 +1042,9 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 	    return;
 	}
 
-	if ( check_ban( d->host, BAN_PERMIT )
-	     && !IS_SET( ch->act, PLR_PERMIT ) )
+	if ( check_ban( d->host, BAN_PERMIT ) && !IS_SET( ch->act, PLR_PERMIT ) )
 	{
-	    write_to_buffer( d, "Your site has been banned from this mud.\n\r",
-			     0 );
+	    write_to_buffer( d, "Your site has been banned from this mud.\n\r", 0 );
 	    close_socket( d );
 	    return;
 	}
@@ -1119,14 +1083,12 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 
 	    if ( check_ban( d->host, BAN_NEWBIES ) )
 	    {
-		write_to_buffer(
-		    d, "New players are not allowed from your site.\n\r", 0 );
+		write_to_buffer( d, "New players are not allowed from your site.\n\r", 0 );
 		close_socket( d );
 		return;
 	    }
 
-	    snprintf( buf, sizeof( buf ), "Did I get that right, %s (Y/N)? ",
-		      argument );
+	    snprintf( buf, sizeof( buf ), "Did I get that right, %s (Y/N)? ", argument );
 	    write_to_buffer( d, buf, 0 );
 	    d->connected = CON_CONFIRM_NEW_NAME;
 	    return;
@@ -1151,8 +1113,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 	if ( check_reconnect( d, ch->name, true ) )
 	    return;
 
-	snprintf( buf, sizeof( buf ), "%s@%s has connected.", ch->name,
-		  d->host );
+	snprintf( buf, sizeof( buf ), "%s@%s has connected.", ch->name, d->host );
 	log_string( buf );
 	wiznet( "$t", NULL, buf, WIZ_SITES, 0, get_trust( ch ) );
 
@@ -1181,9 +1142,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 		if ( d_old == d || d_old->character == NULL )
 		    continue;
 
-		if ( str_cmp( ch->name, d_old->original
-					    ? d_old->original->name
-					    : d_old->character->name ) )
+		if ( str_cmp( ch->name, d_old->original ? d_old->original->name : d_old->character->name ) )
 		    continue;
 
 		close_socket( d_old );
@@ -1219,9 +1178,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 	{
 	case 'y':
 	case 'Y':
-	    snprintf( buf, sizeof( buf ),
-		      "New character.\n\rGive me a password for %s: %s",
-		      ch->name, echo_off_str );
+	    snprintf( buf, sizeof( buf ), "New character.\n\rGive me a password for %s: %s", ch->name, echo_off_str );
 	    write_to_buffer( d, buf, 0 );
 	    d->connected = CON_GET_NEW_PASSWORD;
 	    break;
@@ -1243,18 +1200,14 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 
 	if ( strlen( argument ) < 5 )
 	{
-	    write_to_buffer(
-		d,
-		"Password must be at least five characters long.\n\rPassword: ",
-		0 );
+	    write_to_buffer( d, "Password must be at least five characters long.\n\rPassword: ", 0 );
 	    return;
 	}
 
 	if ( ( pwdnew = hash_password( argument ) ) == NULL )
 	{
 	    bug( "Nanny: cannot hash password.", 0 );
-	    write_to_buffer(
-		d, "New password not acceptable, try again.\n\rPassword: ", 0 );
+	    write_to_buffer( d, "New password not acceptable, try again.\n\rPassword: ", 0 );
 	    return;
 	}
 
@@ -1269,8 +1222,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 
 	if ( !check_password( argument, ch->pcdata->pwd ) )
 	{
-	    write_to_buffer( d,
-			     "Passwords don't match.\n\rRetype password: ", 0 );
+	    write_to_buffer( d, "Passwords don't match.\n\rRetype password: ", 0 );
 	    d->connected = CON_GET_NEW_PASSWORD;
 	    return;
 	}
@@ -1285,8 +1237,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 	    write_to_buffer( d, " ", 1 );
 	}
 	write_to_buffer( d, "\n\r", 0 );
-	write_to_buffer( d, "What is your race (help for more information)? ",
-			 0 );
+	write_to_buffer( d, "What is your race (help for more information)? ", 0 );
 	d->connected = CON_GET_NEW_RACE;
 	break;
 
@@ -1300,8 +1251,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 		do_function( ch, &do_help, "race help" );
 	    else
 		do_function( ch, &do_help, argument );
-	    write_to_buffer(
-		d, "What is your race (help for more information)? ", 0 );
+	    write_to_buffer( d, "What is your race (help for more information)? ", 0 );
 	    break;
 	}
 
@@ -1319,8 +1269,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 		write_to_buffer( d, " ", 1 );
 	    }
 	    write_to_buffer( d, "\n\r", 0 );
-	    write_to_buffer(
-		d, "What is your race? (help for more information) ", 0 );
+	    write_to_buffer( d, "What is your race? (help for more information) ", 0 );
 	    break;
 	}
 
@@ -1363,9 +1312,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 	    ch->sex = SEX_FEMALE;
 	    ch->pcdata->true_sex = SEX_FEMALE;
 	    break;
-	default:
-	    write_to_buffer( d, "That's not a sex.\n\rWhat IS your sex? ", 0 );
-	    return;
+	default: write_to_buffer( d, "That's not a sex.\n\rWhat IS your sex? ", 0 ); return;
 	}
 
 	strcpy( buf, "Select a class [" );
@@ -1385,8 +1332,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 
 	if ( iClass == -1 )
 	{
-	    write_to_buffer( d, "That's not a class.\n\rWhat IS your class? ",
-			     0 );
+	    write_to_buffer( d, "That's not a class.\n\rWhat IS your class? ", 0 );
 	    return;
 	}
 
@@ -1424,10 +1370,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 	group_add( ch, class_table[ch->class].base_group, false );
 	ch->pcdata->learned[gsn_recall] = 50;
 	write_to_buffer( d, "Do you wish to customize this character?\n\r", 0 );
-	write_to_buffer(
-	    d,
-	    "Customization takes time, but allows a wider range of skills and abilities.\n\r",
-	    0 );
+	write_to_buffer( d, "Customization takes time, but allows a wider range of skills and abilities.\n\r", 0 );
 	write_to_buffer( d, "Customize (Y/N)? ", 0 );
 	d->connected = CON_DEFAULT_CHOICE;
 	break;
@@ -1442,8 +1385,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 	    ch->gen_data->points_chosen = ch->pcdata->points;
 	    do_function( ch, &do_help, "group header" );
 	    list_group_costs( ch );
-	    write_to_buffer( d, "You already have the following skills:\n\r",
-			     0 );
+	    write_to_buffer( d, "You already have the following skills:\n\r", 0 );
 	    do_function( ch, &do_skills, "" );
 	    do_function( ch, &do_help, "menu choice" );
 	    d->connected = CON_GEN_GROUPS;
@@ -1452,8 +1394,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 	case 'N':
 	    group_add( ch, class_table[ch->class].default_group, true );
 	    write_to_buffer( d, "\n\r", 2 );
-	    write_to_buffer(
-		d, "Please pick a weapon from the following choices:\n\r", 0 );
+	    write_to_buffer( d, "Please pick a weapon from the following choices:\n\r", 0 );
 	    buf[0] = '\0';
 	    for ( i = 0; weapon_table[i].name != NULL; i++ )
 		if ( ch->pcdata->learned[*weapon_table[i].gsn] > 0 )
@@ -1472,11 +1413,9 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
     case CON_PICK_WEAPON:
 	write_to_buffer( d, "\n\r", 2 );
 	weapon = weapon_lookup( argument );
-	if ( weapon == -1
-	     || ch->pcdata->learned[*weapon_table[weapon].gsn] <= 0 )
+	if ( weapon == -1 || ch->pcdata->learned[*weapon_table[weapon].gsn] <= 0 )
 	{
-	    write_to_buffer(
-		d, "That's not a valid selection. Choices are:\n\r", 0 );
+	    write_to_buffer( d, "That's not a valid selection. Choices are:\n\r", 0 );
 	    buf[0] = '\0';
 	    for ( i = 0; weapon_table[i].name != NULL; i++ )
 		if ( ch->pcdata->learned[*weapon_table[i].gsn] > 0 )
@@ -1508,23 +1447,19 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 
 	    if ( ch->pcdata->points <= 40 + pc_race_table[ch->race].points )
 	    {
-		printf_to_char(
-		    ch, "You must take at least %d points of skills and groups",
-		    40 + pc_race_table[ch->race].points );
+		printf_to_char( ch, "You must take at least %d points of skills and groups", 40 + pc_race_table[ch->race].points );
 		break;
 	    }
 
 	    printf_to_char( ch, "Creation points: %d\n\r", ch->pcdata->points );
-	    snprintf( buf, sizeof( buf ), "Experience per level: %d\n\r",
-		      exp_per_level( ch, ch->gen_data->points_chosen ) );
+	    snprintf( buf, sizeof( buf ), "Experience per level: %d\n\r", exp_per_level( ch, ch->gen_data->points_chosen ) );
 	    if ( ch->pcdata->points < 40 )
 		ch->train = ( 40 - ch->pcdata->points + 1 ) / 2;
 	    free_gen_data( ch->gen_data );
 	    ch->gen_data = NULL;
 	    send_to_char( buf, ch );
 	    write_to_buffer( d, "\n\r", 2 );
-	    write_to_buffer(
-		d, "Please pick a weapon from the following choices:\n\r", 0 );
+	    write_to_buffer( d, "Please pick a weapon from the following choices:\n\r", 0 );
 	    buf[0] = '\0';
 	    for ( i = 0; weapon_table[i].name != NULL; i++ )
 		if ( ch->pcdata->learned[*weapon_table[i].gsn] > 0 )
@@ -1539,9 +1474,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 	}
 
 	if ( !parse_gen_groups( ch, argument ) )
-	    send_to_char(
-		"Choices are: list,learned,premise,add,drop,info,help, and done.\n\r",
-		ch );
+	    send_to_char( "Choices are: list,learned,premise,add,drop,info,help, and done.\n\r", ch );
 
 	do_function( ch, &do_help, "menu choice" );
 	break;
@@ -1557,13 +1490,10 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 	{
 	    write_to_buffer( d, "Warning! Null password!\n\r", 0 );
 	    write_to_buffer( d, "Please report old password with bug.\n\r", 0 );
-	    write_to_buffer(
-		d, "Type 'password null <new password>' to fix.\n\r", 0 );
+	    write_to_buffer( d, "Type 'password null <new password>' to fix.\n\r", 0 );
 	}
 
-	write_to_buffer(
-	    d, "\n\rWelcome to ROM 2.4.  Please do not feed the mobiles.\n\r",
-	    0 );
+	write_to_buffer( d, "\n\rWelcome to ROM 2.4.  Please do not feed the mobiles.\n\r", 0 );
 	ch->next = char_list;
 	char_list = ch;
 	d->connected = CON_PLAYING;
@@ -1581,9 +1511,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 	    ch->move = ch->max_move;
 	    ch->train = 3;
 	    ch->practice = 5;
-	    snprintf( buf, sizeof( buf ), "the %s",
-		      title_table[ch->class][ch->level]
-				 [ch->sex == SEX_FEMALE ? 1 : 0] );
+	    snprintf( buf, sizeof( buf ), "the %s", title_table[ch->class][ch->level][ch->sex == SEX_FEMALE ? 1 : 0] );
 	    set_title( ch, buf );
 
 	    do_function( ch, &do_outfit, "" );
@@ -1610,8 +1538,7 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 	act( "$n has entered the game.", ch, NULL, NULL, TO_ROOM );
 	do_function( ch, &do_look, "auto" );
 
-	wiznet( "$N has left real life behind.", ch, NULL, WIZ_LOGINS,
-		WIZ_SITES, get_trust( ch ) );
+	wiznet( "$N has left real life behind.", ch, NULL, WIZ_LOGINS, WIZ_SITES, get_trust( ch ) );
 
 	if ( ch->pet != NULL )
 	{
@@ -1636,8 +1563,7 @@ bool check_parse_name( char *name )
     /*
      * Reserved words.
      */
-    if ( is_exact_name(
-	     name, "all auto immortal self someone something the you loner" ) )
+    if ( is_exact_name( name, "all auto immortal self someone something the you loner" ) )
     {
 	return false;
     }
@@ -1645,8 +1571,7 @@ bool check_parse_name( char *name )
     /* check clans */
     for ( clan = 0; clan < MAX_CLAN; clan++ )
     {
-	if ( LOWER( name[0] ) == LOWER( clan_table[clan].name[0] )
-	     && !str_cmp( name, clan_table[clan].name ) )
+	if ( LOWER( name[0] ) == LOWER( clan_table[clan].name[0] ) && !str_cmp( name, clan_table[clan].name ) )
 	    return false;
     }
 
@@ -1692,8 +1617,7 @@ bool check_parse_name( char *name )
 	if ( fIll )
 	    return false;
 
-	if ( cleancaps
-	     || ( total_caps > ( strlen( name ) ) / 2 && strlen( name ) < 3 ) )
+	if ( cleancaps || ( total_caps > ( strlen( name ) ) / 2 && strlen( name ) < 3 ) )
 	    return false;
     }
 
@@ -1727,8 +1651,7 @@ bool check_reconnect( DESCRIPTOR_DATA *d, char *name, bool fConn )
 
     for ( ch = char_list; ch != NULL; ch = ch->next )
     {
-	if ( !IS_NPC( ch ) && ( !fConn || ch->desc == NULL )
-	     && !str_cmp( d->character->name, ch->name ) )
+	if ( !IS_NPC( ch ) && ( !fConn || ch->desc == NULL ) && !str_cmp( d->character->name, ch->name ) )
 	{
 	    if ( fConn == false )
 	    {
@@ -1741,13 +1664,11 @@ bool check_reconnect( DESCRIPTOR_DATA *d, char *name, bool fConn )
 		d->character = ch;
 		ch->desc = d;
 		ch->timer = 0;
-		send_to_char(
-		    "Reconnecting. Type replay to see missed tells.\n\r", ch );
+		send_to_char( "Reconnecting. Type replay to see missed tells.\n\r", ch );
 		act( "$n has reconnected.", ch, NULL, NULL, TO_ROOM );
 
 		log_printf( "%s@%s reconnected.", ch->name, d->host );
-		wiznet( "$N groks the fullness of $S link.", ch, NULL,
-			WIZ_LINKS, 0, 0 );
+		wiznet( "$N groks the fullness of $S link.", ch, NULL, WIZ_LINKS, 0, 0 );
 		d->connected = CON_PLAYING;
 	    }
 	    return true;
@@ -1766,11 +1687,8 @@ bool check_playing( DESCRIPTOR_DATA *d, char *name )
 
     for ( dold = descriptor_list; dold; dold = dold->next )
     {
-	if ( dold != d && dold->character != NULL
-	     && dold->connected != CON_GET_NAME
-	     && dold->connected != CON_GET_OLD_PASSWORD
-	     && !str_cmp( name, dold->original ? dold->original->name
-					       : dold->character->name ) )
+	if ( dold != d && dold->character != NULL && dold->connected != CON_GET_NAME && dold->connected != CON_GET_OLD_PASSWORD
+	     && !str_cmp( name, dold->original ? dold->original->name : dold->character->name ) )
 	{
 	    write_to_buffer( d, "That character is already playing.\n\r", 0 );
 	    write_to_buffer( d, "Do you wish to connect anyway (Y/N)?", 0 );
@@ -1784,8 +1702,7 @@ bool check_playing( DESCRIPTOR_DATA *d, char *name )
 
 void stop_idling( CHAR_DATA *ch )
 {
-    if ( ch == NULL || ch->desc == NULL || ch->desc->connected != CON_PLAYING
-	 || ch->was_in_room == NULL
+    if ( ch == NULL || ch->desc == NULL || ch->desc->connected != CON_PLAYING || ch->was_in_room == NULL
 	 || ch->in_room != get_room_index( ROOM_VNUM_LIMBO ) )
 	return;
 
@@ -1905,8 +1822,7 @@ void show_string( struct descriptor_data *d, char *input )
     }
 }
 
-void act_new( const char *format, CHAR_DATA *ch, const void *arg1,
-	      const void *arg2, int type, int min_pos )
+void act_new( const char *format, CHAR_DATA *ch, const void *arg1, const void *arg2, int type, int min_pos )
 {
     /* clang-format off */
     static char * const he_she  [] = { "it",  "he",  "she" };
@@ -1999,16 +1915,9 @@ void act_new( const char *format, CHAR_DATA *ch, const void *arg1,
 		case 's': i = his_her[URANGE( 0, ch->sex, 2 )]; break;
 		case 'S': i = his_her[URANGE( 0, vch->sex, 2 )]; break;
 
-		case 'p':
-		    i = obj1 != NULL && can_see_obj( to, obj1 )
-			    ? obj1->short_descr
-			    : "something";
-		    break;
+		case 'p': i = obj1 != NULL && can_see_obj( to, obj1 ) ? obj1->short_descr : "something"; break;
 
-		case 'P':
-		    i = can_see_obj( to, obj2 ) ? obj2->short_descr
-						: "something";
-		    break;
+		case 'P': i = can_see_obj( to, obj2 ) ? obj2->short_descr : "something"; break;
 
 		case 'd':
 		    if ( arg2 == NULL || ( (char *) arg2 )[0] == '\0' )

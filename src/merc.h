@@ -63,8 +63,7 @@ typedef struct weather_data WEATHER_DATA;
  */
 typedef void DO_FUN( CHAR_DATA *ch, char *argument );
 typedef bool SPEC_FUN( CHAR_DATA *ch );
-typedef void SPELL_FUN( int sn, int level, CHAR_DATA *ch, void *vo,
-			int target );
+typedef void SPELL_FUN( int sn, int level, CHAR_DATA *ch, void *vo, int target );
 
 /*
  * String and memory management parameters.
@@ -1835,8 +1834,7 @@ bool can_loot( CHAR_DATA *ch, OBJ_DATA *obj );
 void get_obj( CHAR_DATA *ch, OBJ_DATA *obj, OBJ_DATA *container );
 
 /* act_wiz.c */
-void wiznet( char *string, CHAR_DATA *ch, const void *arg1, long flag,
-	     long flag_skip, int min_level );
+void wiznet( char *string, CHAR_DATA *ch, const void *arg1, long flag, long flag_skip, int min_level );
 bool check_ban( char *site, int type );
 
 /* comm.c */
@@ -1844,11 +1842,9 @@ void show_string( struct descriptor_data *d, char *input );
 void close_socket( DESCRIPTOR_DATA *dclose );
 void write_to_buffer( DESCRIPTOR_DATA *d, const char *txt, int length );
 void send_to_char( const char *txt, CHAR_DATA *ch );
-void printf_to_char( CHAR_DATA *ch, const char *format, ... )
-    G_GNUC_PRINTF( 2, 3 );
+void printf_to_char( CHAR_DATA *ch, const char *format, ... ) G_GNUC_PRINTF( 2, 3 );
 void page_to_char( const char *txt, CHAR_DATA *ch );
-void act_new( const char *format, CHAR_DATA *ch, const void *arg1,
-	      const void *arg2, int type, int min_pos );
+void act_new( const char *format, CHAR_DATA *ch, const void *arg1, const void *arg2, int type, int min_pos );
 const char *hash_password( const char *password );
 bool check_password( const char *password, const char *hash );
 
@@ -1901,8 +1897,7 @@ bool is_safe( CHAR_DATA *ch, CHAR_DATA *victim );
 bool is_safe_spell( CHAR_DATA *ch, CHAR_DATA *victim, bool area );
 void violence_update( void );
 void multi_hit( CHAR_DATA *ch, CHAR_DATA *victim, int dt );
-bool damage( CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int class,
-	     bool show );
+bool damage( CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int class, bool show );
 void update_pos( CHAR_DATA *victim );
 void stop_fighting( CHAR_DATA *ch, bool fBoth );
 void check_killer( CHAR_DATA *ch, CHAR_DATA *victim );
@@ -2010,8 +2005,7 @@ int skill_lookup( const char *name );
 bool saves_spell( int level, CHAR_DATA *victim, int dam_type );
 bool saves_dispel( int dis_level, int spell_level, int duration );
 bool check_dispel( int dis_level, CHAR_DATA *victim, int sn );
-void obj_cast_spell( int sn, int level, CHAR_DATA *ch, CHAR_DATA *victim,
-		     OBJ_DATA *obj );
+void obj_cast_spell( int sn, int level, CHAR_DATA *ch, CHAR_DATA *victim, OBJ_DATA *obj );
 
 /* save.c */
 bool save_char_obj( CHAR_DATA *ch );

@@ -34,8 +34,7 @@ int flag_lookup( const char *name, const struct flag_type *flag_table )
 
     for ( flag = 0; flag_table[flag].name != NULL; flag++ )
     {
-	if ( LOWER( name[0] ) == LOWER( flag_table[flag].name[0] )
-	     && !str_prefix( name, flag_table[flag].name ) )
+	if ( LOWER( name[0] ) == LOWER( flag_table[flag].name[0] ) && !str_prefix( name, flag_table[flag].name ) )
 	    return flag_table[flag].bit;
     }
 
@@ -48,8 +47,7 @@ int clan_lookup( const char *name )
 
     for ( clan = 0; clan < MAX_CLAN; clan++ )
     {
-	if ( LOWER( name[0] ) == LOWER( clan_table[clan].name[0] )
-	     && !str_prefix( name, clan_table[clan].name ) )
+	if ( LOWER( name[0] ) == LOWER( clan_table[clan].name[0] ) && !str_prefix( name, clan_table[clan].name ) )
 	    return clan;
     }
 
@@ -62,8 +60,7 @@ int position_lookup( const char *name )
 
     for ( pos = 0; position_table[pos].name != NULL; pos++ )
     {
-	if ( LOWER( name[0] ) == LOWER( position_table[pos].name[0] )
-	     && !str_prefix( name, position_table[pos].name ) )
+	if ( LOWER( name[0] ) == LOWER( position_table[pos].name[0] ) && !str_prefix( name, position_table[pos].name ) )
 	    return pos;
     }
 
@@ -76,8 +73,7 @@ int sex_lookup( const char *name )
 
     for ( sex = 0; sex_table[sex].name != NULL; sex++ )
     {
-	if ( LOWER( name[0] ) == LOWER( sex_table[sex].name[0] )
-	     && !str_prefix( name, sex_table[sex].name ) )
+	if ( LOWER( name[0] ) == LOWER( sex_table[sex].name[0] ) && !str_prefix( name, sex_table[sex].name ) )
 	    return sex;
     }
 
@@ -90,8 +86,7 @@ int size_lookup( const char *name )
 
     for ( size = 0; size_table[size].name != NULL; size++ )
     {
-	if ( LOWER( name[0] ) == LOWER( size_table[size].name[0] )
-	     && !str_prefix( name, size_table[size].name ) )
+	if ( LOWER( name[0] ) == LOWER( size_table[size].name[0] ) && !str_prefix( name, size_table[size].name ) )
 	    return size;
     }
 

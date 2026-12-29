@@ -38,12 +38,9 @@ ROOM_INDEX_DATA *get_random_room( CHAR_DATA *ch )
     {
 	room = get_room_index( number_range( 0, 65535 ) );
 	if ( room != NULL )
-	    if ( can_see_room( ch, room ) && !room_is_private( room )
-		 && !IS_SET( room->room_flags, ROOM_PRIVATE )
-		 && !IS_SET( room->room_flags, ROOM_SOLITARY )
-		 && !IS_SET( room->room_flags, ROOM_SAFE )
-		 && ( IS_NPC( ch ) || IS_SET( ch->act, ACT_AGGRESSIVE )
-		      || !IS_SET( room->room_flags, ROOM_LAW ) ) )
+	    if ( can_see_room( ch, room ) && !room_is_private( room ) && !IS_SET( room->room_flags, ROOM_PRIVATE )
+		 && !IS_SET( room->room_flags, ROOM_SOLITARY ) && !IS_SET( room->room_flags, ROOM_SAFE )
+		 && ( IS_NPC( ch ) || IS_SET( ch->act, ACT_AGGRESSIVE ) || !IS_SET( room->room_flags, ROOM_LAW ) ) )
 		break;
     }
 
@@ -75,18 +72,14 @@ void do_enter( CHAR_DATA *ch, char *argument )
 	    return;
 	}
 
-	if ( portal->item_type != ITEM_PORTAL
-	     || ( IS_SET( portal->value[1], EX_CLOSED )
-		  && !IS_TRUSTED( ch, ANGEL ) ) )
+	if ( portal->item_type != ITEM_PORTAL || ( IS_SET( portal->value[1], EX_CLOSED ) && !IS_TRUSTED( ch, ANGEL ) ) )
 	{
 	    send_to_char( "You can't seem to find a way in.\n\r", ch );
 	    return;
 	}
 
-	if ( !IS_TRUSTED( ch, ANGEL )
-	     && !IS_SET( portal->value[2], GATE_NOCURSE )
-	     && ( IS_AFFECTED( ch, AFF_CURSE )
-		  || IS_SET( old_room->room_flags, ROOM_NO_RECALL ) ) )
+	if ( !IS_TRUSTED( ch, ANGEL ) && !IS_SET( portal->value[2], GATE_NOCURSE )
+	     && ( IS_AFFECTED( ch, AFF_CURSE ) || IS_SET( old_room->room_flags, ROOM_NO_RECALL ) ) )
 	{
 	    send_to_char( "Something prevents you from leaving...\n\r", ch );
 	    return;
@@ -97,23 +90,19 @@ void do_enter( CHAR_DATA *ch, char *argument )
 	    location = get_random_room( ch );
 	    portal->value[3] = location->vnum; /* for record keeping :) */
 	}
-	else if ( IS_SET( portal->value[2], GATE_BUGGY )
-		  && ( number_percent() < 5 ) )
+	else if ( IS_SET( portal->value[2], GATE_BUGGY ) && ( number_percent() < 5 ) )
 	    location = get_random_room( ch );
 	else
 	    location = get_room_index( portal->value[3] );
 
-	if ( location == NULL || location == old_room
-	     || !can_see_room( ch, location )
-	     || ( room_is_private( location )
-		  && !IS_TRUSTED( ch, IMPLEMENTOR ) ) )
+	if ( location == NULL || location == old_room || !can_see_room( ch, location )
+	     || ( room_is_private( location ) && !IS_TRUSTED( ch, IMPLEMENTOR ) ) )
 	{
 	    act( "$p doesn't seem to go anywhere.", ch, portal, NULL, TO_CHAR );
 	    return;
 	}
 
-	if ( IS_NPC( ch ) && IS_SET( ch->act, ACT_AGGRESSIVE )
-	     && IS_SET( location->room_flags, ROOM_LAW ) )
+	if ( IS_NPC( ch ) && IS_SET( ch->act, ACT_AGGRESSIVE ) && IS_SET( location->room_flags, ROOM_LAW ) )
 	{
 	    send_to_char( "Something prevents you from leaving...\n\r", ch );
 	    return;
@@ -124,8 +113,7 @@ void do_enter( CHAR_DATA *ch, char *argument )
 	if ( IS_SET( portal->value[2], GATE_NORMAL_EXIT ) )
 	    act( "You enter $p.", ch, portal, NULL, TO_CHAR );
 	else
-	    act( "You walk through $p and find yourself somewhere else...", ch,
-		 portal, NULL, TO_CHAR );
+	    act( "You walk through $p and find yourself somewhere else...", ch, portal, NULL, TO_CHAR );
 
 	char_from_room( ch );
 	char_to_room( ch, location );
@@ -163,21 +151,16 @@ void do_enter( CHAR_DATA *ch, char *argument )
 		/* no following through dead portals */
 		continue;
 
-	    if ( fch->master == ch && IS_AFFECTED( fch, AFF_CHARM )
-		 && fch->position < POS_STANDING )
+	    if ( fch->master == ch && IS_AFFECTED( fch, AFF_CHARM ) && fch->position < POS_STANDING )
 		do_function( fch, &do_stand, "" );
 
 	    if ( fch->master == ch && fch->position == POS_STANDING )
 	    {
 
-		if ( IS_SET( ch->in_room->room_flags, ROOM_LAW )
-		     && ( IS_NPC( fch )
-			  && IS_SET( fch->act, ACT_AGGRESSIVE ) ) )
+		if ( IS_SET( ch->in_room->room_flags, ROOM_LAW ) && ( IS_NPC( fch ) && IS_SET( fch->act, ACT_AGGRESSIVE ) ) )
 		{
-		    act( "You can't bring $N into the city.", ch, NULL, fch,
-			 TO_CHAR );
-		    act( "You aren't allowed in the city.", fch, NULL, NULL,
-			 TO_CHAR );
+		    act( "You can't bring $N into the city.", ch, NULL, fch, TO_CHAR );
+		    act( "You aren't allowed in the city.", fch, NULL, NULL, TO_CHAR );
 		    continue;
 		}
 
@@ -193,10 +176,8 @@ void do_enter( CHAR_DATA *ch, char *argument )
 		act( "$p fades out of existence.", ch, portal, NULL, TO_ROOM );
 	    else if ( old_room->people != NULL )
 	    {
-		act( "$p fades out of existence.", old_room->people, portal,
-		     NULL, TO_CHAR );
-		act( "$p fades out of existence.", old_room->people, portal,
-		     NULL, TO_ROOM );
+		act( "$p fades out of existence.", old_room->people, portal, NULL, TO_CHAR );
+		act( "$p fades out of existence.", old_room->people, portal, NULL, TO_ROOM );
 	    }
 	    extract_obj( portal );
 	}

@@ -400,9 +400,7 @@ void interpret( CHAR_DATA *ch, char *argument )
     trust = get_trust( ch );
     for ( cmd = 0; cmd_table[cmd].name[0] != '\0'; cmd++ )
     {
-	if ( command[0] == cmd_table[cmd].name[0]
-	     && !str_prefix( command, cmd_table[cmd].name )
-	     && cmd_table[cmd].level <= trust )
+	if ( command[0] == cmd_table[cmd].name[0] && !str_prefix( command, cmd_table[cmd].name ) && cmd_table[cmd].level <= trust )
 	{
 	    found = true;
 	    break;
@@ -415,8 +413,7 @@ void interpret( CHAR_DATA *ch, char *argument )
     if ( cmd_table[cmd].log == LOG_NEVER )
 	strcpy( logline, "" );
 
-    if ( ( !IS_NPC( ch ) && IS_SET( ch->act, PLR_LOG ) ) || fLogAll
-	 || cmd_table[cmd].log == LOG_ALWAYS )
+    if ( ( !IS_NPC( ch ) && IS_SET( ch->act, PLR_LOG ) ) || fLogAll || cmd_table[cmd].log == LOG_ALWAYS )
     {
 	char *entry = g_strdup_printf( "Log %s: %s", ch->name, logline );
 
@@ -449,34 +446,20 @@ void interpret( CHAR_DATA *ch, char *argument )
     {
 	switch ( ch->position )
 	{
-	case POS_DEAD:
-	    send_to_char( "Lie still; you are DEAD.\n\r", ch );
-	    break;
+	case POS_DEAD: send_to_char( "Lie still; you are DEAD.\n\r", ch ); break;
 
 	case POS_MORTAL:
-	case POS_INCAP:
-	    send_to_char( "You are hurt far too bad for that.\n\r", ch );
-	    break;
+	case POS_INCAP:	 send_to_char( "You are hurt far too bad for that.\n\r", ch ); break;
 
-	case POS_STUNNED:
-	    send_to_char( "You are too stunned to do that.\n\r", ch );
-	    break;
+	case POS_STUNNED: send_to_char( "You are too stunned to do that.\n\r", ch ); break;
 
-	case POS_SLEEPING:
-	    send_to_char( "In your dreams, or what?\n\r", ch );
-	    break;
+	case POS_SLEEPING: send_to_char( "In your dreams, or what?\n\r", ch ); break;
 
-	case POS_RESTING:
-	    send_to_char( "Nah... You feel too relaxed...\n\r", ch );
-	    break;
+	case POS_RESTING: send_to_char( "Nah... You feel too relaxed...\n\r", ch ); break;
 
-	case POS_SITTING:
-	    send_to_char( "Better stand up first.\n\r", ch );
-	    break;
+	case POS_SITTING: send_to_char( "Better stand up first.\n\r", ch ); break;
 
-	case POS_FIGHTING:
-	    send_to_char( "No way!  You are still fighting!\n\r", ch );
-	    break;
+	case POS_FIGHTING: send_to_char( "No way!  You are still fighting!\n\r", ch ); break;
 	}
 	return;
     }
@@ -514,8 +497,7 @@ bool check_social( CHAR_DATA *ch, char *command, char *argument )
     found = false;
     for ( cmd = 0; social_table[cmd].name[0] != '\0'; cmd++ )
     {
-	if ( command[0] == social_table[cmd].name[0]
-	     && !str_prefix( command, social_table[cmd].name ) )
+	if ( command[0] == social_table[cmd].name[0] && !str_prefix( command, social_table[cmd].name ) )
 	{
 	    found = true;
 	    break;
@@ -533,18 +515,12 @@ bool check_social( CHAR_DATA *ch, char *command, char *argument )
 
     switch ( ch->position )
     {
-    case POS_DEAD:
-	send_to_char( "Lie still; you are DEAD.\n\r", ch );
-	return true;
+    case POS_DEAD: send_to_char( "Lie still; you are DEAD.\n\r", ch ); return true;
 
     case POS_INCAP:
-    case POS_MORTAL:
-	send_to_char( "You are hurt far too bad for that.\n\r", ch );
-	return true;
+    case POS_MORTAL: send_to_char( "You are hurt far too bad for that.\n\r", ch ); return true;
 
-    case POS_STUNNED:
-	send_to_char( "You are too stunned to do that.\n\r", ch );
-	return true;
+    case POS_STUNNED: send_to_char( "You are too stunned to do that.\n\r", ch ); return true;
 
     case POS_SLEEPING:
 	/*
@@ -579,9 +555,7 @@ bool check_social( CHAR_DATA *ch, char *command, char *argument )
 	act( social_table[cmd].char_found, ch, NULL, victim, TO_CHAR );
 	act( social_table[cmd].vict_found, ch, NULL, victim, TO_VICT );
 
-	if ( !IS_NPC( ch ) && IS_NPC( victim )
-	     && !IS_AFFECTED( victim, AFF_CHARM ) && IS_AWAKE( victim )
-	     && victim->desc == NULL )
+	if ( !IS_NPC( ch ) && IS_NPC( victim ) && !IS_AFFECTED( victim, AFF_CHARM ) && IS_AWAKE( victim ) && victim->desc == NULL )
 	{
 	    switch ( number_bits( 4 ) )
 	    {
@@ -595,8 +569,7 @@ bool check_social( CHAR_DATA *ch, char *command, char *argument )
 	    case 6:
 	    case 7:
 	    case 8:
-		act( social_table[cmd].others_found, victim, NULL, ch,
-		     TO_NOTVICT );
+		act( social_table[cmd].others_found, victim, NULL, ch, TO_NOTVICT );
 		act( social_table[cmd].char_found, victim, NULL, ch, TO_CHAR );
 		act( social_table[cmd].vict_found, victim, NULL, ch, TO_VICT );
 		break;
@@ -730,8 +703,7 @@ void do_commands( CHAR_DATA *ch, char *argument )
     col = 0;
     for ( cmd = 0; cmd_table[cmd].name[0] != '\0'; cmd++ )
     {
-	if ( cmd_table[cmd].level < LEVEL_HERO
-	     && cmd_table[cmd].level <= get_trust( ch ) && cmd_table[cmd].show )
+	if ( cmd_table[cmd].level < LEVEL_HERO && cmd_table[cmd].level <= get_trust( ch ) && cmd_table[cmd].show )
 	{
 	    printf_to_char( ch, "%-12s", cmd_table[cmd].name );
 	    if ( ++col % 6 == 0 )
@@ -752,8 +724,7 @@ void do_wizhelp( CHAR_DATA *ch, char *argument )
     col = 0;
     for ( cmd = 0; cmd_table[cmd].name[0] != '\0'; cmd++ )
     {
-	if ( cmd_table[cmd].level >= LEVEL_HERO
-	     && cmd_table[cmd].level <= get_trust( ch ) && cmd_table[cmd].show )
+	if ( cmd_table[cmd].level >= LEVEL_HERO && cmd_table[cmd].level <= get_trust( ch ) && cmd_table[cmd].show )
 	{
 	    printf_to_char( ch, "%-12s", cmd_table[cmd].name );
 	    if ( ++col % 6 == 0 )

@@ -49,8 +49,7 @@ void song_update( void )
 
     if ( channel_songs[1] > -1 )
     {
-	if ( channel_songs[0] >= MAX_LINES
-	     || channel_songs[0] >= song_table[channel_songs[1]].lines )
+	if ( channel_songs[0] >= MAX_LINES || channel_songs[0] >= song_table[channel_songs[1]].lines )
 	{
 	    channel_songs[0] = -1;
 
@@ -63,16 +62,12 @@ void song_update( void )
 	{
 	    if ( channel_songs[0] < 0 )
 	    {
-		sprintf( buf, "Music: %s, %s",
-			 song_table[channel_songs[1]].group,
-			 song_table[channel_songs[1]].name );
+		sprintf( buf, "Music: %s, %s", song_table[channel_songs[1]].group, song_table[channel_songs[1]].name );
 		channel_songs[0] = 0;
 	    }
 	    else
 	    {
-		sprintf(
-		    buf, "Music: '%s'",
-		    song_table[channel_songs[1]].lyrics[channel_songs[0]] );
+		sprintf( buf, "Music: '%s'", song_table[channel_songs[1]].lyrics[channel_songs[0]] );
 		channel_songs[0]++;
 	    }
 
@@ -80,11 +75,8 @@ void song_update( void )
 	    {
 		victim = d->original ? d->original : d->character;
 
-		if ( d->connected == CON_PLAYING
-		     && !IS_SET( victim->comm, COMM_NOMUSIC )
-		     && !IS_SET( victim->comm, COMM_QUIET ) )
-		    act_new( "$t", d->character, buf, NULL, TO_CHAR,
-			     POS_SLEEPING );
+		if ( d->connected == CON_PLAYING && !IS_SET( victim->comm, COMM_NOMUSIC ) && !IS_SET( victim->comm, COMM_QUIET ) )
+		    act_new( "$t", d->character, buf, NULL, TO_CHAR, POS_SLEEPING );
 	    }
 	}
     }
@@ -112,9 +104,7 @@ void song_update( void )
 
 	if ( obj->value[0] < 0 )
 	{
-	    sprintf( buf, "$p starts playing %s, %s.",
-		     song_table[obj->value[1]].group,
-		     song_table[obj->value[1]].name );
+	    sprintf( buf, "$p starts playing %s, %s.", song_table[obj->value[1]].group, song_table[obj->value[1]].name );
 	    if ( room->people != NULL )
 		act( buf, room->people, obj, NULL, TO_ALL );
 	    obj->value[0] = 0;
@@ -122,8 +112,7 @@ void song_update( void )
 	}
 	else
 	{
-	    if ( obj->value[0] >= MAX_LINES
-		 || obj->value[0] >= song_table[obj->value[1]].lines )
+	    if ( obj->value[0] >= MAX_LINES || obj->value[0] >= song_table[obj->value[1]].lines )
 	    {
 
 		obj->value[0] = -1;
@@ -214,8 +203,7 @@ void do_play( CHAR_DATA *ch, char *argument )
 
     str = one_argument( argument, arg );
 
-    for ( juke = ch->in_room->contents; juke != NULL;
-	  juke = juke->next_content )
+    for ( juke = ch->in_room->contents; juke != NULL; juke = juke->next_content )
 	if ( juke->item_type == ITEM_JUKEBOX && can_see_obj( ch, juke ) )
 	    break;
 
@@ -248,8 +236,7 @@ void do_play( CHAR_DATA *ch, char *argument )
 	if ( argument[0] != '\0' )
 	    match = true;
 
-	sprintf( buf, "%s has the following songs available:\n\r",
-		 juke->short_descr );
+	sprintf( buf, "%s has the following songs available:\n\r", juke->short_descr );
 	g_string_append( buffer, capitalize( buf ) );
 
 	for ( i = 0; i < MAX_SONGS; i++ )
@@ -257,13 +244,9 @@ void do_play( CHAR_DATA *ch, char *argument )
 	    if ( song_table[i].name == NULL )
 		break;
 
-	    if ( artist
-		 && ( !match || !str_prefix( argument, song_table[i].group ) ) )
-		sprintf( buf, "%-39s %-39s\n\r", song_table[i].group,
-			 song_table[i].name );
-	    else if ( !artist
-		      && ( !match
-			   || !str_prefix( argument, song_table[i].name ) ) )
+	    if ( artist && ( !match || !str_prefix( argument, song_table[i].group ) ) )
+		sprintf( buf, "%-39s %-39s\n\r", song_table[i].group, song_table[i].name );
+	    else if ( !artist && ( !match || !str_prefix( argument, song_table[i].name ) ) )
 		sprintf( buf, "%-35s ", song_table[i].name );
 	    else
 		continue;
@@ -291,8 +274,7 @@ void do_play( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if ( ( global && channel_songs[MAX_GLOBAL] > -1 )
-	 || ( !global && juke->value[4] > -1 ) )
+    if ( ( global && channel_songs[MAX_GLOBAL] > -1 ) || ( !global && juke->value[4] > -1 ) )
     {
 	send_to_char( "The jukebox is full up right now.\n\r", ch );
 	return;

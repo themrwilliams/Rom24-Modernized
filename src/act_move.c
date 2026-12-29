@@ -69,25 +69,20 @@ void move_char( CHAR_DATA *ch, int door, bool follow )
     }
 
     in_room = ch->in_room;
-    if ( ( pexit = in_room->exit[door] ) == NULL
-	 || ( to_room = pexit->u1.to_room ) == NULL
-	 || !can_see_room( ch, pexit->u1.to_room ) )
+    if ( ( pexit = in_room->exit[door] ) == NULL || ( to_room = pexit->u1.to_room ) == NULL || !can_see_room( ch, pexit->u1.to_room ) )
     {
 	send_to_char( "Alas, you cannot go that way.\n\r", ch );
 	return;
     }
 
-    if ( IS_SET( pexit->exit_info, EX_CLOSED )
-	 && ( !IS_AFFECTED( ch, AFF_PASS_DOOR )
-	      || IS_SET( pexit->exit_info, EX_NOPASS ) )
+    if ( IS_SET( pexit->exit_info, EX_CLOSED ) && ( !IS_AFFECTED( ch, AFF_PASS_DOOR ) || IS_SET( pexit->exit_info, EX_NOPASS ) )
 	 && !IS_TRUSTED( ch, ANGEL ) )
     {
 	act( "The $d is closed.", ch, NULL, pexit->keyword, TO_CHAR );
 	return;
     }
 
-    if ( IS_AFFECTED( ch, AFF_CHARM ) && ch->master != NULL
-	 && in_room == ch->master->in_room )
+    if ( IS_AFFECTED( ch, AFF_CHARM ) && ch->master != NULL && in_room == ch->master->in_room )
     {
 	send_to_char( "What?  And leave your beloved master?\n\r", ch );
 	return;
@@ -108,8 +103,7 @@ void move_char( CHAR_DATA *ch, int door, bool follow )
 	{
 	    for ( iGuild = 0; iGuild < MAX_GUILD; iGuild++ )
 	    {
-		if ( iClass != ch->class
-		     && to_room->vnum == class_table[iClass].guild[iGuild] )
+		if ( iClass != ch->class && to_room->vnum == class_table[iClass].guild[iGuild] )
 		{
 		    send_to_char( "You aren't allowed in there.\n\r", ch );
 		    return;
@@ -117,8 +111,7 @@ void move_char( CHAR_DATA *ch, int door, bool follow )
 	    }
 	}
 
-	if ( in_room->sector_type == SECT_AIR
-	     || to_room->sector_type == SECT_AIR )
+	if ( in_room->sector_type == SECT_AIR || to_room->sector_type == SECT_AIR )
 	{
 	    if ( !IS_AFFECTED( ch, AFF_FLYING ) && !IS_IMMORTAL( ch ) )
 	    {
@@ -127,9 +120,7 @@ void move_char( CHAR_DATA *ch, int door, bool follow )
 	    }
 	}
 
-	if ( ( in_room->sector_type == SECT_WATER_NOSWIM
-	       || to_room->sector_type == SECT_WATER_NOSWIM )
-	     && !IS_AFFECTED( ch, AFF_FLYING ) )
+	if ( ( in_room->sector_type == SECT_WATER_NOSWIM || to_room->sector_type == SECT_WATER_NOSWIM ) && !IS_AFFECTED( ch, AFF_FLYING ) )
 	{
 	    OBJ_DATA *obj;
 	    bool found;
@@ -157,8 +148,8 @@ void move_char( CHAR_DATA *ch, int door, bool follow )
 	    }
 	}
 
-	move = movement_loss[URANGE( 0, in_room->sector_type, SECT_MAX - 1 )]
-	       + movement_loss[URANGE( 0, to_room->sector_type, SECT_MAX - 1 )];
+	move =
+	    movement_loss[URANGE( 0, in_room->sector_type, SECT_MAX - 1 )] + movement_loss[URANGE( 0, to_room->sector_type, SECT_MAX - 1 )];
 
 	move /= 2; /* i.e. the average */
 
@@ -196,21 +187,16 @@ void move_char( CHAR_DATA *ch, int door, bool follow )
     {
 	fch_next = fch->next_in_room;
 
-	if ( fch->master == ch && IS_AFFECTED( fch, AFF_CHARM )
-	     && fch->position < POS_STANDING )
+	if ( fch->master == ch && IS_AFFECTED( fch, AFF_CHARM ) && fch->position < POS_STANDING )
 	    do_function( fch, &do_stand, "" );
 
-	if ( fch->master == ch && fch->position == POS_STANDING
-	     && can_see_room( fch, to_room ) )
+	if ( fch->master == ch && fch->position == POS_STANDING && can_see_room( fch, to_room ) )
 	{
 
-	    if ( IS_SET( ch->in_room->room_flags, ROOM_LAW )
-		 && ( IS_NPC( fch ) && IS_SET( fch->act, ACT_AGGRESSIVE ) ) )
+	    if ( IS_SET( ch->in_room->room_flags, ROOM_LAW ) && ( IS_NPC( fch ) && IS_SET( fch->act, ACT_AGGRESSIVE ) ) )
 	    {
-		act( "You can't bring $N into the city.", ch, NULL, fch,
-		     TO_CHAR );
-		act( "You aren't allowed in the city.", fch, NULL, NULL,
-		     TO_CHAR );
+		act( "You can't bring $N into the city.", ch, NULL, fch, TO_CHAR );
+		act( "You aren't allowed in the city.", fch, NULL, NULL, TO_CHAR );
 		continue;
 	    }
 
@@ -279,9 +265,8 @@ int find_door( CHAR_DATA *ch, char *arg )
     {
 	for ( door = 0; door <= 5; door++ )
 	{
-	    if ( ( pexit = ch->in_room->exit[door] ) != NULL
-		 && IS_SET( pexit->exit_info, EX_ISDOOR )
-		 && pexit->keyword != NULL && is_name( arg, pexit->keyword ) )
+	    if ( ( pexit = ch->in_room->exit[door] ) != NULL && IS_SET( pexit->exit_info, EX_ISDOOR ) && pexit->keyword != NULL
+		 && is_name( arg, pexit->keyword ) )
 		return door;
 	}
 	act( "I see no $T here.", ch, NULL, arg, TO_CHAR );
@@ -398,8 +383,7 @@ void do_open( CHAR_DATA *ch, char *argument )
 	send_to_char( "Ok.\n\r", ch );
 
 	/* open the other side */
-	if ( ( to_room = pexit->u1.to_room ) != NULL
-	     && ( pexit_rev = to_room->exit[rev_dir[door]] ) != NULL
+	if ( ( to_room = pexit->u1.to_room ) != NULL && ( pexit_rev = to_room->exit[rev_dir[door]] ) != NULL
 	     && pexit_rev->u1.to_room == ch->in_room )
 	{
 	    CHAR_DATA *rch;
@@ -433,8 +417,7 @@ void do_close( CHAR_DATA *ch, char *argument )
 	if ( obj->item_type == ITEM_PORTAL )
 	{
 
-	    if ( !IS_SET( obj->value[1], EX_ISDOOR )
-		 || IS_SET( obj->value[1], EX_NOCLOSE ) )
+	    if ( !IS_SET( obj->value[1], EX_ISDOOR ) || IS_SET( obj->value[1], EX_NOCLOSE ) )
 	    {
 		send_to_char( "You can't do that.\n\r", ch );
 		return;
@@ -494,8 +477,7 @@ void do_close( CHAR_DATA *ch, char *argument )
 	send_to_char( "Ok.\n\r", ch );
 
 	/* close the other side */
-	if ( ( to_room = pexit->u1.to_room ) != NULL
-	     && ( pexit_rev = to_room->exit[rev_dir[door]] ) != 0
+	if ( ( to_room = pexit->u1.to_room ) != NULL && ( pexit_rev = to_room->exit[rev_dir[door]] ) != 0
 	     && pexit_rev->u1.to_room == ch->in_room )
 	{
 	    CHAR_DATA *rch;
@@ -541,8 +523,7 @@ void do_lock( CHAR_DATA *ch, char *argument )
 	/* portal stuff */
 	if ( obj->item_type == ITEM_PORTAL )
 	{
-	    if ( !IS_SET( obj->value[1], EX_ISDOOR )
-		 || IS_SET( obj->value[1], EX_NOCLOSE ) )
+	    if ( !IS_SET( obj->value[1], EX_ISDOOR ) || IS_SET( obj->value[1], EX_NOCLOSE ) )
 	    {
 		send_to_char( "You can't do that.\n\r", ch );
 		return;
@@ -644,8 +625,7 @@ void do_lock( CHAR_DATA *ch, char *argument )
 	act( "$n locks the $d.", ch, NULL, pexit->keyword, TO_ROOM );
 
 	/* lock the other side */
-	if ( ( to_room = pexit->u1.to_room ) != NULL
-	     && ( pexit_rev = to_room->exit[rev_dir[door]] ) != 0
+	if ( ( to_room = pexit->u1.to_room ) != NULL && ( pexit_rev = to_room->exit[rev_dir[door]] ) != 0
 	     && pexit_rev->u1.to_room == ch->in_room )
 	{
 	    SET_BIT( pexit_rev->exit_info, EX_LOCKED );
@@ -777,8 +757,7 @@ void do_unlock( CHAR_DATA *ch, char *argument )
 	act( "$n unlocks the $d.", ch, NULL, pexit->keyword, TO_ROOM );
 
 	/* unlock the other side */
-	if ( ( to_room = pexit->u1.to_room ) != NULL
-	     && ( pexit_rev = to_room->exit[rev_dir[door]] ) != NULL
+	if ( ( to_room = pexit->u1.to_room ) != NULL && ( pexit_rev = to_room->exit[rev_dir[door]] ) != NULL
 	     && pexit_rev->u1.to_room == ch->in_room )
 	{
 	    REMOVE_BIT( pexit_rev->exit_info, EX_LOCKED );
@@ -810,8 +789,7 @@ void do_pick( CHAR_DATA *ch, char *argument )
     {
 	if ( IS_NPC( gch ) && IS_AWAKE( gch ) && ch->level + 5 < gch->level )
 	{
-	    act( "$N is standing too close to the lock.", ch, NULL, gch,
-		 TO_CHAR );
+	    act( "$N is standing too close to the lock.", ch, NULL, gch, TO_CHAR );
 	    return;
 	}
     }
@@ -928,8 +906,7 @@ void do_pick( CHAR_DATA *ch, char *argument )
 	check_improve( ch, gsn_pick_lock, true, 2 );
 
 	/* pick the other side */
-	if ( ( to_room = pexit->u1.to_room ) != NULL
-	     && ( pexit_rev = to_room->exit[rev_dir[door]] ) != NULL
+	if ( ( to_room = pexit->u1.to_room ) != NULL && ( pexit_rev = to_room->exit[rev_dir[door]] ) != NULL
 	     && pexit_rev->u1.to_room == ch->in_room )
 	{
 	    REMOVE_BIT( pexit_rev->exit_info, EX_LOCKED );
@@ -957,17 +934,14 @@ void do_stand( CHAR_DATA *ch, char *argument )
 	    return;
 	}
 	if ( obj->item_type != ITEM_FURNITURE
-	     || ( !IS_SET( obj->value[2], STAND_AT )
-		  && !IS_SET( obj->value[2], STAND_ON )
-		  && !IS_SET( obj->value[2], STAND_IN ) ) )
+	     || ( !IS_SET( obj->value[2], STAND_AT ) && !IS_SET( obj->value[2], STAND_ON ) && !IS_SET( obj->value[2], STAND_IN ) ) )
 	{
 	    send_to_char( "You can't seem to find a place to stand.\n\r", ch );
 	    return;
 	}
 	if ( ch->on != obj && count_users( obj ) >= obj->value[0] )
 	{
-	    act_new( "There's no room to stand on $p.", ch, obj, NULL, TO_CHAR,
-		     POS_DEAD );
+	    act_new( "There's no room to stand on $p.", ch, obj, NULL, TO_CHAR, POS_DEAD );
 	    return;
 	}
 	ch->on = obj;
@@ -990,20 +964,17 @@ void do_stand( CHAR_DATA *ch, char *argument )
 	}
 	else if ( IS_SET( obj->value[2], STAND_AT ) )
 	{
-	    act_new( "You wake and stand at $p.", ch, obj, NULL, TO_CHAR,
-		     POS_DEAD );
+	    act_new( "You wake and stand at $p.", ch, obj, NULL, TO_CHAR, POS_DEAD );
 	    act( "$n wakes and stands at $p.", ch, obj, NULL, TO_ROOM );
 	}
 	else if ( IS_SET( obj->value[2], STAND_ON ) )
 	{
-	    act_new( "You wake and stand on $p.", ch, obj, NULL, TO_CHAR,
-		     POS_DEAD );
+	    act_new( "You wake and stand on $p.", ch, obj, NULL, TO_CHAR, POS_DEAD );
 	    act( "$n wakes and stands on $p.", ch, obj, NULL, TO_ROOM );
 	}
 	else
 	{
-	    act_new( "You wake and stand in $p.", ch, obj, NULL, TO_CHAR,
-		     POS_DEAD );
+	    act_new( "You wake and stand in $p.", ch, obj, NULL, TO_CHAR, POS_DEAD );
 	    act( "$n wakes and stands in $p.", ch, obj, NULL, TO_ROOM );
 	}
 	ch->position = POS_STANDING;
@@ -1036,13 +1007,9 @@ void do_stand( CHAR_DATA *ch, char *argument )
 	ch->position = POS_STANDING;
 	break;
 
-    case POS_STANDING:
-	send_to_char( "You are already standing.\n\r", ch );
-	break;
+    case POS_STANDING: send_to_char( "You are already standing.\n\r", ch ); break;
 
-    case POS_FIGHTING:
-	send_to_char( "You are already fighting!\n\r", ch );
-	break;
+    case POS_FIGHTING: send_to_char( "You are already fighting!\n\r", ch ); break;
     }
 
     return;
@@ -1074,19 +1041,15 @@ void do_rest( CHAR_DATA *ch, char *argument )
     if ( obj != NULL )
     {
 	if ( obj->item_type != ITEM_FURNITURE
-	     || ( !IS_SET( obj->value[2], REST_ON )
-		  && !IS_SET( obj->value[2], REST_IN )
-		  && !IS_SET( obj->value[2], REST_AT ) ) )
+	     || ( !IS_SET( obj->value[2], REST_ON ) && !IS_SET( obj->value[2], REST_IN ) && !IS_SET( obj->value[2], REST_AT ) ) )
 	{
 	    send_to_char( "You can't rest on that.\n\r", ch );
 	    return;
 	}
 
-	if ( obj != NULL && ch->on != obj
-	     && count_users( obj ) >= obj->value[0] )
+	if ( obj != NULL && ch->on != obj && count_users( obj ) >= obj->value[0] )
 	{
-	    act_new( "There's no more room on $p.", ch, obj, NULL, TO_CHAR,
-		     POS_DEAD );
+	    act_new( "There's no more room on $p.", ch, obj, NULL, TO_CHAR, POS_DEAD );
 	    return;
 	}
 
@@ -1109,20 +1072,17 @@ void do_rest( CHAR_DATA *ch, char *argument )
 	}
 	else if ( IS_SET( obj->value[2], REST_AT ) )
 	{
-	    act_new( "You wake up and rest at $p.", ch, obj, NULL, TO_CHAR,
-		     POS_SLEEPING );
+	    act_new( "You wake up and rest at $p.", ch, obj, NULL, TO_CHAR, POS_SLEEPING );
 	    act( "$n wakes up and rests at $p.", ch, obj, NULL, TO_ROOM );
 	}
 	else if ( IS_SET( obj->value[2], REST_ON ) )
 	{
-	    act_new( "You wake up and rest on $p.", ch, obj, NULL, TO_CHAR,
-		     POS_SLEEPING );
+	    act_new( "You wake up and rest on $p.", ch, obj, NULL, TO_CHAR, POS_SLEEPING );
 	    act( "$n wakes up and rests on $p.", ch, obj, NULL, TO_ROOM );
 	}
 	else
 	{
-	    act_new( "You wake up and rest in $p.", ch, obj, NULL, TO_CHAR,
-		     POS_SLEEPING );
+	    act_new( "You wake up and rest in $p.", ch, obj, NULL, TO_CHAR, POS_SLEEPING );
 	    act( "$n wakes up and rests in $p.", ch, obj, NULL, TO_ROOM );
 	}
 	ch->position = POS_RESTING;
@@ -1208,19 +1168,15 @@ void do_sit( CHAR_DATA *ch, char *argument )
     if ( obj != NULL )
     {
 	if ( obj->item_type != ITEM_FURNITURE
-	     || ( !IS_SET( obj->value[2], SIT_ON )
-		  && !IS_SET( obj->value[2], SIT_IN )
-		  && !IS_SET( obj->value[2], SIT_AT ) ) )
+	     || ( !IS_SET( obj->value[2], SIT_ON ) && !IS_SET( obj->value[2], SIT_IN ) && !IS_SET( obj->value[2], SIT_AT ) ) )
 	{
 	    send_to_char( "You can't sit on that.\n\r", ch );
 	    return;
 	}
 
-	if ( obj != NULL && ch->on != obj
-	     && count_users( obj ) >= obj->value[0] )
+	if ( obj != NULL && ch->on != obj && count_users( obj ) >= obj->value[0] )
 	{
-	    act_new( "There's no more room on $p.", ch, obj, NULL, TO_CHAR,
-		     POS_DEAD );
+	    act_new( "There's no more room on $p.", ch, obj, NULL, TO_CHAR, POS_DEAD );
 	    return;
 	}
 
@@ -1242,20 +1198,17 @@ void do_sit( CHAR_DATA *ch, char *argument )
 	}
 	else if ( IS_SET( obj->value[2], SIT_AT ) )
 	{
-	    act_new( "You wake and sit at $p.", ch, obj, NULL, TO_CHAR,
-		     POS_DEAD );
+	    act_new( "You wake and sit at $p.", ch, obj, NULL, TO_CHAR, POS_DEAD );
 	    act( "$n wakes and sits at $p.", ch, obj, NULL, TO_ROOM );
 	}
 	else if ( IS_SET( obj->value[2], SIT_ON ) )
 	{
-	    act_new( "You wake and sit on $p.", ch, obj, NULL, TO_CHAR,
-		     POS_DEAD );
+	    act_new( "You wake and sit on $p.", ch, obj, NULL, TO_CHAR, POS_DEAD );
 	    act( "$n wakes and sits at $p.", ch, obj, NULL, TO_ROOM );
 	}
 	else
 	{
-	    act_new( "You wake and sit in $p.", ch, obj, NULL, TO_CHAR,
-		     POS_DEAD );
+	    act_new( "You wake and sit in $p.", ch, obj, NULL, TO_CHAR, POS_DEAD );
 	    act( "$n wakes and sits in $p.", ch, obj, NULL, TO_ROOM );
 	}
 
@@ -1277,9 +1230,7 @@ void do_sit( CHAR_DATA *ch, char *argument )
 	}
 	ch->position = POS_SITTING;
 	break;
-    case POS_SITTING:
-	send_to_char( "You are already sitting down.\n\r", ch );
-	break;
+    case POS_SITTING: send_to_char( "You are already sitting down.\n\r", ch ); break;
     case POS_STANDING:
 	if ( obj == NULL )
 	{
@@ -1313,9 +1264,7 @@ void do_sleep( CHAR_DATA *ch, char *argument )
 
     switch ( ch->position )
     {
-    case POS_SLEEPING:
-	send_to_char( "You are already sleeping.\n\r", ch );
-	break;
+    case POS_SLEEPING: send_to_char( "You are already sleeping.\n\r", ch ); break;
 
     case POS_RESTING:
     case POS_SITTING:
@@ -1339,9 +1288,7 @@ void do_sleep( CHAR_DATA *ch, char *argument )
 		return;
 	    }
 	    if ( obj->item_type != ITEM_FURNITURE
-		 || ( !IS_SET( obj->value[2], SLEEP_ON )
-		      && !IS_SET( obj->value[2], SLEEP_IN )
-		      && !IS_SET( obj->value[2], SLEEP_AT ) ) )
+		 || ( !IS_SET( obj->value[2], SLEEP_ON ) && !IS_SET( obj->value[2], SLEEP_IN ) && !IS_SET( obj->value[2], SLEEP_AT ) ) )
 	    {
 		send_to_char( "You can't sleep on that!\n\r", ch );
 		return;
@@ -1349,8 +1296,7 @@ void do_sleep( CHAR_DATA *ch, char *argument )
 
 	    if ( ch->on != obj && count_users( obj ) >= obj->value[0] )
 	    {
-		act_new( "There is no room on $p for you.", ch, obj, NULL,
-			 TO_CHAR, POS_DEAD );
+		act_new( "There is no room on $p for you.", ch, obj, NULL, TO_CHAR, POS_DEAD );
 		return;
 	    }
 
@@ -1374,9 +1320,7 @@ void do_sleep( CHAR_DATA *ch, char *argument )
 	}
 	break;
 
-    case POS_FIGHTING:
-	send_to_char( "You are already fighting!\n\r", ch );
-	break;
+    case POS_FIGHTING: send_to_char( "You are already fighting!\n\r", ch ); break;
     }
 
     return;
@@ -1507,8 +1451,7 @@ void do_recall( CHAR_DATA *ch, char *argument )
     if ( ch->in_room == location )
 	return;
 
-    if ( IS_SET( ch->in_room->room_flags, ROOM_NO_RECALL )
-	 || IS_AFFECTED( ch, AFF_CURSE ) )
+    if ( IS_SET( ch->in_room->room_flags, ROOM_NO_RECALL ) || IS_AFFECTED( ch, AFF_CURSE ) )
     {
 	send_to_char( "Mota has forsaken you.\n\r", ch );
 	return;

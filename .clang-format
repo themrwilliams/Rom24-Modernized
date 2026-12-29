@@ -3,7 +3,7 @@
 # and 'clang-format on' comments.
 BasedOnStyle: LLVM
 
-ColumnLimit: 80
+ColumnLimit: 140
 IndentWidth: 4
 TabWidth: 8
 UseTab: Always

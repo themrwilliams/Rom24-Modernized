@@ -97,8 +97,7 @@ bool save_char_obj( CHAR_DATA *ch )
     if ( ch->desc != NULL && ch->desc->original != NULL )
 	ch = ch->desc->original;
 
-    snprintf( strsave, sizeof( strsave ), "%s%s", PLAYER_DIR,
-	      capitalize( ch->name ) );
+    snprintf( strsave, sizeof( strsave ), "%s%s", PLAYER_DIR, capitalize( ch->name ) );
     out = g_string_new( NULL );
     fwrite_char( ch, out );
     if ( ch->carrying != NULL )
@@ -111,8 +110,7 @@ bool save_char_obj( CHAR_DATA *ch )
     if ( !save_file( strsave, out ) )
     {
 	bug( "Save_char_obj: could not save player file.", 0 );
-	send_to_char(
-	    "Your character could not be saved!  Tell an immortal.\n\r", ch );
+	send_to_char( "Your character could not be saved!  Tell an immortal.\n\r", ch );
 	return false;
     }
     return true;
@@ -148,23 +146,16 @@ void fwrite_char( CHAR_DATA *ch, GString *out )
     g_string_append_printf( out, "Levl %d\n", ch->level );
     if ( ch->trust != 0 )
 	g_string_append_printf( out, "Tru  %d\n", ch->trust );
-    g_string_append_printf( out, "Plyd %d\n",
-			    ch->played + (int) ( current_time - ch->logon ) );
-    g_string_append_printf( out, "Not  %ld %ld %ld %ld %ld\n",
-			    ch->pcdata->last_note, ch->pcdata->last_idea,
-			    ch->pcdata->last_penalty, ch->pcdata->last_news,
-			    ch->pcdata->last_changes );
+    g_string_append_printf( out, "Plyd %d\n", ch->played + (int) ( current_time - ch->logon ) );
+    g_string_append_printf( out, "Not  %ld %ld %ld %ld %ld\n", ch->pcdata->last_note, ch->pcdata->last_idea, ch->pcdata->last_penalty,
+			    ch->pcdata->last_news, ch->pcdata->last_changes );
     g_string_append_printf( out, "Scro %d\n", ch->lines );
     g_string_append_printf( out, "Room %d\n",
-			    ( ch->in_room == get_room_index( ROOM_VNUM_LIMBO )
-			      && ch->was_in_room != NULL )
-				? ch->was_in_room->vnum
-			    : ch->in_room == NULL ? 3001
-						  : ch->in_room->vnum );
+			    ( ch->in_room == get_room_index( ROOM_VNUM_LIMBO ) && ch->was_in_room != NULL ) ? ch->was_in_room->vnum
+			    : ch->in_room == NULL							    ? 3001
+													    : ch->in_room->vnum );
 
-    g_string_append_printf( out, "HMV  %d %d %d %d %d %d\n", ch->hit,
-			    ch->max_hit, ch->mana, ch->max_mana, ch->move,
-			    ch->max_move );
+    g_string_append_printf( out, "HMV  %d %d %d %d %d %d\n", ch->hit, ch->max_hit, ch->mana, ch->max_mana, ch->move, ch->max_move );
     if ( ch->gold > 0 )
 	g_string_append_printf( out, "Gold %ld\n", ch->gold );
     else
@@ -177,8 +168,7 @@ void fwrite_char( CHAR_DATA *ch, GString *out )
     if ( ch->act != 0 )
 	g_string_append_printf( out, "Act  %s\n", print_flags( ch->act ) );
     if ( ch->affected_by != 0 )
-	g_string_append_printf( out, "AfBy %s\n",
-				print_flags( ch->affected_by ) );
+	g_string_append_printf( out, "AfBy %s\n", print_flags( ch->affected_by ) );
     g_string_append_printf( out, "Comm %s\n", print_flags( ch->comm ) );
     if ( ch->wiznet )
 	g_string_append_printf( out, "Wizn %s\n", print_flags( ch->wiznet ) );
@@ -186,9 +176,7 @@ void fwrite_char( CHAR_DATA *ch, GString *out )
 	g_string_append_printf( out, "Invi %d\n", ch->invis_level );
     if ( ch->incog_level )
 	g_string_append_printf( out, "Inco %d\n", ch->incog_level );
-    g_string_append_printf( out, "Pos  %d\n",
-			    ch->position == POS_FIGHTING ? POS_STANDING
-							 : ch->position );
+    g_string_append_printf( out, "Pos  %d\n", ch->position == POS_FIGHTING ? POS_STANDING : ch->position );
     if ( ch->practice != 0 )
 	g_string_append_printf( out, "Prac %d\n", ch->practice );
     if ( ch->train != 0 )
@@ -200,19 +188,14 @@ void fwrite_char( CHAR_DATA *ch, GString *out )
 	g_string_append_printf( out, "Hit   %d\n", ch->hitroll );
     if ( ch->damroll != 0 )
 	g_string_append_printf( out, "Dam   %d\n", ch->damroll );
-    g_string_append_printf( out, "ACs %d %d %d %d\n", ch->armor[0],
-			    ch->armor[1], ch->armor[2], ch->armor[3] );
+    g_string_append_printf( out, "ACs %d %d %d %d\n", ch->armor[0], ch->armor[1], ch->armor[2], ch->armor[3] );
     if ( ch->wimpy != 0 )
 	g_string_append_printf( out, "Wimp  %d\n", ch->wimpy );
-    g_string_append_printf( out, "Attr %d %d %d %d %d\n",
-			    ch->perm_stat[STAT_STR], ch->perm_stat[STAT_INT],
-			    ch->perm_stat[STAT_WIS], ch->perm_stat[STAT_DEX],
-			    ch->perm_stat[STAT_CON] );
+    g_string_append_printf( out, "Attr %d %d %d %d %d\n", ch->perm_stat[STAT_STR], ch->perm_stat[STAT_INT], ch->perm_stat[STAT_WIS],
+			    ch->perm_stat[STAT_DEX], ch->perm_stat[STAT_CON] );
 
-    g_string_append_printf( out, "AMod %d %d %d %d %d\n",
-			    ch->mod_stat[STAT_STR], ch->mod_stat[STAT_INT],
-			    ch->mod_stat[STAT_WIS], ch->mod_stat[STAT_DEX],
-			    ch->mod_stat[STAT_CON] );
+    g_string_append_printf( out, "AMod %d %d %d %d %d\n", ch->mod_stat[STAT_STR], ch->mod_stat[STAT_INT], ch->mod_stat[STAT_WIS],
+			    ch->mod_stat[STAT_DEX], ch->mod_stat[STAT_CON] );
 
     if ( IS_NPC( ch ) )
     {
@@ -229,20 +212,15 @@ void fwrite_char( CHAR_DATA *ch, GString *out )
 	g_string_append_printf( out, "Pnts %d\n", ch->pcdata->points );
 	g_string_append_printf( out, "TSex %d\n", ch->pcdata->true_sex );
 	g_string_append_printf( out, "LLev %d\n", ch->pcdata->last_level );
-	g_string_append_printf( out, "HMVP %d %d %d\n", ch->pcdata->perm_hit,
-				ch->pcdata->perm_mana, ch->pcdata->perm_move );
-	g_string_append_printf(
-	    out, "Cnd  %d %d %d %d\n", ch->pcdata->condition[0],
-	    ch->pcdata->condition[1], ch->pcdata->condition[2],
-	    ch->pcdata->condition[3] );
+	g_string_append_printf( out, "HMVP %d %d %d\n", ch->pcdata->perm_hit, ch->pcdata->perm_mana, ch->pcdata->perm_move );
+	g_string_append_printf( out, "Cnd  %d %d %d %d\n", ch->pcdata->condition[0], ch->pcdata->condition[1], ch->pcdata->condition[2],
+				ch->pcdata->condition[3] );
 
 	for ( sn = 0; sn < MAX_SKILL; sn++ )
 	{
 	    if ( skill_table[sn].name != NULL && ch->pcdata->learned[sn] > 0 )
 	    {
-		g_string_append_printf( out, "Sk %d '%s'\n",
-					ch->pcdata->learned[sn],
-					skill_table[sn].name );
+		g_string_append_printf( out, "Sk %d '%s'\n", ch->pcdata->learned[sn], skill_table[sn].name );
 	    }
 	}
 
@@ -250,8 +228,7 @@ void fwrite_char( CHAR_DATA *ch, GString *out )
 	{
 	    if ( group_table[gn].name != NULL && ch->pcdata->group_known[gn] )
 	    {
-		g_string_append_printf( out, "Gr '%s'\n",
-					group_table[gn].name );
+		g_string_append_printf( out, "Gr '%s'\n", group_table[gn].name );
 	    }
 	}
     }
@@ -261,10 +238,8 @@ void fwrite_char( CHAR_DATA *ch, GString *out )
 	if ( paf->type < 0 || paf->type >= MAX_SKILL )
 	    continue;
 
-	g_string_append_printf( out, "Affc '%s' %3d %3d %3d %3d %3d %10d\n",
-				skill_table[paf->type].name, paf->where,
-				paf->level, paf->duration, paf->modifier,
-				paf->location, paf->bitvector );
+	g_string_append_printf( out, "Affc '%s' %3d %3d %3d %3d %3d %10d\n", skill_table[paf->type].name, paf->where, paf->level,
+				paf->duration, paf->modifier, paf->location, paf->bitvector );
     }
 
     g_string_append_printf( out, "End\n\n" );
@@ -295,9 +270,7 @@ void fwrite_pet( CHAR_DATA *pet, GString *out )
     g_string_append_printf( out, "Sex  %d\n", pet->sex );
     if ( pet->level != pet->pIndexData->level )
 	g_string_append_printf( out, "Levl %d\n", pet->level );
-    g_string_append_printf( out, "HMV  %d %d %d %d %d %d\n", pet->hit,
-			    pet->max_hit, pet->mana, pet->max_mana, pet->move,
-			    pet->max_move );
+    g_string_append_printf( out, "HMV  %d %d %d %d %d %d\n", pet->hit, pet->max_hit, pet->mana, pet->max_mana, pet->move, pet->max_move );
     if ( pet->gold > 0 )
 	g_string_append_printf( out, "Gold %ld\n", pet->gold );
     if ( pet->silver > 0 )
@@ -307,13 +280,10 @@ void fwrite_pet( CHAR_DATA *pet, GString *out )
     if ( pet->act != pet->pIndexData->act )
 	g_string_append_printf( out, "Act  %s\n", print_flags( pet->act ) );
     if ( pet->affected_by != pet->pIndexData->affected_by )
-	g_string_append_printf( out, "AfBy %s\n",
-				print_flags( pet->affected_by ) );
+	g_string_append_printf( out, "AfBy %s\n", print_flags( pet->affected_by ) );
     if ( pet->comm != 0 )
 	g_string_append_printf( out, "Comm %s\n", print_flags( pet->comm ) );
-    g_string_append_printf( out, "Pos  %d\n",
-			    pet->position == POS_FIGHTING ? POS_STANDING
-							  : pet->position );
+    g_string_append_printf( out, "Pos  %d\n", pet->position == POS_FIGHTING ? POS_STANDING : pet->position );
     if ( pet->saving_throw != 0 )
 	g_string_append_printf( out, "Save %d\n", pet->saving_throw );
     if ( pet->alignment != pet->pIndexData->alignment )
@@ -322,26 +292,19 @@ void fwrite_pet( CHAR_DATA *pet, GString *out )
 	g_string_append_printf( out, "Hit  %d\n", pet->hitroll );
     if ( pet->damroll != pet->pIndexData->damage[DICE_BONUS] )
 	g_string_append_printf( out, "Dam  %d\n", pet->damroll );
-    g_string_append_printf( out, "ACs  %d %d %d %d\n", pet->armor[0],
-			    pet->armor[1], pet->armor[2], pet->armor[3] );
-    g_string_append_printf( out, "Attr %d %d %d %d %d\n",
-			    pet->perm_stat[STAT_STR], pet->perm_stat[STAT_INT],
-			    pet->perm_stat[STAT_WIS], pet->perm_stat[STAT_DEX],
-			    pet->perm_stat[STAT_CON] );
-    g_string_append_printf( out, "AMod %d %d %d %d %d\n",
-			    pet->mod_stat[STAT_STR], pet->mod_stat[STAT_INT],
-			    pet->mod_stat[STAT_WIS], pet->mod_stat[STAT_DEX],
-			    pet->mod_stat[STAT_CON] );
+    g_string_append_printf( out, "ACs  %d %d %d %d\n", pet->armor[0], pet->armor[1], pet->armor[2], pet->armor[3] );
+    g_string_append_printf( out, "Attr %d %d %d %d %d\n", pet->perm_stat[STAT_STR], pet->perm_stat[STAT_INT], pet->perm_stat[STAT_WIS],
+			    pet->perm_stat[STAT_DEX], pet->perm_stat[STAT_CON] );
+    g_string_append_printf( out, "AMod %d %d %d %d %d\n", pet->mod_stat[STAT_STR], pet->mod_stat[STAT_INT], pet->mod_stat[STAT_WIS],
+			    pet->mod_stat[STAT_DEX], pet->mod_stat[STAT_CON] );
 
     for ( paf = pet->affected; paf != NULL; paf = paf->next )
     {
 	if ( paf->type < 0 || paf->type >= MAX_SKILL )
 	    continue;
 
-	g_string_append_printf( out, "Affc '%s' %3d %3d %3d %3d %3d %10d\n",
-				skill_table[paf->type].name, paf->where,
-				paf->level, paf->duration, paf->modifier,
-				paf->location, paf->bitvector );
+	g_string_append_printf( out, "Affc '%s' %3d %3d %3d %3d %3d %10d\n", skill_table[paf->type].name, paf->where, paf->level,
+				paf->duration, paf->modifier, paf->location, paf->bitvector );
     }
 
     g_string_append_printf( out, "End\n" );
@@ -366,8 +329,7 @@ void fwrite_obj( CHAR_DATA *ch, OBJ_DATA *obj, GString *out, int iNest )
     /*
      * Castrate storage characters.
      */
-    if ( ( ch->level < obj->level - 2 && obj->item_type != ITEM_CONTAINER )
-	 || obj->item_type == ITEM_KEY
+    if ( ( ch->level < obj->level - 2 && obj->item_type != ITEM_CONTAINER ) || obj->item_type == ITEM_KEY
 	 || ( obj->item_type == ITEM_MAP && !obj->value[0] ) )
 	return;
 
@@ -404,14 +366,10 @@ void fwrite_obj( CHAR_DATA *ch, OBJ_DATA *obj, GString *out, int iNest )
     if ( obj->timer != 0 )
 	g_string_append_printf( out, "Time %d\n", obj->timer );
     g_string_append_printf( out, "Cost %d\n", obj->cost );
-    if ( obj->value[0] != obj->pIndexData->value[0]
-	 || obj->value[1] != obj->pIndexData->value[1]
-	 || obj->value[2] != obj->pIndexData->value[2]
-	 || obj->value[3] != obj->pIndexData->value[3]
+    if ( obj->value[0] != obj->pIndexData->value[0] || obj->value[1] != obj->pIndexData->value[1]
+	 || obj->value[2] != obj->pIndexData->value[2] || obj->value[3] != obj->pIndexData->value[3]
 	 || obj->value[4] != obj->pIndexData->value[4] )
-	g_string_append_printf( out, "Val  %d %d %d %d %d\n", obj->value[0],
-				obj->value[1], obj->value[2], obj->value[3],
-				obj->value[4] );
+	g_string_append_printf( out, "Val  %d %d %d %d %d\n", obj->value[0], obj->value[1], obj->value[2], obj->value[3], obj->value[4] );
 
     switch ( obj->item_type )
     {
@@ -420,20 +378,17 @@ void fwrite_obj( CHAR_DATA *ch, OBJ_DATA *obj, GString *out, int iNest )
     case ITEM_PILL:
 	if ( obj->value[1] > 0 )
 	{
-	    g_string_append_printf( out, "Spell 1 '%s'\n",
-				    skill_table[obj->value[1]].name );
+	    g_string_append_printf( out, "Spell 1 '%s'\n", skill_table[obj->value[1]].name );
 	}
 
 	if ( obj->value[2] > 0 )
 	{
-	    g_string_append_printf( out, "Spell 2 '%s'\n",
-				    skill_table[obj->value[2]].name );
+	    g_string_append_printf( out, "Spell 2 '%s'\n", skill_table[obj->value[2]].name );
 	}
 
 	if ( obj->value[3] > 0 )
 	{
-	    g_string_append_printf( out, "Spell 3 '%s'\n",
-				    skill_table[obj->value[3]].name );
+	    g_string_append_printf( out, "Spell 3 '%s'\n", skill_table[obj->value[3]].name );
 	}
 
 	break;
@@ -442,8 +397,7 @@ void fwrite_obj( CHAR_DATA *ch, OBJ_DATA *obj, GString *out, int iNest )
     case ITEM_WAND:
 	if ( obj->value[3] > 0 )
 	{
-	    g_string_append_printf( out, "Spell 3 '%s'\n",
-				    skill_table[obj->value[3]].name );
+	    g_string_append_printf( out, "Spell 3 '%s'\n", skill_table[obj->value[3]].name );
 	}
 
 	break;
@@ -453,16 +407,13 @@ void fwrite_obj( CHAR_DATA *ch, OBJ_DATA *obj, GString *out, int iNest )
     {
 	if ( paf->type < 0 || paf->type >= MAX_SKILL )
 	    continue;
-	g_string_append_printf( out, "Affc '%s' %3d %3d %3d %3d %3d %10d\n",
-				skill_table[paf->type].name, paf->where,
-				paf->level, paf->duration, paf->modifier,
-				paf->location, paf->bitvector );
+	g_string_append_printf( out, "Affc '%s' %3d %3d %3d %3d %3d %10d\n", skill_table[paf->type].name, paf->where, paf->level,
+				paf->duration, paf->modifier, paf->location, paf->bitvector );
     }
 
     for ( ed = obj->extra_descr; ed != NULL; ed = ed->next )
     {
-	g_string_append_printf( out, "ExDe %s~ %s~\n", ed->keyword,
-				ed->description );
+	g_string_append_printf( out, "ExDe %s~ %s~\n", ed->keyword, ed->description );
     }
 
     g_string_append_printf( out, "End\n\n" );
@@ -507,8 +458,7 @@ bool load_char_obj( DESCRIPTOR_DATA *d, char *name )
     ch->pcdata->condition[COND_HUNGER] = 48;
 
     found = false;
-    snprintf( strsave, sizeof( strsave ), "%s%s", PLAYER_DIR,
-	      capitalize( name ) );
+    snprintf( strsave, sizeof( strsave ), "%s%s", PLAYER_DIR, capitalize( name ) );
     if ( ( fp = fopen( strsave, "r" ) ) != NULL )
     {
 	int iNest;
@@ -584,8 +534,7 @@ bool load_char_obj( DESCRIPTOR_DATA *d, char *name )
      */
     if ( found && ch->version < PFILE_VERSION )
     {
-	log_printf( "%s has an unsupported player file (version %d, need %d).",
-		    ch->name, ch->version, PFILE_VERSION );
+	log_printf( "%s has an unsupported player file (version %d, need %d).", ch->name, ch->version, PFILE_VERSION );
 	SET_BIT( ch->act, PLR_DENY );
     }
 
@@ -608,22 +557,22 @@ static int fread_lookup( FILE *fp, int ( *lookup )( const char *name ) )
     return index;
 }
 
-#define KEY( literal, field, value )                                           \
-    if ( !str_cmp( word, literal ) )                                           \
-    {                                                                          \
-	field = value;                                                         \
-	fMatch = true;                                                         \
-	break;                                                                 \
+#define KEY( literal, field, value )                                                                                                       \
+    if ( !str_cmp( word, literal ) )                                                                                                       \
+    {                                                                                                                                      \
+	field = value;                                                                                                                     \
+	fMatch = true;                                                                                                                     \
+	break;                                                                                                                             \
     }
 
 /* provided to free strings */
-#define KEYS( literal, field, value )                                          \
-    if ( !str_cmp( word, literal ) )                                           \
-    {                                                                          \
-	free_string( field );                                                  \
-	field = value;                                                         \
-	fMatch = true;                                                         \
-	break;                                                                 \
+#define KEYS( literal, field, value )                                                                                                      \
+    if ( !str_cmp( word, literal ) )                                                                                                       \
+    {                                                                                                                                      \
+	free_string( field );                                                                                                              \
+	field = value;                                                                                                                     \
+	fMatch = true;                                                                                                                     \
+	break;                                                                                                                             \
     }
 
 void fread_char( CHAR_DATA *ch, FILE *fp )
@@ -744,8 +693,7 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
 
 		percent = UMIN( percent, 100 );
 
-		if ( percent > 0 && !IS_AFFECTED( ch, AFF_POISON )
-		     && !IS_AFFECTED( ch, AFF_PLAGUE ) )
+		if ( percent > 0 && !IS_AFFECTED( ch, AFF_POISON ) && !IS_AFFECTED( ch, AFF_PLAGUE ) )
 		{
 		    ch->hit += ( ch->max_hit - ch->hit ) * percent / 100;
 		    ch->mana += ( ch->max_mana - ch->mana ) * percent / 100;
@@ -890,8 +838,7 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
 	    if ( !str_cmp( word, "Titl" ) )
 	    {
 		ch->pcdata->title = fread_string( fp );
-		if ( ch->pcdata->title[0] != '.' && ch->pcdata->title[0] != ','
-		     && ch->pcdata->title[0] != '!'
+		if ( ch->pcdata->title[0] != '.' && ch->pcdata->title[0] != ',' && ch->pcdata->title[0] != '!'
 		     && ch->pcdata->title[0] != '?' )
 		{
 		    snprintf( buf, sizeof( buf ), " %s", ch->pcdata->title );
@@ -1050,8 +997,7 @@ void fread_pet( CHAR_DATA *ch, FILE *fp )
 		/* adjust hp mana move up  -- here for speed's sake */
 		percent = ( current_time - lastlogoff ) * 25 / ( 2 * 60 * 60 );
 
-		if ( percent > 0 && !IS_AFFECTED( ch, AFF_POISON )
-		     && !IS_AFFECTED( ch, AFF_PLAGUE ) )
+		if ( percent > 0 && !IS_AFFECTED( ch, AFF_POISON ) && !IS_AFFECTED( ch, AFF_PLAGUE ) )
 		{
 		    percent = UMIN( percent, 100 );
 		    pet->hit += ( pet->max_hit - pet->hit ) * percent / 100;
@@ -1091,9 +1037,7 @@ void fread_pet( CHAR_DATA *ch, FILE *fp )
 
 	case 'P': KEY( "Pos", pet->position, fread_number( fp ) ); break;
 
-	case 'R':
-	    KEY( "Race", pet->race, fread_lookup( fp, race_lookup ) );
-	    break;
+	case 'R': KEY( "Race", pet->race, fread_lookup( fp, race_lookup ) ); break;
 
 	case 'S':
 	    KEY( "Save", pet->saving_throw, fread_number( fp ) );

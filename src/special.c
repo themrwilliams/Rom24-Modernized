@@ -95,8 +95,7 @@ SPEC_FUN *spec_lookup( const char *name )
 
     for ( i = 0; spec_table[i].name != NULL; i++ )
     {
-	if ( LOWER( name[0] ) == LOWER( spec_table[i].name[0] )
-	     && !str_prefix( name, spec_table[i].name ) )
+	if ( LOWER( name[0] ) == LOWER( spec_table[i].name[0] ) && !str_prefix( name, spec_table[i].name ) )
 	    return spec_table[i].function;
     }
 
@@ -122,8 +121,7 @@ bool spec_troll_member( CHAR_DATA *ch )
     int count = 0;
     char *message;
 
-    if ( !IS_AWAKE( ch ) || IS_AFFECTED( ch, AFF_CALM ) || ch->in_room == NULL
-	 || IS_AFFECTED( ch, AFF_CHARM ) || ch->fighting != NULL )
+    if ( !IS_AWAKE( ch ) || IS_AFFECTED( ch, AFF_CALM ) || ch->in_room == NULL || IS_AFFECTED( ch, AFF_CHARM ) || ch->fighting != NULL )
 	return false;
 
     /* find an ogre to beat up */
@@ -135,8 +133,7 @@ bool spec_troll_member( CHAR_DATA *ch )
 	if ( vch->pIndexData->vnum == MOB_VNUM_PATROLMAN )
 	    return false;
 
-	if ( vch->pIndexData->group == GROUP_VNUM_OGRES
-	     && ch->level > vch->level - 2 && !is_safe( ch, vch ) )
+	if ( vch->pIndexData->group == GROUP_VNUM_OGRES && ch->level > vch->level - 2 && !is_safe( ch, vch ) )
 	{
 	    if ( number_range( 0, count ) == 0 )
 		victim = vch;
@@ -154,16 +151,11 @@ bool spec_troll_member( CHAR_DATA *ch )
     default: message = NULL; break;
     case 0:  message = "$n yells 'I've been looking for you, punk!'"; break;
     case 1:  message = "With a scream of rage, $n attacks $N."; break;
-    case 2:
-	message =
-	    "$n says 'What's slimy Ogre trash like you doing around here?'";
-	break;
-    case 3:
-	message = "$n cracks his knuckles and says 'Do ya feel lucky?'";
-	break;
-    case 4: message = "$n says 'There's no cops to save you this time!'"; break;
-    case 5: message = "$n says 'Time to join your brother, spud.'"; break;
-    case 6: message = "$n says 'Let's rock.'"; break;
+    case 2:  message = "$n says 'What's slimy Ogre trash like you doing around here?'"; break;
+    case 3:  message = "$n cracks his knuckles and says 'Do ya feel lucky?'"; break;
+    case 4:  message = "$n says 'There's no cops to save you this time!'"; break;
+    case 5:  message = "$n says 'Time to join your brother, spud.'"; break;
+    case 6:  message = "$n says 'Let's rock.'"; break;
     }
 
     if ( message != NULL )
@@ -178,8 +170,7 @@ bool spec_ogre_member( CHAR_DATA *ch )
     int count = 0;
     char *message;
 
-    if ( !IS_AWAKE( ch ) || IS_AFFECTED( ch, AFF_CALM ) || ch->in_room == NULL
-	 || IS_AFFECTED( ch, AFF_CHARM ) || ch->fighting != NULL )
+    if ( !IS_AWAKE( ch ) || IS_AFFECTED( ch, AFF_CALM ) || ch->in_room == NULL || IS_AFFECTED( ch, AFF_CHARM ) || ch->fighting != NULL )
 	return false;
 
     /* find an troll to beat up */
@@ -191,8 +182,7 @@ bool spec_ogre_member( CHAR_DATA *ch )
 	if ( vch->pIndexData->vnum == MOB_VNUM_PATROLMAN )
 	    return false;
 
-	if ( vch->pIndexData->group == GROUP_VNUM_TROLLS
-	     && ch->level > vch->level - 2 && !is_safe( ch, vch ) )
+	if ( vch->pIndexData->group == GROUP_VNUM_TROLLS && ch->level > vch->level - 2 && !is_safe( ch, vch ) )
 	{
 	    if ( number_range( 0, count ) == 0 )
 		victim = vch;
@@ -210,15 +200,11 @@ bool spec_ogre_member( CHAR_DATA *ch )
     default: message = NULL; break;
     case 0:  message = "$n yells 'I've been looking for you, punk!'"; break;
     case 1:  message = "With a scream of rage, $n attacks $N.'"; break;
-    case 2:
-	message = "$n says 'What's Troll filth like you doing around here?'";
-	break;
-    case 3:
-	message = "$n cracks his knuckles and says 'Do ya feel lucky?'";
-	break;
-    case 4: message = "$n says 'There's no cops to save you this time!'"; break;
-    case 5: message = "$n says 'Time to join your brother, spud.'"; break;
-    case 6: message = "$n says 'Let's rock.'"; break;
+    case 2:  message = "$n says 'What's Troll filth like you doing around here?'"; break;
+    case 3:  message = "$n cracks his knuckles and says 'Do ya feel lucky?'"; break;
+    case 4:  message = "$n says 'There's no cops to save you this time!'"; break;
+    case 5:  message = "$n says 'Time to join your brother, spud.'"; break;
+    case 6:  message = "$n says 'Let's rock.'"; break;
     }
 
     if ( message != NULL )
@@ -234,8 +220,7 @@ bool spec_patrolman( CHAR_DATA *ch )
     char *message;
     int count = 0;
 
-    if ( !IS_AWAKE( ch ) || IS_AFFECTED( ch, AFF_CALM ) || ch->in_room == NULL
-	 || IS_AFFECTED( ch, AFF_CHARM ) || ch->fighting != NULL )
+    if ( !IS_AWAKE( ch ) || IS_AFFECTED( ch, AFF_CALM ) || ch->in_room == NULL || IS_AFFECTED( ch, AFF_CHARM ) || ch->fighting != NULL )
 	return false;
 
     /* look for a fight in the room */
@@ -247,20 +232,16 @@ bool spec_patrolman( CHAR_DATA *ch )
 	if ( vch->fighting != NULL ) /* break it up! */
 	{
 	    if ( number_range( 0, count ) == 0 )
-		victim =
-		    ( vch->level > vch->fighting->level ) ? vch : vch->fighting;
+		victim = ( vch->level > vch->fighting->level ) ? vch : vch->fighting;
 	    count++;
 	}
     }
 
-    if ( victim == NULL
-	 || ( IS_NPC( victim ) && victim->spec_fun == ch->spec_fun ) )
+    if ( victim == NULL || ( IS_NPC( victim ) && victim->spec_fun == ch->spec_fun ) )
 	return false;
 
-    if ( ( ( obj = get_eq_char( ch, WEAR_NECK_1 ) ) != NULL
-	   && obj->pIndexData->vnum == OBJ_VNUM_WHISTLE )
-	 || ( ( obj = get_eq_char( ch, WEAR_NECK_2 ) ) != NULL
-	      && obj->pIndexData->vnum == OBJ_VNUM_WHISTLE ) )
+    if ( ( ( obj = get_eq_char( ch, WEAR_NECK_1 ) ) != NULL && obj->pIndexData->vnum == OBJ_VNUM_WHISTLE )
+	 || ( ( obj = get_eq_char( ch, WEAR_NECK_2 ) ) != NULL && obj->pIndexData->vnum == OBJ_VNUM_WHISTLE ) )
     {
 	act( "You blow down hard on $p.", ch, obj, NULL, TO_CHAR );
 	act( "$n blows on $p, ***WHEEEEEEEEEEEET***", ch, obj, NULL, TO_ROOM );
@@ -270,8 +251,7 @@ bool spec_patrolman( CHAR_DATA *ch )
 	    if ( vch->in_room == NULL )
 		continue;
 
-	    if ( vch->in_room != ch->in_room
-		 && vch->in_room->area == ch->in_room->area )
+	    if ( vch->in_room != ch->in_room && vch->in_room->area == ch->in_room->area )
 		send_to_char( "You hear a shrill whistling sound.\n\r", vch );
 	}
     }
@@ -280,18 +260,12 @@ bool spec_patrolman( CHAR_DATA *ch )
     {
     default: message = NULL; break;
     case 0:  message = "$n yells 'All roit! All roit! break it up!'"; break;
-    case 1:
-	message = "$n says 'Society's to blame, but what's a bloke to do?'";
-	break;
-    case 2:
-	message = "$n mumbles 'bloody kids will be the death of us all.'";
-	break;
-    case 3: message = "$n shouts 'Stop that! Stop that!' and attacks."; break;
-    case 4: message = "$n pulls out his billy and goes to work."; break;
-    case 5:
-	message = "$n sighs in resignation and proceeds to break up the fight.";
-	break;
-    case 6: message = "$n says 'Settle down, you hooligans!'"; break;
+    case 1:  message = "$n says 'Society's to blame, but what's a bloke to do?'"; break;
+    case 2:  message = "$n mumbles 'bloody kids will be the death of us all.'"; break;
+    case 3:  message = "$n shouts 'Stop that! Stop that!' and attacks."; break;
+    case 4:  message = "$n pulls out his billy and goes to work."; break;
+    case 5:  message = "$n sighs in resignation and proceeds to break up the fight."; break;
+    case 6:  message = "$n says 'Settle down, you hooligans!'"; break;
     }
 
     if ( message != NULL )
@@ -317,8 +291,7 @@ bool spec_nasty( CHAR_DATA *ch )
 	for ( victim = ch->in_room->people; victim != NULL; victim = v_next )
 	{
 	    v_next = victim->next_in_room;
-	    if ( !IS_NPC( victim ) && ( victim->level > ch->level )
-		 && ( victim->level < ch->level + 10 ) )
+	    if ( !IS_NPC( victim ) && ( victim->level > ch->level ) && ( victim->level < ch->level + 10 ) )
 	    {
 		do_function( ch, &do_backstab, victim->name );
 		if ( ch->position != POS_FIGHTING )
@@ -340,10 +313,8 @@ bool spec_nasty( CHAR_DATA *ch )
     switch ( number_bits( 2 ) )
     {
     case 0:
-	act( "$n rips apart your coin purse, spilling your gold!", ch, NULL,
-	     victim, TO_VICT );
-	act( "You slash apart $N's coin purse and gather his gold.", ch, NULL,
-	     victim, TO_CHAR );
+	act( "$n rips apart your coin purse, spilling your gold!", ch, NULL, victim, TO_VICT );
+	act( "You slash apart $N's coin purse and gather his gold.", ch, NULL, victim, TO_CHAR );
 	act( "$N's coin purse is ripped apart!", ch, NULL, victim, TO_NOTVICT );
 	gold = victim->gold / 10; /* steal 10% of his gold */
 	victim->gold -= gold;
@@ -451,8 +422,7 @@ bool spec_cast_adept( CHAR_DATA *ch )
     for ( victim = ch->in_room->people; victim != NULL; victim = v_next )
     {
 	v_next = victim->next_in_room;
-	if ( victim != ch && can_see( ch, victim ) && number_bits( 1 ) == 0
-	     && !IS_NPC( victim ) && victim->level < 11 )
+	if ( victim != ch && can_see( ch, victim ) && number_bits( 1 ) == 0 && !IS_NPC( victim ) && victim->level < 11 )
 	    break;
     }
 
@@ -463,48 +433,37 @@ bool spec_cast_adept( CHAR_DATA *ch )
     {
     case 0:
 	act( "$n utters the word 'abrazak'.", ch, NULL, NULL, TO_ROOM );
-	spell_armor( skill_lookup( "armor" ), ch->level, ch, victim,
-		     TARGET_CHAR );
+	spell_armor( skill_lookup( "armor" ), ch->level, ch, victim, TARGET_CHAR );
 	return true;
 
     case 1:
 	act( "$n utters the word 'fido'.", ch, NULL, NULL, TO_ROOM );
-	spell_bless( skill_lookup( "bless" ), ch->level, ch, victim,
-		     TARGET_CHAR );
+	spell_bless( skill_lookup( "bless" ), ch->level, ch, victim, TARGET_CHAR );
 	return true;
 
     case 2:
-	act( "$n utters the words 'judicandus noselacri'.", ch, NULL, NULL,
-	     TO_ROOM );
-	spell_cure_blindness( skill_lookup( "cure blindness" ), ch->level, ch,
-			      victim, TARGET_CHAR );
+	act( "$n utters the words 'judicandus noselacri'.", ch, NULL, NULL, TO_ROOM );
+	spell_cure_blindness( skill_lookup( "cure blindness" ), ch->level, ch, victim, TARGET_CHAR );
 	return true;
 
     case 3:
-	act( "$n utters the words 'judicandus dies'.", ch, NULL, NULL,
-	     TO_ROOM );
-	spell_cure_light( skill_lookup( "cure light" ), ch->level, ch, victim,
-			  TARGET_CHAR );
+	act( "$n utters the words 'judicandus dies'.", ch, NULL, NULL, TO_ROOM );
+	spell_cure_light( skill_lookup( "cure light" ), ch->level, ch, victim, TARGET_CHAR );
 	return true;
 
     case 4:
-	act( "$n utters the words 'judicandus sausabru'.", ch, NULL, NULL,
-	     TO_ROOM );
-	spell_cure_poison( skill_lookup( "cure poison" ), ch->level, ch, victim,
-			   TARGET_CHAR );
+	act( "$n utters the words 'judicandus sausabru'.", ch, NULL, NULL, TO_ROOM );
+	spell_cure_poison( skill_lookup( "cure poison" ), ch->level, ch, victim, TARGET_CHAR );
 	return true;
 
     case 5:
 	act( "$n utters the word 'candusima'.", ch, NULL, NULL, TO_ROOM );
-	spell_refresh( skill_lookup( "refresh" ), ch->level, ch, victim,
-		       TARGET_CHAR );
+	spell_refresh( skill_lookup( "refresh" ), ch->level, ch, victim, TARGET_CHAR );
 	return true;
 
     case 6:
-	act( "$n utters the words 'judicandus eugzagz'.", ch, NULL, NULL,
-	     TO_ROOM );
-	spell_cure_disease( skill_lookup( "cure disease" ), ch->level, ch,
-			    victim, TARGET_CHAR );
+	act( "$n utters the words 'judicandus eugzagz'.", ch, NULL, NULL, TO_ROOM );
+	spell_cure_disease( skill_lookup( "cure disease" ), ch->level, ch, victim, TARGET_CHAR );
     }
 
     return false;
@@ -794,15 +753,13 @@ bool spec_executioner( CHAR_DATA *ch )
     {
 	v_next = victim->next_in_room;
 
-	if ( !IS_NPC( victim ) && IS_SET( victim->act, PLR_KILLER )
-	     && can_see( ch, victim ) )
+	if ( !IS_NPC( victim ) && IS_SET( victim->act, PLR_KILLER ) && can_see( ch, victim ) )
 	{
 	    crime = "KILLER";
 	    break;
 	}
 
-	if ( !IS_NPC( victim ) && IS_SET( victim->act, PLR_THIEF )
-	     && can_see( ch, victim ) )
+	if ( !IS_NPC( victim ) && IS_SET( victim->act, PLR_THIEF ) && can_see( ch, victim ) )
 	{
 	    crime = "THIEF";
 	    break;
@@ -812,8 +769,7 @@ bool spec_executioner( CHAR_DATA *ch )
     if ( victim == NULL )
 	return false;
 
-    sprintf( buf, "%s is a %s!  PROTECT THE INNOCENT!  MORE BLOOOOD!!!",
-	     victim->name, crime );
+    sprintf( buf, "%s is a %s!  PROTECT THE INNOCENT!  MORE BLOOOOD!!!", victim->name, crime );
     REMOVE_BIT( ch->comm, COMM_NOSHOUT );
     do_function( ch, &do_yell, buf );
     multi_hit( ch, victim, TYPE_UNDEFINED );
@@ -870,22 +826,19 @@ bool spec_guard( CHAR_DATA *ch )
     {
 	v_next = victim->next_in_room;
 
-	if ( !IS_NPC( victim ) && IS_SET( victim->act, PLR_KILLER )
-	     && can_see( ch, victim ) )
+	if ( !IS_NPC( victim ) && IS_SET( victim->act, PLR_KILLER ) && can_see( ch, victim ) )
 	{
 	    crime = "KILLER";
 	    break;
 	}
 
-	if ( !IS_NPC( victim ) && IS_SET( victim->act, PLR_THIEF )
-	     && can_see( ch, victim ) )
+	if ( !IS_NPC( victim ) && IS_SET( victim->act, PLR_THIEF ) && can_see( ch, victim ) )
 	{
 	    crime = "THIEF";
 	    break;
 	}
 
-	if ( victim->fighting != NULL && victim->fighting != ch
-	     && victim->alignment < max_evil )
+	if ( victim->fighting != NULL && victim->fighting != ch && victim->alignment < max_evil )
 	{
 	    max_evil = victim->alignment;
 	    ech = victim;
@@ -894,8 +847,7 @@ bool spec_guard( CHAR_DATA *ch )
 
     if ( victim != NULL )
     {
-	sprintf( buf, "%s is a %s!  PROTECT THE INNOCENT!!  BANZAI!!",
-		 victim->name, crime );
+	sprintf( buf, "%s is a %s!  PROTECT THE INNOCENT!!  BANZAI!!", victim->name, crime );
 	REMOVE_BIT( ch->comm, COMM_NOSHOUT );
 	do_function( ch, &do_yell, buf );
 	multi_hit( ch, victim, TYPE_UNDEFINED );
@@ -904,8 +856,7 @@ bool spec_guard( CHAR_DATA *ch )
 
     if ( ech != NULL )
     {
-	act( "$n screams 'PROTECT THE INNOCENT!!  BANZAI!!", ch, NULL, NULL,
-	     TO_ROOM );
+	act( "$n screams 'PROTECT THE INNOCENT!!  BANZAI!!", ch, NULL, NULL, TO_ROOM );
 	multi_hit( ch, ech, TYPE_UNDEFINED );
 	return true;
     }
@@ -926,8 +877,7 @@ bool spec_janitor( CHAR_DATA *ch )
 	trash_next = trash->next_content;
 	if ( !IS_SET( trash->wear_flags, ITEM_TAKE ) || !can_loot( ch, trash ) )
 	    continue;
-	if ( trash->item_type == ITEM_DRINK_CON
-	     || trash->item_type == ITEM_TRASH || trash->cost < 10 )
+	if ( trash->item_type == ITEM_DRINK_CON || trash->item_type == ITEM_TRASH || trash->cost < 10 )
 	{
 	    act( "$n picks up some trash.", ch, NULL, NULL, TO_ROOM );
 	    obj_from_room( trash );
@@ -941,11 +891,9 @@ bool spec_janitor( CHAR_DATA *ch )
 
 bool spec_mayor( CHAR_DATA *ch )
 {
-    static const char open_path[] =
-	"W3a3003b33000c111d0d111Oe333333Oe22c222112212111a1S.";
+    static const char open_path[] = "W3a3003b33000c111d0d111Oe333333Oe22c222112212111a1S.";
 
-    static const char close_path[] =
-	"W3a3003b33000c111d0d111CE333333CE22c222112212111a1S.";
+    static const char close_path[] = "W3a3003b33000c111d0d111CE333333CE22c222112212111a1S.";
 
     static const char *path;
     static int pos;
@@ -992,29 +940,15 @@ bool spec_mayor( CHAR_DATA *ch )
 
     case 'a': act( "$n says 'Hello Honey!'", ch, NULL, NULL, TO_ROOM ); break;
 
-    case 'b':
-	act( "$n says 'What a view!  I must do something about that dump!'", ch,
-	     NULL, NULL, TO_ROOM );
-	break;
+    case 'b': act( "$n says 'What a view!  I must do something about that dump!'", ch, NULL, NULL, TO_ROOM ); break;
 
-    case 'c':
-	act( "$n says 'Vandals!  Youngsters have no respect for anything!'", ch,
-	     NULL, NULL, TO_ROOM );
-	break;
+    case 'c': act( "$n says 'Vandals!  Youngsters have no respect for anything!'", ch, NULL, NULL, TO_ROOM ); break;
 
-    case 'd':
-	act( "$n says 'Good day, citizens!'", ch, NULL, NULL, TO_ROOM );
-	break;
+    case 'd': act( "$n says 'Good day, citizens!'", ch, NULL, NULL, TO_ROOM ); break;
 
-    case 'e':
-	act( "$n says 'I hereby declare the city of Midgaard open!'", ch, NULL,
-	     NULL, TO_ROOM );
-	break;
+    case 'e': act( "$n says 'I hereby declare the city of Midgaard open!'", ch, NULL, NULL, TO_ROOM ); break;
 
-    case 'E':
-	act( "$n says 'I hereby declare the city of Midgaard closed!'", ch,
-	     NULL, NULL, TO_ROOM );
-	break;
+    case 'E': act( "$n says 'I hereby declare the city of Midgaard closed!'", ch, NULL, NULL, TO_ROOM ); break;
 
     case 'O':
 	/*	do_function(ch, &do_unlock, "gate" ); */
@@ -1037,8 +971,7 @@ bool spec_poison( CHAR_DATA *ch )
 {
     CHAR_DATA *victim;
 
-    if ( ch->position != POS_FIGHTING || ( victim = ch->fighting ) == NULL
-	 || number_percent() > 2 * ch->level )
+    if ( ch->position != POS_FIGHTING || ( victim = ch->fighting ) == NULL || number_percent() > 2 * ch->level )
 	return false;
 
     act( "You bite $N!", ch, NULL, victim, TO_CHAR );
@@ -1061,27 +994,22 @@ bool spec_thief( CHAR_DATA *ch )
     {
 	v_next = victim->next_in_room;
 
-	if ( IS_NPC( victim ) || victim->level >= LEVEL_IMMORTAL
-	     || number_bits( 5 ) != 0 || !can_see( ch, victim ) )
+	if ( IS_NPC( victim ) || victim->level >= LEVEL_IMMORTAL || number_bits( 5 ) != 0 || !can_see( ch, victim ) )
 	    continue;
 
 	if ( IS_AWAKE( victim ) && number_range( 0, ch->level ) == 0 )
 	{
-	    act( "You discover $n's hands in your wallet!", ch, NULL, victim,
-		 TO_VICT );
-	    act( "$N discovers $n's hands in $S wallet!", ch, NULL, victim,
-		 TO_NOTVICT );
+	    act( "You discover $n's hands in your wallet!", ch, NULL, victim, TO_VICT );
+	    act( "$N discovers $n's hands in $S wallet!", ch, NULL, victim, TO_NOTVICT );
 	    return true;
 	}
 	else
 	{
-	    gold = victim->gold * UMIN( number_range( 1, 20 ), ch->level / 2 )
-		   / 100;
+	    gold = victim->gold * UMIN( number_range( 1, 20 ), ch->level / 2 ) / 100;
 	    gold = UMIN( gold, ch->level * ch->level * 10 );
 	    ch->gold += gold;
 	    victim->gold -= gold;
-	    silver = victim->silver
-		     * UMIN( number_range( 1, 20 ), ch->level / 2 ) / 100;
+	    silver = victim->silver * UMIN( number_range( 1, 20 ), ch->level / 2 ) / 100;
 	    silver = UMIN( silver, ch->level * ch->level * 25 );
 	    ch->silver += silver;
 	    victim->silver -= silver;

@@ -47,8 +47,7 @@ int skill_lookup( const char *name )
     {
 	if ( skill_table[sn].name == NULL )
 	    break;
-	if ( LOWER( name[0] ) == LOWER( skill_table[sn].name[0] )
-	     && !str_prefix( name, skill_table[sn].name ) )
+	if ( LOWER( name[0] ) == LOWER( skill_table[sn].name[0] ) && !str_prefix( name, skill_table[sn].name ) )
 	    return sn;
     }
 
@@ -67,13 +66,11 @@ int find_spell( CHAR_DATA *ch, const char *name )
     {
 	if ( skill_table[sn].name == NULL )
 	    break;
-	if ( LOWER( name[0] ) == LOWER( skill_table[sn].name[0] )
-	     && !str_prefix( name, skill_table[sn].name ) )
+	if ( LOWER( name[0] ) == LOWER( skill_table[sn].name[0] ) && !str_prefix( name, skill_table[sn].name ) )
 	{
 	    if ( found == -1 )
 		found = sn;
-	    if ( ch->level >= skill_table[sn].skill_level[ch->class]
-		 && ch->pcdata->learned[sn] > 0 )
+	    if ( ch->level >= skill_table[sn].skill_level[ch->class] && ch->pcdata->learned[sn] > 0 )
 		return sn;
 	}
     }
@@ -138,8 +135,7 @@ void say_spell( CHAR_DATA *ch, int sn )
     buf[0] = '\0';
     for ( pName = skill_table[sn].name; *pName != '\0'; pName += length )
     {
-	for ( iSyl = 0; ( length = strlen( syl_table[iSyl].old ) ) != 0;
-	      iSyl++ )
+	for ( iSyl = 0; ( length = strlen( syl_table[iSyl].old ) ) != 0; iSyl++ )
 	{
 	    if ( !str_prefix( syl_table[iSyl].old, pName ) )
 	    {
@@ -153,14 +149,12 @@ void say_spell( CHAR_DATA *ch, int sn )
     }
 
     snprintf( buf2, sizeof( buf2 ), "$n utters the words, '%s'.", buf );
-    snprintf( buf, sizeof( buf ), "$n utters the words, '%s'.",
-	      skill_table[sn].name );
+    snprintf( buf, sizeof( buf ), "$n utters the words, '%s'.", skill_table[sn].name );
 
     for ( rch = ch->in_room->people; rch; rch = rch->next_in_room )
     {
 	if ( rch != ch )
-	    act( ( !IS_NPC( rch ) && ch->class == rch->class ) ? buf : buf2, ch,
-		 NULL, rch, TO_VICT );
+	    act( ( !IS_NPC( rch ) && ch->class == rch->class ) ? buf : buf2, ch, NULL, rch, TO_VICT );
     }
 
     return;
@@ -267,11 +261,8 @@ void do_cast( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if ( ( sn = find_spell( ch, arg1 ) ) < 1
-	 || skill_table[sn].spell_fun == spell_null
-	 || ( !IS_NPC( ch )
-	      && ( ch->level < skill_table[sn].skill_level[ch->class]
-		   || ch->pcdata->learned[sn] == 0 ) ) )
+    if ( ( sn = find_spell( ch, arg1 ) ) < 1 || skill_table[sn].spell_fun == spell_null
+	 || ( !IS_NPC( ch ) && ( ch->level < skill_table[sn].skill_level[ch->class] || ch->pcdata->learned[sn] == 0 ) ) )
     {
 	send_to_char( "You don't know any spells of that name.\n\r", ch );
 	return;
@@ -286,9 +277,7 @@ void do_cast( CHAR_DATA *ch, char *argument )
     if ( ch->level + 2 == skill_table[sn].skill_level[ch->class] )
 	mana = 50;
     else
-	mana = UMAX(
-	    skill_table[sn].min_mana,
-	    100 / ( 2 + ch->level - skill_table[sn].skill_level[ch->class] ) );
+	mana = UMAX( skill_table[sn].min_mana, 100 / ( 2 + ch->level - skill_table[sn].skill_level[ch->class] ) );
 
     /*
      * Locate targets.
@@ -422,8 +411,7 @@ void do_cast( CHAR_DATA *ch, char *argument )
 
 	    if ( IS_AFFECTED( ch, AFF_CHARM ) && ch->master == victim )
 	    {
-		send_to_char( "You can't do that on your own follower.\n\r",
-			      ch );
+		send_to_char( "You can't do that on your own follower.\n\r", ch );
 		return;
 	    }
 
@@ -492,14 +480,11 @@ void do_cast( CHAR_DATA *ch, char *argument )
 	    /* class has spells */
 	    ( *skill_table[sn].spell_fun )( sn, ch->level, ch, vo, target );
 	else
-	    ( *skill_table[sn].spell_fun )( sn, 3 * ch->level / 4, ch, vo,
-					    target );
+	    ( *skill_table[sn].spell_fun )( sn, 3 * ch->level / 4, ch, vo, target );
 	check_improve( ch, sn, true, 1 );
     }
 
-    if ( ( skill_table[sn].target == TAR_CHAR_OFFENSIVE
-	   || ( skill_table[sn].target == TAR_OBJ_CHAR_OFF
-		&& target == TARGET_CHAR ) )
+    if ( ( skill_table[sn].target == TAR_CHAR_OFFENSIVE || ( skill_table[sn].target == TAR_OBJ_CHAR_OFF && target == TARGET_CHAR ) )
 	 && victim != ch && victim->master != ch )
     {
 	CHAR_DATA *vch;
@@ -523,8 +508,7 @@ void do_cast( CHAR_DATA *ch, char *argument )
 /*
  * Cast spells at targets using a magical object.
  */
-void obj_cast_spell( int sn, int level, CHAR_DATA *ch, CHAR_DATA *victim,
-		     OBJ_DATA *obj )
+void obj_cast_spell( int sn, int level, CHAR_DATA *ch, CHAR_DATA *victim, OBJ_DATA *obj )
 {
     void *vo;
     int target = TARGET_NONE;
@@ -632,9 +616,7 @@ void obj_cast_spell( int sn, int level, CHAR_DATA *ch, CHAR_DATA *victim,
     target_name = "";
     ( *skill_table[sn].spell_fun )( sn, level, ch, vo, target );
 
-    if ( ( skill_table[sn].target == TAR_CHAR_OFFENSIVE
-	   || ( skill_table[sn].target == TAR_OBJ_CHAR_OFF
-		&& target == TARGET_CHAR ) )
+    if ( ( skill_table[sn].target == TAR_CHAR_OFFENSIVE || ( skill_table[sn].target == TAR_OBJ_CHAR_OFF && target == TARGET_CHAR ) )
 	 && victim != ch && victim->master != ch )
     {
 	CHAR_DATA *vch;

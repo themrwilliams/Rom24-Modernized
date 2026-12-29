@@ -211,8 +211,7 @@ void boot_db( void )
     {
 	long lhour, lday, lmonth;
 
-	lhour =
-	    ( current_time - 650336715 ) / ( PULSE_TICK / PULSE_PER_SECOND );
+	lhour = ( current_time - 650336715 ) / ( PULSE_TICK / PULSE_PER_SECOND );
 	time_info.hour = lhour % 24;
 	lday = lhour / 24;
 	time_info.day = lday % 35;
@@ -450,10 +449,8 @@ void load_resets( FILE *fp )
 	/* if_flag */ fread_number( fp );
 	pReset->arg1 = fread_number( fp );
 	pReset->arg2 = fread_number( fp );
-	pReset->arg3 =
-	    ( letter == 'G' || letter == 'R' ) ? 0 : fread_number( fp );
-	pReset->arg4 =
-	    ( letter == 'P' || letter == 'M' ) ? fread_number( fp ) : 0;
+	pReset->arg3 = ( letter == 'G' || letter == 'R' ) ? 0 : fread_number( fp );
+	pReset->arg4 = ( letter == 'P' || letter == 'M' ) ? fread_number( fp ) : 0;
 	fread_to_eol( fp );
 
 	/*
@@ -493,8 +490,7 @@ void load_resets( FILE *fp )
 	case 'D':
 	    pRoomIndex = get_room_index( pReset->arg1 );
 
-	    if ( pReset->arg2 < 0 || pReset->arg2 > 5
-		 || ( pexit = pRoomIndex->exit[pReset->arg2] ) == NULL
+	    if ( pReset->arg2 < 0 || pReset->arg2 > 5 || ( pexit = pRoomIndex->exit[pReset->arg2] ) == NULL
 		 || !IS_SET( pexit->exit_info, EX_ISDOOR ) )
 	    {
 		bug( "Load_resets: 'D': exit %d not door.", pReset->arg2 );
@@ -643,9 +639,7 @@ void load_rooms( FILE *fp )
 		case 1: pexit->exit_info = EX_ISDOOR; break;
 		case 2: pexit->exit_info = EX_ISDOOR | EX_PICKPROOF; break;
 		case 3: pexit->exit_info = EX_ISDOOR | EX_NOPASS; break;
-		case 4:
-		    pexit->exit_info = EX_ISDOOR | EX_NOPASS | EX_PICKPROOF;
-		    break;
+		case 4: pexit->exit_info = EX_ISDOOR | EX_NOPASS | EX_PICKPROOF; break;
 		}
 
 		pRoomIndex->exit[door] = pexit;
@@ -682,8 +676,7 @@ void load_rooms( FILE *fp )
 	    }
 	}
 
-	g_hash_table_insert( room_index_hash, GINT_TO_POINTER( vnum ),
-			     pRoomIndex );
+	g_hash_table_insert( room_index_hash, GINT_TO_POINTER( vnum ), pRoomIndex );
 	top_room++;
     }
 
@@ -743,9 +736,7 @@ void load_specials( FILE *fp )
 
 	switch ( letter = fread_letter( fp ) )
 	{
-	default:
-	    bug( "Load_specials: letter '%c' not *MS.", letter );
-	    exit( 1 );
+	default: bug( "Load_specials: letter '%c' not *MS.", letter ); exit( 1 );
 
 	case 'S': return;
 
@@ -793,8 +784,7 @@ void fix_exits( void )
 	{
 	    if ( ( pexit = pRoomIndex->exit[door] ) != NULL )
 	    {
-		if ( pexit->u1.vnum <= 0
-		     || get_room_index( pexit->u1.vnum ) == NULL )
+		if ( pexit->u1.vnum <= 0 || get_room_index( pexit->u1.vnum ) == NULL )
 		    pexit->u1.to_room = NULL;
 		else
 		{
@@ -813,17 +803,12 @@ void fix_exits( void )
 	pRoomIndex = value;
 	for ( door = 0; door <= 5; door++ )
 	{
-	    if ( ( pexit = pRoomIndex->exit[door] ) != NULL
-		 && ( to_room = pexit->u1.to_room ) != NULL
-		 && ( pexit_rev = to_room->exit[rev_dir[door]] ) != NULL
-		 && pexit_rev->u1.to_room != pRoomIndex
+	    if ( ( pexit = pRoomIndex->exit[door] ) != NULL && ( to_room = pexit->u1.to_room ) != NULL
+		 && ( pexit_rev = to_room->exit[rev_dir[door]] ) != NULL && pexit_rev->u1.to_room != pRoomIndex
 		 && ( pRoomIndex->vnum < 1200 || pRoomIndex->vnum > 1299 ) )
 	    {
-		sprintf( buf, "Fix_exits: %d:%d -> %d:%d -> %d.",
-			 pRoomIndex->vnum, door, to_room->vnum, rev_dir[door],
-			 ( pexit_rev->u1.to_room == NULL )
-			     ? 0
-			     : pexit_rev->u1.to_room->vnum );
+		sprintf( buf, "Fix_exits: %d:%d -> %d:%d -> %d.", pRoomIndex->vnum, door, to_room->vnum, rev_dir[door],
+			 ( pexit_rev->u1.to_room == NULL ) ? 0 : pexit_rev->u1.to_room->vnum );
 		bug_string( buf );
 	    }
 	}
@@ -850,8 +835,7 @@ void area_update( void )
 	 * Check age and reset.
 	 * Note: Mud School resets every 3 minutes (not 15).
 	 */
-	if ( ( !pArea->empty && ( pArea->nplayer == 0 || pArea->age >= 15 ) )
-	     || pArea->age >= 31 )
+	if ( ( !pArea->empty && ( pArea->nplayer == 0 || pArea->age >= 15 ) ) || pArea->age >= 31 )
 	{
 	    ROOM_INDEX_DATA *pRoomIndex;
 
@@ -917,8 +901,7 @@ void reset_area( AREA_DATA *pArea )
 	    }
 
 	    count = 0;
-	    for ( mob = pRoomIndex->people; mob != NULL;
-		  mob = mob->next_in_room )
+	    for ( mob = pRoomIndex->people; mob != NULL; mob = mob->next_in_room )
 		if ( mob->pIndexData == pMobIndex )
 		{
 		    count++;
@@ -940,8 +923,7 @@ void reset_area( AREA_DATA *pArea )
 	    {
 		ROOM_INDEX_DATA *pRoomIndexPrev;
 		pRoomIndexPrev = get_room_index( pRoomIndex->vnum - 1 );
-		if ( pRoomIndexPrev != NULL
-		     && IS_SET( pRoomIndexPrev->room_flags, ROOM_PET_SHOP ) )
+		if ( pRoomIndexPrev != NULL && IS_SET( pRoomIndexPrev->room_flags, ROOM_PET_SHOP ) )
 		    SET_BIT( mob->act, ACT_PET );
 	    }
 
@@ -965,8 +947,7 @@ void reset_area( AREA_DATA *pArea )
 		continue;
 	    }
 
-	    if ( pArea->nplayer > 0
-		 || count_obj_list( pObjIndex, pRoomIndex->contents ) > 0 )
+	    if ( pArea->nplayer > 0 || count_obj_list( pObjIndex, pRoomIndex->contents ) > 0 )
 	    {
 		last = false;
 		break;
@@ -998,12 +979,9 @@ void reset_area( AREA_DATA *pArea )
 	    else
 		limit = pReset->arg2;
 
-	    if ( pArea->nplayer > 0
-		 || ( obj_to = get_obj_type( pObjToIndex ) ) == NULL
-		 || ( obj_to->in_room == NULL && !last )
+	    if ( pArea->nplayer > 0 || ( obj_to = get_obj_type( pObjToIndex ) ) == NULL || ( obj_to->in_room == NULL && !last )
 		 || ( pObjIndex->count >= limit && number_range( 0, 4 ) != 0 )
-		 || ( count = count_obj_list( pObjIndex, obj_to->contains ) )
-			> pReset->arg4 )
+		 || ( count = count_obj_list( pObjIndex, obj_to->contains ) ) > pReset->arg4 )
 	    {
 		last = false;
 		break;
@@ -1035,8 +1013,7 @@ void reset_area( AREA_DATA *pArea )
 
 	    if ( mob == NULL )
 	    {
-		bug( "Reset_area: 'E' or 'G': null mob for vnum %d.",
-		     pReset->arg1 );
+		bug( "Reset_area: 'E' or 'G': null mob for vnum %d.", pReset->arg1 );
 		last = false;
 		break;
 	    }
@@ -1061,15 +1038,9 @@ void reset_area( AREA_DATA *pArea )
 		    obj = create_object( pObjIndex );
 		    /* error message if it is too high */
 		    if ( obj->level > mob->level + 3
-			 || ( obj->item_type == ITEM_WEAPON
-			      && pReset->command == 'E'
-			      && obj->level < mob->level - 5
-			      && obj->level < 45 ) )
-			fprintf( stderr,
-				 "Err: obj %s (%d) -- %d, mob %s (%d) -- %d\n",
-				 obj->short_descr, obj->pIndexData->vnum,
-				 obj->level, mob->short_descr,
-				 mob->pIndexData->vnum, mob->level );
+			 || ( obj->item_type == ITEM_WEAPON && pReset->command == 'E' && obj->level < mob->level - 5 && obj->level < 45 ) )
+			fprintf( stderr, "Err: obj %s (%d) -- %d, mob %s (%d) -- %d\n", obj->short_descr, obj->pIndexData->vnum, obj->level,
+				 mob->short_descr, mob->pIndexData->vnum, mob->level );
 		}
 		else
 		    break;
@@ -1175,8 +1146,7 @@ CHAR_DATA *create_mobile( MOB_INDEX_DATA *pMobIndex )
     {
 	long wealth;
 
-	wealth =
-	    number_range( pMobIndex->wealth / 2, 3 * pMobIndex->wealth / 2 );
+	wealth = number_range( pMobIndex->wealth / 2, 3 * pMobIndex->wealth / 2 );
 	mob->gold = number_range( wealth / 200, wealth / 100 );
 	mob->silver = wealth - ( mob->gold * 100 );
     }
@@ -1190,13 +1160,9 @@ CHAR_DATA *create_mobile( MOB_INDEX_DATA *pMobIndex )
     mob->level = pMobIndex->level;
     mob->hitroll = pMobIndex->hitroll;
     mob->damroll = pMobIndex->damage[DICE_BONUS];
-    mob->max_hit =
-	dice( pMobIndex->hit[DICE_NUMBER], pMobIndex->hit[DICE_TYPE] )
-	+ pMobIndex->hit[DICE_BONUS];
+    mob->max_hit = dice( pMobIndex->hit[DICE_NUMBER], pMobIndex->hit[DICE_TYPE] ) + pMobIndex->hit[DICE_BONUS];
     mob->hit = mob->max_hit;
-    mob->max_mana =
-	dice( pMobIndex->mana[DICE_NUMBER], pMobIndex->mana[DICE_TYPE] )
-	+ pMobIndex->mana[DICE_BONUS];
+    mob->max_mana = dice( pMobIndex->mana[DICE_NUMBER], pMobIndex->mana[DICE_TYPE] ) + pMobIndex->mana[DICE_BONUS];
     mob->mana = mob->max_mana;
     mob->damage[DICE_NUMBER] = pMobIndex->damage[DICE_NUMBER];
     mob->damage[DICE_TYPE] = pMobIndex->damage[DICE_TYPE];
@@ -1284,8 +1250,7 @@ CHAR_DATA *create_mobile( MOB_INDEX_DATA *pMobIndex )
 	af.level = mob->level;
 	af.duration = -1;
 	af.location = APPLY_DEX;
-	af.modifier = 1 + ( mob->level >= 18 ) + ( mob->level >= 25 )
-		      + ( mob->level >= 32 );
+	af.modifier = 1 + ( mob->level >= 18 ) + ( mob->level >= 25 ) + ( mob->level >= 32 );
 	af.bitvector = AFF_HASTE;
 	affect_to_char( mob, &af );
     }
@@ -1607,8 +1572,7 @@ ROOM_INDEX_DATA *get_room_index( int vnum )
 {
     ROOM_INDEX_DATA *pRoomIndex;
 
-    pRoomIndex =
-	g_hash_table_lookup( room_index_hash, GINT_TO_POINTER( vnum ) );
+    pRoomIndex = g_hash_table_lookup( room_index_hash, GINT_TO_POINTER( vnum ) );
     if ( pRoomIndex != NULL )
 	return pRoomIndex;
 
@@ -1769,8 +1733,7 @@ char *fread_string( FILE *fp )
     plast = top_string + sizeof( char * );
     if ( plast > &string_space[MAX_STRING - MAX_STRING_LENGTH] )
     {
-	bug( "The area text is over %d bytes.  Raise MAX_STRING in db.c.",
-	     MAX_STRING );
+	bug( "The area text is over %d bytes.  Raise MAX_STRING in db.c.", MAX_STRING );
 	exit( 1 );
     }
 
@@ -1836,9 +1799,7 @@ char *fread_string( FILE *fp )
 		    pHashPrev = u1.pc;
 		    pHash += sizeof( char * );
 
-		    if ( top_string[sizeof( char * )] == pHash[0]
-			 && !strcmp( top_string + sizeof( char * ) + 1,
-				     pHash + 1 ) )
+		    if ( top_string[sizeof( char * )] == pHash[0] && !strcmp( top_string + sizeof( char * ) + 1, pHash + 1 ) )
 			return pHash;
 		}
 
@@ -1880,8 +1841,7 @@ char *fread_string_eol( FILE *fp )
     plast = top_string + sizeof( char * );
     if ( plast > &string_space[MAX_STRING - MAX_STRING_LENGTH] )
     {
-	bug( "The area text is over %d bytes.  Raise MAX_STRING in db.c.",
-	     MAX_STRING );
+	bug( "The area text is over %d bytes.  Raise MAX_STRING in db.c.", MAX_STRING );
 	exit( 1 );
     }
 
@@ -1935,9 +1895,7 @@ char *fread_string_eol( FILE *fp )
 		pHashPrev = u1.pc;
 		pHash += sizeof( char * );
 
-		if ( top_string[sizeof( char * )] == pHash[0]
-		     && !strcmp( top_string + sizeof( char * ) + 1,
-				 pHash + 1 ) )
+		if ( top_string[sizeof( char * )] == pHash[0] && !strcmp( top_string + sizeof( char * ) + 1, pHash + 1 ) )
 		    return pHash;
 	    }
 
@@ -2068,8 +2026,7 @@ char *str_dup( const char *str )
  */
 void free_string( char *pstr )
 {
-    if ( pstr == NULL || pstr == &str_empty[0]
-	 || ( pstr >= string_space && pstr < top_string ) )
+    if ( pstr == NULL || pstr == &str_empty[0] || ( pstr >= string_space && pstr < top_string ) )
 	return;
 
     free( pstr );
@@ -2098,8 +2055,7 @@ void do_areas( CHAR_DATA *ch, char *argument )
 
     for ( iArea = 0; iArea < iAreaHalf; iArea++ )
     {
-	sprintf( buf, "%-39s%-39s\n\r", pArea1->credits,
-		 ( pArea2 != NULL ) ? pArea2->credits : "" );
+	sprintf( buf, "%-39s%-39s\n\r", pArea1->credits, ( pArea2 != NULL ) ? pArea2->credits : "" );
 	send_to_char( buf, ch );
 	pArea1 = pArea1->next;
 	if ( pArea2 != NULL )
@@ -2130,8 +2086,7 @@ void do_memory( CHAR_DATA *ch, char *argument )
     sprintf( buf, "Shops   %5d\n\r", top_shop      ); send_to_char( buf, ch );
     /* clang-format on */
 
-    sprintf( buf, "Strings %5d strings of %7d bytes (max %d).\n\r",
-	     nAllocString, sAllocString, MAX_STRING );
+    sprintf( buf, "Strings %5d strings of %7d bytes (max %d).\n\r", nAllocString, sAllocString, MAX_STRING );
     send_to_char( buf, ch );
 
     sprintf( buf, "Heap    %zu bytes in use.\n\r", mallinfo2().uordblks );
@@ -2168,8 +2123,7 @@ void do_dump( CHAR_DATA *ch, char *argument )
     aff_count = 0;
 
     /* mobile prototypes */
-    fprintf( fp, "MobProt	%4d (%8zu bytes)\n", top_mob_index,
-	     top_mob_index * ( sizeof( *pMobIndex ) ) );
+    fprintf( fp, "MobProt	%4d (%8zu bytes)\n", top_mob_index, top_mob_index * ( sizeof( *pMobIndex ) ) );
 
     /* mobs */
     count = 0;
@@ -2182,12 +2136,10 @@ void do_dump( CHAR_DATA *ch, char *argument )
 	    aff_count++;
     }
 
-    fprintf( fp, "Mobs	%4d (%8zu bytes)\n", count,
-	     count * ( sizeof( *fch ) ) );
+    fprintf( fp, "Mobs	%4d (%8zu bytes)\n", count, count * ( sizeof( *fch ) ) );
 
     /* pcdata */
-    fprintf( fp, "Pcdata	%4d (%8zu bytes)\n", num_pcs,
-	     num_pcs * ( sizeof( *pc ) ) );
+    fprintf( fp, "Pcdata	%4d (%8zu bytes)\n", num_pcs, num_pcs * ( sizeof( *pc ) ) );
 
     /* descriptors */
     count = 0;
@@ -2205,8 +2157,7 @@ void do_dump( CHAR_DATA *ch, char *argument )
 	    nMatch++;
 	}
 
-    fprintf( fp, "ObjProt	%4d (%8zu bytes)\n", top_obj_index,
-	     top_obj_index * ( sizeof( *pObjIndex ) ) );
+    fprintf( fp, "ObjProt	%4d (%8zu bytes)\n", top_obj_index, top_obj_index * ( sizeof( *pObjIndex ) ) );
 
     /* objects */
     count = 0;
@@ -2217,20 +2168,16 @@ void do_dump( CHAR_DATA *ch, char *argument )
 	    aff_count++;
     }
 
-    fprintf( fp, "Objs	%4d (%8zu bytes)\n", count,
-	     count * ( sizeof( *obj ) ) );
+    fprintf( fp, "Objs	%4d (%8zu bytes)\n", count, count * ( sizeof( *obj ) ) );
 
     /* affects */
-    fprintf( fp, "Affects	%4d (%8zu bytes)\n", aff_count,
-	     aff_count * ( sizeof( *af ) ) );
+    fprintf( fp, "Affects	%4d (%8zu bytes)\n", aff_count, aff_count * ( sizeof( *af ) ) );
 
     /* rooms */
-    fprintf( fp, "Rooms	%4d (%8zu bytes)\n", top_room,
-	     top_room * ( sizeof( *room ) ) );
+    fprintf( fp, "Rooms	%4d (%8zu bytes)\n", top_room, top_room * ( sizeof( *room ) ) );
 
     /* exits */
-    fprintf( fp, "Exits	%4d (%8zu bytes)\n", top_exit,
-	     top_exit * ( sizeof( *exit ) ) );
+    fprintf( fp, "Exits	%4d (%8zu bytes)\n", top_exit, top_exit * ( sizeof( *exit ) ) );
 
     fclose( fp );
 
@@ -2248,8 +2195,7 @@ void do_dump( CHAR_DATA *ch, char *argument )
 	if ( ( pMobIndex = get_mob_index( vnum ) ) != NULL )
 	{
 	    nMatch++;
-	    fprintf( fp, "#%-4d %3d active %3d killed     %s\n",
-		     pMobIndex->vnum, pMobIndex->count, pMobIndex->killed,
+	    fprintf( fp, "#%-4d %3d active %3d killed     %s\n", pMobIndex->vnum, pMobIndex->count, pMobIndex->killed,
 		     pMobIndex->short_descr );
 	}
     fclose( fp );
@@ -2268,8 +2214,7 @@ void do_dump( CHAR_DATA *ch, char *argument )
 	if ( ( pObjIndex = get_obj_index( vnum ) ) != NULL )
 	{
 	    nMatch++;
-	    fprintf( fp, "#%-4d %3d active %3d reset      %s\n",
-		     pObjIndex->vnum, pObjIndex->count, pObjIndex->reset_num,
+	    fprintf( fp, "#%-4d %3d active %3d reset      %s\n", pObjIndex->vnum, pObjIndex->count, pObjIndex->reset_num,
 		     pObjIndex->short_descr );
 	}
 
@@ -2541,8 +2486,7 @@ void append_file( CHAR_DATA *ch, char *file, char *str )
     }
     else
     {
-	fprintf( fp, "[%5d] %s: %s\n", ch->in_room ? ch->in_room->vnum : 0,
-		 ch->name, str );
+	fprintf( fp, "[%5d] %s: %s\n", ch->in_room ? ch->in_room->vnum : 0, ch->name, str );
 	fclose( fp );
     }
 
@@ -2810,10 +2754,8 @@ void load_mobiles( FILE *fp )
 	pMobIndex->long_descr[0] = UPPER( pMobIndex->long_descr[0] );
 	pMobIndex->description[0] = UPPER( pMobIndex->description[0] );
 
-	pMobIndex->act =
-	    fread_flag( fp ) | ACT_IS_NPC | race_table[pMobIndex->race].act;
-	pMobIndex->affected_by =
-	    fread_flag( fp ) | race_table[pMobIndex->race].aff;
+	pMobIndex->act = fread_flag( fp ) | ACT_IS_NPC | race_table[pMobIndex->race].act;
+	pMobIndex->affected_by = fread_flag( fp ) | race_table[pMobIndex->race].aff;
 	pMobIndex->pShop = NULL;
 	pMobIndex->alignment = fread_number( fp );
 	pMobIndex->group = fread_number( fp );
@@ -2850,14 +2792,10 @@ void load_mobiles( FILE *fp )
 	pMobIndex->ac[AC_EXOTIC] = fread_number( fp ) * 10;
 
 	/* read flags and add in data from the race table */
-	pMobIndex->off_flags =
-	    fread_flag( fp ) | race_table[pMobIndex->race].off;
-	pMobIndex->imm_flags =
-	    fread_flag( fp ) | race_table[pMobIndex->race].imm;
-	pMobIndex->res_flags =
-	    fread_flag( fp ) | race_table[pMobIndex->race].res;
-	pMobIndex->vuln_flags =
-	    fread_flag( fp ) | race_table[pMobIndex->race].vuln;
+	pMobIndex->off_flags = fread_flag( fp ) | race_table[pMobIndex->race].off;
+	pMobIndex->imm_flags = fread_flag( fp ) | race_table[pMobIndex->race].imm;
+	pMobIndex->res_flags = fread_flag( fp ) | race_table[pMobIndex->race].res;
+	pMobIndex->vuln_flags = fread_flag( fp ) | race_table[pMobIndex->race].vuln;
 
 	/* vital statistics */
 	pMobIndex->start_pos = position_lookup( fread_word( fp ) );
@@ -2913,8 +2851,7 @@ void load_mobiles( FILE *fp )
 	    }
 	}
 
-	g_hash_table_insert( mob_index_hash, GINT_TO_POINTER( vnum ),
-			     pMobIndex );
+	g_hash_table_insert( mob_index_hash, GINT_TO_POINTER( vnum ), pMobIndex );
 	top_mob_index++;
 	kill_table[URANGE( 0, pMobIndex->level, MAX_LEVEL - 1 )].number++;
     }
@@ -3066,9 +3003,7 @@ void load_objects( FILE *fp )
 		case 'I': paf->where = TO_IMMUNE; break;
 		case 'R': paf->where = TO_RESIST; break;
 		case 'V': paf->where = TO_VULN; break;
-		default:
-		    bug( "Load_objects: Bad where on flag set.", 0 );
-		    exit( 1 );
+		default:  bug( "Load_objects: Bad where on flag set.", 0 ); exit( 1 );
 		}
 		paf->type = -1;
 		paf->level = pObjIndex->level;
@@ -3100,8 +3035,7 @@ void load_objects( FILE *fp )
 	    }
 	}
 
-	g_hash_table_insert( obj_index_hash, GINT_TO_POINTER( vnum ),
-			     pObjIndex );
+	g_hash_table_insert( obj_index_hash, GINT_TO_POINTER( vnum ), pObjIndex );
 	top_obj_index++;
     }
 
