@@ -26,6 +26,7 @@
 ***************************************************************************/
 
 #include "merc.h"
+#include "lookup.h"
 #include "tables.h"
 
 int flag_lookup( const char *name, const struct flag_type *flag_table )

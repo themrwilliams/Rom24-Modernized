@@ -545,8 +545,6 @@ void one_hit( CHAR_DATA *ch, CHAR_DATA *victim, int dt )
     /* but do we have a funky weapon? */
     if ( result && wield != NULL )
     {
-	int dam;
-
 	if ( ch->fighting == victim && IS_WEAPON_STAT( wield, WEAPON_POISON ) )
 	{
 	    int level;
@@ -1127,8 +1125,6 @@ void check_killer( CHAR_DATA *ch, CHAR_DATA *victim )
     {
 	if ( ch->master == NULL )
 	{
-	    char buf[MAX_STRING_LENGTH];
-
 	    snprintf( buf, sizeof( buf ), "Check_killer: %s bad AFF_CHARM", IS_NPC( ch ) ? ch->short_descr : ch->name );
 	    bug_string( buf );
 	    affect_strip( ch, gsn_charm_person );
@@ -1445,6 +1441,7 @@ void death_cry( CHAR_DATA *ch )
 	    msg = "$n splatters blood on your armor.";
 	    break;
 	}
+	[[fallthrough]];
     case 2:
 	if ( IS_SET( ch->parts, PART_GUTS ) )
 	{

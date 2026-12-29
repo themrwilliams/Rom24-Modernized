@@ -31,6 +31,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "merc.h"
+#include "db.h"
 #include "music.h"
 #include "interp.h"
 #include "recycle.h"
@@ -325,7 +326,7 @@ void do_smote( CHAR_DATA *ch, char *argument )
     CHAR_DATA *vch;
     char *letter, *name;
     char last[MAX_INPUT_LENGTH], temp[MAX_STRING_LENGTH];
-    int matches = 0;
+    size_t matches = 0;
 
     if ( !IS_NPC( ch ) && IS_SET( ch->comm, COMM_NOEMOTE ) )
     {
@@ -2029,7 +2030,7 @@ void do_return( CHAR_DATA *ch, char *argument )
 }
 
 /* trust levels for load and clone */
-bool obj_check( CHAR_DATA *ch, OBJ_DATA *obj )
+static bool obj_check( CHAR_DATA *ch, OBJ_DATA *obj )
 {
     if ( IS_TRUSTED( ch, GOD ) || ( IS_TRUSTED( ch, IMMORTAL ) && obj->level <= 20 && obj->cost <= 1000 )
 	 || ( IS_TRUSTED( ch, DEMI ) && obj->level <= 10 && obj->cost <= 500 )
@@ -2041,7 +2042,7 @@ bool obj_check( CHAR_DATA *ch, OBJ_DATA *obj )
 }
 
 /* for clone, to insure that cloning goes many levels deep */
-void recursive_clone( CHAR_DATA *ch, OBJ_DATA *obj, OBJ_DATA *clone )
+static void recursive_clone( CHAR_DATA *ch, OBJ_DATA *obj, OBJ_DATA *clone )
 {
     OBJ_DATA *c_obj, *t_obj;
 
@@ -3020,7 +3021,7 @@ void do_mset( CHAR_DATA *ch, char *argument )
     char arg1[MAX_INPUT_LENGTH];
     char arg2[MAX_INPUT_LENGTH];
     char arg3[MAX_INPUT_LENGTH];
-    char buf[100];
+    char buf[MAX_STRING_LENGTH];
     CHAR_DATA *victim;
     int value;
 
@@ -3149,8 +3150,6 @@ void do_mset( CHAR_DATA *ch, char *argument )
 	class = class_lookup( arg3 );
 	if ( class == -1 )
 	{
-	    char buf[MAX_STRING_LENGTH];
-
 	    strcpy( buf, "Possible classes are: " );
 	    for ( class = 0; class < MAX_CLASS; class++ )
 	    {
@@ -4116,8 +4115,6 @@ void do_holylight( CHAR_DATA *ch, char *argument )
     return;
 }
 
-int flag_lookup( const char *name, const struct flag_type *flag_table );
-
 void do_flag( CHAR_DATA *ch, char *argument )
 {
     char arg1[MAX_INPUT_LENGTH], arg2[MAX_INPUT_LENGTH], arg3[MAX_INPUT_LENGTH];
@@ -4429,7 +4426,7 @@ bool check_ban( char *site, int type )
     return false;
 }
 
-void ban_site( CHAR_DATA *ch, char *argument, bool fPerm )
+static void ban_site( CHAR_DATA *ch, char *argument, bool fPerm )
 {
     char buf[MAX_STRING_LENGTH], buf2[MAX_INPUT_LENGTH + 2];
     char arg1[MAX_INPUT_LENGTH], arg2[MAX_INPUT_LENGTH];

@@ -32,6 +32,8 @@
 #include <stdlib.h>
 #include <time.h>
 #include "merc.h"
+#include "db.h"
+#include "interp.h"
 #include "recycle.h"
 #include "tables.h"
 
@@ -50,7 +52,7 @@ NOTE_DATA *penalty_list;
 NOTE_DATA *news_list;
 NOTE_DATA *changes_list;
 
-int count_spool( CHAR_DATA *ch, NOTE_DATA *spool )
+static int count_spool( CHAR_DATA *ch, NOTE_DATA *spool )
 {
     int count = 0;
     NOTE_DATA *pnote;
@@ -62,7 +64,7 @@ int count_spool( CHAR_DATA *ch, NOTE_DATA *spool )
     return count;
 }
 
-void do_unread( CHAR_DATA *ch )
+void do_unread( CHAR_DATA *ch, char *argument )
 {
     int count;
     bool found = false;
@@ -284,7 +286,7 @@ static void append_note( CHAR_DATA *ch, NOTE_DATA *pnote )
     save_notes( ch, pnote->type );
 }
 
-bool is_note_to( CHAR_DATA *ch, NOTE_DATA *pnote )
+static bool is_note_to( CHAR_DATA *ch, NOTE_DATA *pnote )
 {
     if ( !str_cmp( ch->name, pnote->sender ) )
 	return true;
@@ -304,7 +306,7 @@ bool is_note_to( CHAR_DATA *ch, NOTE_DATA *pnote )
     return false;
 }
 
-void note_attach( CHAR_DATA *ch, int type )
+static void note_attach( CHAR_DATA *ch, int type )
 {
     NOTE_DATA *pnote;
 
@@ -324,7 +326,7 @@ void note_attach( CHAR_DATA *ch, int type )
     return;
 }
 
-void note_remove( CHAR_DATA *ch, NOTE_DATA *pnote, bool delete )
+static void note_remove( CHAR_DATA *ch, NOTE_DATA *pnote, bool delete )
 {
     char to_new[MAX_INPUT_LENGTH];
     char to_one[MAX_INPUT_LENGTH];
@@ -424,7 +426,7 @@ bool hide_note( CHAR_DATA *ch, NOTE_DATA *pnote )
     return false;
 }
 
-void update_read( CHAR_DATA *ch, NOTE_DATA *pnote )
+static void update_read( CHAR_DATA *ch, NOTE_DATA *pnote )
 {
     time_t stamp;
 

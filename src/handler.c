@@ -2421,116 +2421,116 @@ char *extra_bit_name( int extra_flags )
 }
 
 /* return ascii name of an act vector */
-char *act_bit_name( int act_flags )
+char *act_bit_name( int flags )
 {
     static char buf[512];
 
     buf[0] = '\0';
 
-    if ( IS_SET( act_flags, ACT_IS_NPC ) )
+    if ( IS_SET( flags, ACT_IS_NPC ) )
     {
 	strcat( buf, " npc" );
 	/* clang-format off */
-    	if (act_flags & ACT_SENTINEL 	) strcat(buf, " sentinel");
-    	if (act_flags & ACT_SCAVENGER	) strcat(buf, " scavenger");
-	if (act_flags & ACT_AGGRESSIVE	) strcat(buf, " aggressive");
-	if (act_flags & ACT_STAY_AREA	) strcat(buf, " stay_area");
-	if (act_flags & ACT_WIMPY	) strcat(buf, " wimpy");
-	if (act_flags & ACT_PET		) strcat(buf, " pet");
-	if (act_flags & ACT_TRAIN	) strcat(buf, " train");
-	if (act_flags & ACT_PRACTICE	) strcat(buf, " practice");
-	if (act_flags & ACT_UNDEAD	) strcat(buf, " undead");
-	if (act_flags & ACT_CLERIC	) strcat(buf, " cleric");
-	if (act_flags & ACT_MAGE	) strcat(buf, " mage");
-	if (act_flags & ACT_THIEF	) strcat(buf, " thief");
-	if (act_flags & ACT_WARRIOR	) strcat(buf, " warrior");
-	if (act_flags & ACT_NOALIGN	) strcat(buf, " no_align");
-	if (act_flags & ACT_NOPURGE	) strcat(buf, " no_purge");
-	if (act_flags & ACT_IS_HEALER	) strcat(buf, " healer");
-	if (act_flags & ACT_IS_CHANGER  ) strcat(buf, " changer");
-	if (act_flags & ACT_GAIN	) strcat(buf, " skill_train");
-	if (act_flags & ACT_UPDATE_ALWAYS) strcat(buf," update_always");
+    	if (flags & ACT_SENTINEL 	) strcat(buf, " sentinel");
+    	if (flags & ACT_SCAVENGER	) strcat(buf, " scavenger");
+	if (flags & ACT_AGGRESSIVE	) strcat(buf, " aggressive");
+	if (flags & ACT_STAY_AREA	) strcat(buf, " stay_area");
+	if (flags & ACT_WIMPY	) strcat(buf, " wimpy");
+	if (flags & ACT_PET		) strcat(buf, " pet");
+	if (flags & ACT_TRAIN	) strcat(buf, " train");
+	if (flags & ACT_PRACTICE	) strcat(buf, " practice");
+	if (flags & ACT_UNDEAD	) strcat(buf, " undead");
+	if (flags & ACT_CLERIC	) strcat(buf, " cleric");
+	if (flags & ACT_MAGE	) strcat(buf, " mage");
+	if (flags & ACT_THIEF	) strcat(buf, " thief");
+	if (flags & ACT_WARRIOR	) strcat(buf, " warrior");
+	if (flags & ACT_NOALIGN	) strcat(buf, " no_align");
+	if (flags & ACT_NOPURGE	) strcat(buf, " no_purge");
+	if (flags & ACT_IS_HEALER	) strcat(buf, " healer");
+	if (flags & ACT_IS_CHANGER  ) strcat(buf, " changer");
+	if (flags & ACT_GAIN	) strcat(buf, " skill_train");
+	if (flags & ACT_UPDATE_ALWAYS) strcat(buf," update_always");
 	/* clang-format on */
     }
     else
     {
 	strcat( buf, " player" );
 	/* clang-format off */
-	if (act_flags & PLR_AUTOASSIST	) strcat(buf, " autoassist");
-	if (act_flags & PLR_AUTOEXIT	) strcat(buf, " autoexit");
-	if (act_flags & PLR_AUTOLOOT	) strcat(buf, " autoloot");
-	if (act_flags & PLR_AUTOSAC	) strcat(buf, " autosac");
-	if (act_flags & PLR_AUTOGOLD	) strcat(buf, " autogold");
-	if (act_flags & PLR_AUTOSPLIT	) strcat(buf, " autosplit");
-	if (act_flags & PLR_HOLYLIGHT	) strcat(buf, " holy_light");
-	if (act_flags & PLR_CANLOOT	) strcat(buf, " loot_corpse");
-	if (act_flags & PLR_NOSUMMON	) strcat(buf, " no_summon");
-	if (act_flags & PLR_NOFOLLOW	) strcat(buf, " no_follow");
-	if (act_flags & PLR_FREEZE	) strcat(buf, " frozen");
-	if (act_flags & PLR_THIEF	) strcat(buf, " thief");
-	if (act_flags & PLR_KILLER	) strcat(buf, " killer");
+	if (flags & PLR_AUTOASSIST	) strcat(buf, " autoassist");
+	if (flags & PLR_AUTOEXIT	) strcat(buf, " autoexit");
+	if (flags & PLR_AUTOLOOT	) strcat(buf, " autoloot");
+	if (flags & PLR_AUTOSAC	) strcat(buf, " autosac");
+	if (flags & PLR_AUTOGOLD	) strcat(buf, " autogold");
+	if (flags & PLR_AUTOSPLIT	) strcat(buf, " autosplit");
+	if (flags & PLR_HOLYLIGHT	) strcat(buf, " holy_light");
+	if (flags & PLR_CANLOOT	) strcat(buf, " loot_corpse");
+	if (flags & PLR_NOSUMMON	) strcat(buf, " no_summon");
+	if (flags & PLR_NOFOLLOW	) strcat(buf, " no_follow");
+	if (flags & PLR_FREEZE	) strcat(buf, " frozen");
+	if (flags & PLR_THIEF	) strcat(buf, " thief");
+	if (flags & PLR_KILLER	) strcat(buf, " killer");
 	/* clang-format on */
     }
     return ( buf[0] != '\0' ) ? buf + 1 : "none";
 }
 
-char *comm_bit_name( int comm_flags )
+char *comm_bit_name( int flags )
 {
     static char buf[512];
 
     buf[0] = '\0';
 
     /* clang-format off */
-    if (comm_flags & COMM_QUIET		) strcat(buf, " quiet");
-    if (comm_flags & COMM_DEAF		) strcat(buf, " deaf");
-    if (comm_flags & COMM_NOWIZ		) strcat(buf, " no_wiz");
-    if (comm_flags & COMM_NOAUCTION	) strcat(buf, " no_auction");
-    if (comm_flags & COMM_NOGOSSIP	) strcat(buf, " no_gossip");
-    if (comm_flags & COMM_NOQUESTION	) strcat(buf, " no_question");
-    if (comm_flags & COMM_NOMUSIC	) strcat(buf, " no_music");
-    if (comm_flags & COMM_NOQUOTE	) strcat(buf, " no_quote");
-    if (comm_flags & COMM_COMPACT	) strcat(buf, " compact");
-    if (comm_flags & COMM_BRIEF		) strcat(buf, " brief");
-    if (comm_flags & COMM_PROMPT	) strcat(buf, " prompt");
-    if (comm_flags & COMM_COMBINE	) strcat(buf, " combine");
-    if (comm_flags & COMM_NOEMOTE	) strcat(buf, " no_emote");
-    if (comm_flags & COMM_NOSHOUT	) strcat(buf, " no_shout");
-    if (comm_flags & COMM_NOTELL	) strcat(buf, " no_tell");
-    if (comm_flags & COMM_NOCHANNELS	) strcat(buf, " no_channels");
+    if (flags & COMM_QUIET		) strcat(buf, " quiet");
+    if (flags & COMM_DEAF		) strcat(buf, " deaf");
+    if (flags & COMM_NOWIZ		) strcat(buf, " no_wiz");
+    if (flags & COMM_NOAUCTION	) strcat(buf, " no_auction");
+    if (flags & COMM_NOGOSSIP	) strcat(buf, " no_gossip");
+    if (flags & COMM_NOQUESTION	) strcat(buf, " no_question");
+    if (flags & COMM_NOMUSIC	) strcat(buf, " no_music");
+    if (flags & COMM_NOQUOTE	) strcat(buf, " no_quote");
+    if (flags & COMM_COMPACT	) strcat(buf, " compact");
+    if (flags & COMM_BRIEF		) strcat(buf, " brief");
+    if (flags & COMM_PROMPT	) strcat(buf, " prompt");
+    if (flags & COMM_COMBINE	) strcat(buf, " combine");
+    if (flags & COMM_NOEMOTE	) strcat(buf, " no_emote");
+    if (flags & COMM_NOSHOUT	) strcat(buf, " no_shout");
+    if (flags & COMM_NOTELL	) strcat(buf, " no_tell");
+    if (flags & COMM_NOCHANNELS	) strcat(buf, " no_channels");
     /* clang-format on */
 
     return ( buf[0] != '\0' ) ? buf + 1 : "none";
 }
 
-char *imm_bit_name( int imm_flags )
+char *imm_bit_name( int flags )
 {
     static char buf[512];
 
     buf[0] = '\0';
 
     /* clang-format off */
-    if (imm_flags & IMM_SUMMON		) strcat(buf, " summon");
-    if (imm_flags & IMM_CHARM		) strcat(buf, " charm");
-    if (imm_flags & IMM_MAGIC		) strcat(buf, " magic");
-    if (imm_flags & IMM_WEAPON		) strcat(buf, " weapon");
-    if (imm_flags & IMM_BASH		) strcat(buf, " blunt");
-    if (imm_flags & IMM_PIERCE		) strcat(buf, " piercing");
-    if (imm_flags & IMM_SLASH		) strcat(buf, " slashing");
-    if (imm_flags & IMM_FIRE		) strcat(buf, " fire");
-    if (imm_flags & IMM_COLD		) strcat(buf, " cold");
-    if (imm_flags & IMM_LIGHTNING	) strcat(buf, " lightning");
-    if (imm_flags & IMM_ACID		) strcat(buf, " acid");
-    if (imm_flags & IMM_POISON		) strcat(buf, " poison");
-    if (imm_flags & IMM_NEGATIVE	) strcat(buf, " negative");
-    if (imm_flags & IMM_HOLY		) strcat(buf, " holy");
-    if (imm_flags & IMM_ENERGY		) strcat(buf, " energy");
-    if (imm_flags & IMM_MENTAL		) strcat(buf, " mental");
-    if (imm_flags & IMM_DISEASE	) strcat(buf, " disease");
-    if (imm_flags & IMM_DROWNING	) strcat(buf, " drowning");
-    if (imm_flags & IMM_LIGHT		) strcat(buf, " light");
-    if (imm_flags & VULN_IRON		) strcat(buf, " iron");
-    if (imm_flags & VULN_WOOD		) strcat(buf, " wood");
-    if (imm_flags & VULN_SILVER	) strcat(buf, " silver");
+    if (flags & IMM_SUMMON		) strcat(buf, " summon");
+    if (flags & IMM_CHARM		) strcat(buf, " charm");
+    if (flags & IMM_MAGIC		) strcat(buf, " magic");
+    if (flags & IMM_WEAPON		) strcat(buf, " weapon");
+    if (flags & IMM_BASH		) strcat(buf, " blunt");
+    if (flags & IMM_PIERCE		) strcat(buf, " piercing");
+    if (flags & IMM_SLASH		) strcat(buf, " slashing");
+    if (flags & IMM_FIRE		) strcat(buf, " fire");
+    if (flags & IMM_COLD		) strcat(buf, " cold");
+    if (flags & IMM_LIGHTNING	) strcat(buf, " lightning");
+    if (flags & IMM_ACID		) strcat(buf, " acid");
+    if (flags & IMM_POISON		) strcat(buf, " poison");
+    if (flags & IMM_NEGATIVE	) strcat(buf, " negative");
+    if (flags & IMM_HOLY		) strcat(buf, " holy");
+    if (flags & IMM_ENERGY		) strcat(buf, " energy");
+    if (flags & IMM_MENTAL		) strcat(buf, " mental");
+    if (flags & IMM_DISEASE	) strcat(buf, " disease");
+    if (flags & IMM_DROWNING	) strcat(buf, " drowning");
+    if (flags & IMM_LIGHT		) strcat(buf, " light");
+    if (flags & VULN_IRON		) strcat(buf, " iron");
+    if (flags & VULN_WOOD		) strcat(buf, " wood");
+    if (flags & VULN_SILVER	) strcat(buf, " silver");
     /* clang-format on */
 
     return ( buf[0] != '\0' ) ? buf + 1 : "none";
@@ -2564,72 +2564,72 @@ char *wear_bit_name( int wear_flags )
     return ( buf[0] != '\0' ) ? buf + 1 : "none";
 }
 
-char *form_bit_name( int form_flags )
+char *form_bit_name( int flags )
 {
     static char buf[512];
 
     buf[0] = '\0';
-    if ( form_flags & FORM_POISON )
+    if ( flags & FORM_POISON )
 	strcat( buf, " poison" );
-    else if ( form_flags & FORM_EDIBLE )
+    else if ( flags & FORM_EDIBLE )
 	strcat( buf, " edible" );
     /* clang-format off */
-    if (form_flags & FORM_MAGICAL	) strcat(buf, " magical");
-    if (form_flags & FORM_INSTANT_DECAY	) strcat(buf, " instant_rot");
-    if (form_flags & FORM_OTHER		) strcat(buf, " other");
-    if (form_flags & FORM_ANIMAL	) strcat(buf, " animal");
-    if (form_flags & FORM_SENTIENT	) strcat(buf, " sentient");
-    if (form_flags & FORM_UNDEAD	) strcat(buf, " undead");
-    if (form_flags & FORM_CONSTRUCT	) strcat(buf, " construct");
-    if (form_flags & FORM_MIST		) strcat(buf, " mist");
-    if (form_flags & FORM_INTANGIBLE	) strcat(buf, " intangible");
-    if (form_flags & FORM_BIPED		) strcat(buf, " biped");
-    if (form_flags & FORM_CENTAUR	) strcat(buf, " centaur");
-    if (form_flags & FORM_INSECT	) strcat(buf, " insect");
-    if (form_flags & FORM_SPIDER	) strcat(buf, " spider");
-    if (form_flags & FORM_CRUSTACEAN	) strcat(buf, " crustacean");
-    if (form_flags & FORM_WORM		) strcat(buf, " worm");
-    if (form_flags & FORM_BLOB		) strcat(buf, " blob");
-    if (form_flags & FORM_MAMMAL	) strcat(buf, " mammal");
-    if (form_flags & FORM_BIRD		) strcat(buf, " bird");
-    if (form_flags & FORM_REPTILE	) strcat(buf, " reptile");
-    if (form_flags & FORM_SNAKE		) strcat(buf, " snake");
-    if (form_flags & FORM_DRAGON	) strcat(buf, " dragon");
-    if (form_flags & FORM_AMPHIBIAN	) strcat(buf, " amphibian");
-    if (form_flags & FORM_FISH		) strcat(buf, " fish");
-    if (form_flags & FORM_COLD_BLOOD 	) strcat(buf, " cold_blooded");
+    if (flags & FORM_MAGICAL	) strcat(buf, " magical");
+    if (flags & FORM_INSTANT_DECAY	) strcat(buf, " instant_rot");
+    if (flags & FORM_OTHER		) strcat(buf, " other");
+    if (flags & FORM_ANIMAL	) strcat(buf, " animal");
+    if (flags & FORM_SENTIENT	) strcat(buf, " sentient");
+    if (flags & FORM_UNDEAD	) strcat(buf, " undead");
+    if (flags & FORM_CONSTRUCT	) strcat(buf, " construct");
+    if (flags & FORM_MIST		) strcat(buf, " mist");
+    if (flags & FORM_INTANGIBLE	) strcat(buf, " intangible");
+    if (flags & FORM_BIPED		) strcat(buf, " biped");
+    if (flags & FORM_CENTAUR	) strcat(buf, " centaur");
+    if (flags & FORM_INSECT	) strcat(buf, " insect");
+    if (flags & FORM_SPIDER	) strcat(buf, " spider");
+    if (flags & FORM_CRUSTACEAN	) strcat(buf, " crustacean");
+    if (flags & FORM_WORM		) strcat(buf, " worm");
+    if (flags & FORM_BLOB		) strcat(buf, " blob");
+    if (flags & FORM_MAMMAL	) strcat(buf, " mammal");
+    if (flags & FORM_BIRD		) strcat(buf, " bird");
+    if (flags & FORM_REPTILE	) strcat(buf, " reptile");
+    if (flags & FORM_SNAKE		) strcat(buf, " snake");
+    if (flags & FORM_DRAGON	) strcat(buf, " dragon");
+    if (flags & FORM_AMPHIBIAN	) strcat(buf, " amphibian");
+    if (flags & FORM_FISH		) strcat(buf, " fish");
+    if (flags & FORM_COLD_BLOOD 	) strcat(buf, " cold_blooded");
     /* clang-format on */
 
     return ( buf[0] != '\0' ) ? buf + 1 : "none";
 }
 
-char *part_bit_name( int part_flags )
+char *part_bit_name( int flags )
 {
     static char buf[512];
 
     buf[0] = '\0';
     /* clang-format off */
-    if (part_flags & PART_HEAD		) strcat(buf, " head");
-    if (part_flags & PART_ARMS		) strcat(buf, " arms");
-    if (part_flags & PART_LEGS		) strcat(buf, " legs");
-    if (part_flags & PART_HEART		) strcat(buf, " heart");
-    if (part_flags & PART_BRAINS	) strcat(buf, " brains");
-    if (part_flags & PART_GUTS		) strcat(buf, " guts");
-    if (part_flags & PART_HANDS		) strcat(buf, " hands");
-    if (part_flags & PART_FEET		) strcat(buf, " feet");
-    if (part_flags & PART_FINGERS	) strcat(buf, " fingers");
-    if (part_flags & PART_EAR		) strcat(buf, " ears");
-    if (part_flags & PART_EYE		) strcat(buf, " eyes");
-    if (part_flags & PART_LONG_TONGUE	) strcat(buf, " long_tongue");
-    if (part_flags & PART_EYESTALKS	) strcat(buf, " eyestalks");
-    if (part_flags & PART_TENTACLES	) strcat(buf, " tentacles");
-    if (part_flags & PART_FINS		) strcat(buf, " fins");
-    if (part_flags & PART_WINGS		) strcat(buf, " wings");
-    if (part_flags & PART_TAIL		) strcat(buf, " tail");
-    if (part_flags & PART_CLAWS		) strcat(buf, " claws");
-    if (part_flags & PART_FANGS		) strcat(buf, " fangs");
-    if (part_flags & PART_HORNS		) strcat(buf, " horns");
-    if (part_flags & PART_SCALES	) strcat(buf, " scales");
+    if (flags & PART_HEAD		) strcat(buf, " head");
+    if (flags & PART_ARMS		) strcat(buf, " arms");
+    if (flags & PART_LEGS		) strcat(buf, " legs");
+    if (flags & PART_HEART		) strcat(buf, " heart");
+    if (flags & PART_BRAINS	) strcat(buf, " brains");
+    if (flags & PART_GUTS		) strcat(buf, " guts");
+    if (flags & PART_HANDS		) strcat(buf, " hands");
+    if (flags & PART_FEET		) strcat(buf, " feet");
+    if (flags & PART_FINGERS	) strcat(buf, " fingers");
+    if (flags & PART_EAR		) strcat(buf, " ears");
+    if (flags & PART_EYE		) strcat(buf, " eyes");
+    if (flags & PART_LONG_TONGUE	) strcat(buf, " long_tongue");
+    if (flags & PART_EYESTALKS	) strcat(buf, " eyestalks");
+    if (flags & PART_TENTACLES	) strcat(buf, " tentacles");
+    if (flags & PART_FINS		) strcat(buf, " fins");
+    if (flags & PART_WINGS		) strcat(buf, " wings");
+    if (flags & PART_TAIL		) strcat(buf, " tail");
+    if (flags & PART_CLAWS		) strcat(buf, " claws");
+    if (flags & PART_FANGS		) strcat(buf, " fangs");
+    if (flags & PART_HORNS		) strcat(buf, " horns");
+    if (flags & PART_SCALES	) strcat(buf, " scales");
     /* clang-format on */
 
     return ( buf[0] != '\0' ) ? buf + 1 : "none";
@@ -2670,34 +2670,34 @@ char *cont_bit_name( int cont_flags )
     return ( buf[0] != '\0' ) ? buf + 1 : "none";
 }
 
-char *off_bit_name( int off_flags )
+char *off_bit_name( int flags )
 {
     static char buf[512];
 
     buf[0] = '\0';
 
     /* clang-format off */
-    if (off_flags & OFF_AREA_ATTACK	) strcat(buf, " area attack");
-    if (off_flags & OFF_BACKSTAB	) strcat(buf, " backstab");
-    if (off_flags & OFF_BASH		) strcat(buf, " bash");
-    if (off_flags & OFF_BERSERK		) strcat(buf, " berserk");
-    if (off_flags & OFF_DISARM		) strcat(buf, " disarm");
-    if (off_flags & OFF_DODGE		) strcat(buf, " dodge");
-    if (off_flags & OFF_FADE		) strcat(buf, " fade");
-    if (off_flags & OFF_FAST		) strcat(buf, " fast");
-    if (off_flags & OFF_KICK		) strcat(buf, " kick");
-    if (off_flags & OFF_KICK_DIRT	) strcat(buf, " kick_dirt");
-    if (off_flags & OFF_PARRY		) strcat(buf, " parry");
-    if (off_flags & OFF_RESCUE		) strcat(buf, " rescue");
-    if (off_flags & OFF_TAIL		) strcat(buf, " tail");
-    if (off_flags & OFF_TRIP		) strcat(buf, " trip");
-    if (off_flags & OFF_CRUSH		) strcat(buf, " crush");
-    if (off_flags & ASSIST_ALL		) strcat(buf, " assist_all");
-    if (off_flags & ASSIST_ALIGN	) strcat(buf, " assist_align");
-    if (off_flags & ASSIST_RACE		) strcat(buf, " assist_race");
-    if (off_flags & ASSIST_PLAYERS	) strcat(buf, " assist_players");
-    if (off_flags & ASSIST_GUARD	) strcat(buf, " assist_guard");
-    if (off_flags & ASSIST_VNUM		) strcat(buf, " assist_vnum");
+    if (flags & OFF_AREA_ATTACK	) strcat(buf, " area attack");
+    if (flags & OFF_BACKSTAB	) strcat(buf, " backstab");
+    if (flags & OFF_BASH		) strcat(buf, " bash");
+    if (flags & OFF_BERSERK		) strcat(buf, " berserk");
+    if (flags & OFF_DISARM		) strcat(buf, " disarm");
+    if (flags & OFF_DODGE		) strcat(buf, " dodge");
+    if (flags & OFF_FADE		) strcat(buf, " fade");
+    if (flags & OFF_FAST		) strcat(buf, " fast");
+    if (flags & OFF_KICK		) strcat(buf, " kick");
+    if (flags & OFF_KICK_DIRT	) strcat(buf, " kick_dirt");
+    if (flags & OFF_PARRY		) strcat(buf, " parry");
+    if (flags & OFF_RESCUE		) strcat(buf, " rescue");
+    if (flags & OFF_TAIL		) strcat(buf, " tail");
+    if (flags & OFF_TRIP		) strcat(buf, " trip");
+    if (flags & OFF_CRUSH		) strcat(buf, " crush");
+    if (flags & ASSIST_ALL		) strcat(buf, " assist_all");
+    if (flags & ASSIST_ALIGN	) strcat(buf, " assist_align");
+    if (flags & ASSIST_RACE		) strcat(buf, " assist_race");
+    if (flags & ASSIST_PLAYERS	) strcat(buf, " assist_players");
+    if (flags & ASSIST_GUARD	) strcat(buf, " assist_guard");
+    if (flags & ASSIST_VNUM		) strcat(buf, " assist_vnum");
     /* clang-format on */
 
     return ( buf[0] != '\0' ) ? buf + 1 : "none";

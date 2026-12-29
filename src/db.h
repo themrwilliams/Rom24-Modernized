@@ -42,4 +42,8 @@ extern AREA_DATA *area_first;
 
 extern int social_count;
 
+/* called at startup, but defined in note.c and act_wiz.c */
+void load_notes( void );
+void load_bans( void );
+
 #endif /* DB_H */

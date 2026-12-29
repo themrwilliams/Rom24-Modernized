@@ -36,6 +36,7 @@
 
 #include "merc.h"
 #include "db.h"
+#include "interp.h"
 #include "recycle.h"
 #include "music.h"
 #include "lookup.h"
@@ -167,8 +168,6 @@ void load_rooms( FILE *fp );
 void load_shops( FILE *fp );
 void load_socials( FILE *fp );
 void load_specials( FILE *fp );
-void load_notes( void );
-void load_bans( void );
 
 void fix_exits( void );
 
@@ -1780,7 +1779,7 @@ char *fread_string( FILE *fp )
 		    char rgc[sizeof( char * )];
 		} u1;
 
-		int ic;
+		size_t ic;
 		int iHash;
 		char *pHash;
 		char *pHashPrev;
@@ -1873,7 +1872,7 @@ char *fread_string_eol( FILE *fp )
 		char rgc[sizeof( char * )];
 	    } u1;
 
-	    int ic;
+	    size_t ic;
 	    int iHash;
 	    char *pHash;
 	    char *pHashPrev;
@@ -2950,8 +2949,6 @@ void load_objects( FILE *fp )
 
 	for ( ;; )
 	{
-	    char letter;
-
 	    letter = fread_letter( fp );
 
 	    if ( letter == 'A' )

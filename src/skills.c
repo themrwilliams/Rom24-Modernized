@@ -506,7 +506,7 @@ void list_group_costs( CHAR_DATA *ch )
     return;
 }
 
-void list_group_chosen( CHAR_DATA *ch )
+static void list_group_chosen( CHAR_DATA *ch )
 {
     char buf[100];
     int gn, sn, col;

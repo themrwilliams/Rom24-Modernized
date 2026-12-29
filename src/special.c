@@ -330,7 +330,7 @@ bool spec_nasty( CHAR_DATA *ch )
 /*
  * Core procedure for dragons.
  */
-bool dragon( CHAR_DATA *ch, char *spell_name )
+static bool dragon( CHAR_DATA *ch, char *spell_name )
 {
     CHAR_DATA *victim;
     CHAR_DATA *v_next;

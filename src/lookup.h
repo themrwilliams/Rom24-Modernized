@@ -28,6 +28,9 @@
 *	ROM license, in the file Rom24/doc/rom.license			   *
 ***************************************************************************/
 
+struct flag_type;
+
+int flag_lookup( const char *name, const struct flag_type *flag_table );
 int clan_lookup( const char *name );
 int position_lookup( const char *name );
 int ethos_lookup( const char *name );

@@ -1,5 +1,15 @@
 # Worklog
 
+## 2026-12-29: Stricter compiler warnings
+
+- Build with `-Wextra`, `-Wmissing-prototypes`, `-Wshadow` and `-Wlogical-op`,
+  and fix everything they report. Unused parameters and fields left out of
+  tables are still allowed. `WARNINGS` in the Makefile lists them all.
+- Give `do_unread` the `argument` that every command is called with. It was
+  missing, which is undefined behavior.
+- A negative level now gives the damage spells their lowest damage. It used to
+  count as a huge number and give the highest.
+
 ## 2026-12-29: Ethos on mob prototypes
 
 - Mobs now take their ethos from their prototype, like their alignment. It is

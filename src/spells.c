@@ -196,7 +196,7 @@ void spell_burning_hands( int sn, int level, CHAR_DATA *ch, void *vo, int target
     /* clang-format on */
     int dam;
 
-    level = UMIN( level, sizeof( dam_each ) / sizeof( dam_each[0] ) - 1 );
+    level = UMIN( level, (int) G_N_ELEMENTS( dam_each ) - 1 );
     level = UMAX( 0, level );
     dam = number_range( dam_each[level] / 2, dam_each[level] * 2 );
     if ( saves_spell( level, victim, DAM_FIRE ) )
@@ -653,7 +653,7 @@ void spell_chill_touch( int sn, int level, CHAR_DATA *ch, void *vo, int target )
     AFFECT_DATA af;
     int dam;
 
-    level = UMIN( level, sizeof( dam_each ) / sizeof( dam_each[0] ) - 1 );
+    level = UMIN( level, (int) G_N_ELEMENTS( dam_each ) - 1 );
     level = UMAX( 0, level );
     dam = number_range( dam_each[level] / 2, dam_each[level] * 2 );
     if ( !saves_spell( level, victim, DAM_COLD ) )
@@ -693,7 +693,7 @@ void spell_colour_spray( int sn, int level, CHAR_DATA *ch, void *vo, int target 
     /* clang-format on */
     int dam;
 
-    level = UMIN( level, sizeof( dam_each ) / sizeof( dam_each[0] ) - 1 );
+    level = UMIN( level, (int) G_N_ELEMENTS( dam_each ) - 1 );
     level = UMAX( 0, level );
     dam = number_range( dam_each[level] / 2, dam_each[level] * 2 );
     if ( saves_spell( level, victim, DAM_LIGHT ) )
@@ -1903,7 +1903,7 @@ void spell_fireball( int sn, int level, CHAR_DATA *ch, void *vo, int target )
     /* clang-format on */
     int dam;
 
-    level = UMIN( level, sizeof( dam_each ) / sizeof( dam_each[0] ) - 1 );
+    level = UMIN( level, (int) G_N_ELEMENTS( dam_each ) - 1 );
     level = UMAX( 0, level );
     dam = number_range( dam_each[level] / 2, dam_each[level] * 2 );
     if ( saves_spell( level, victim, DAM_FIRE ) )
@@ -2697,7 +2697,7 @@ void spell_lightning_bolt( int sn, int level, CHAR_DATA *ch, void *vo, int targe
     /* clang-format on */
     int dam;
 
-    level = UMIN( level, sizeof( dam_each ) / sizeof( dam_each[0] ) - 1 );
+    level = UMIN( level, (int) G_N_ELEMENTS( dam_each ) - 1 );
     level = UMAX( 0, level );
     dam = number_range( dam_each[level] / 2, dam_each[level] * 2 );
     if ( saves_spell( level, victim, DAM_LIGHTNING ) )
@@ -2778,7 +2778,7 @@ void spell_magic_missile( int sn, int level, CHAR_DATA *ch, void *vo, int target
     /* clang-format on */
     int dam;
 
-    level = UMIN( level, sizeof( dam_each ) / sizeof( dam_each[0] ) - 1 );
+    level = UMIN( level, (int) G_N_ELEMENTS( dam_each ) - 1 );
     level = UMAX( 0, level );
     dam = number_range( dam_each[level] / 2, dam_each[level] * 2 );
     if ( saves_spell( level, victim, DAM_ENERGY ) )
@@ -3278,7 +3278,7 @@ void spell_shocking_grasp( int sn, int level, CHAR_DATA *ch, void *vo, int targe
     /* clang-format on */
     int dam;
 
-    level = UMIN( level, sizeof( dam_each ) / sizeof( dam_each[0] ) - 1 );
+    level = UMIN( level, (int) G_N_ELEMENTS( dam_each ) - 1 );
     level = UMAX( 0, level );
     dam = number_range( dam_each[level] / 2, dam_each[level] * 2 );
     if ( saves_spell( level, victim, DAM_LIGHTNING ) )

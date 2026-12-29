@@ -3,9 +3,13 @@
 CC      = gcc
 CLANG_FORMAT = clang-format
 CLANG_TIDY   = clang-tidy
+# Unused parameters are normal here: every command takes an argument. Fields left
+# out of a table are zero.
+WARNINGS = -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers \
+           -Wmissing-prototypes -Wshadow -Wlogical-op
 # _FORTIFY_SOURCE stops the server if a C string function would overflow an array.
 # -fno-optimize-sibling-calls keeps backtraces complete, even with -O2.
-CFLAGS  = -std=gnu23 -Wall -O -g -fno-optimize-sibling-calls \
+CFLAGS  = -std=gnu23 $(WARNINGS) -O -g -fno-optimize-sibling-calls \
           -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3
 LDLIBS  = -lcrypt $(shell pkg-config --libs glib-2.0)
 
@@ -35,11 +39,12 @@ $(BUILD)/%.o: src/%.c Makefile | $(BUILD)
 $(BUILD):
 	mkdir -p $@
 
-# Tells editors that use clangd how each file is compiled.
+# Tells editors that use clangd how each file is compiled. Only GCC knows
+# -Wlogical-op.
 build/compile_commands.json: Makefile | $(BUILD)
 	@{ sep='['; for f in $(OBJECTS:%.o=src/%.c); do \
 	    printf '%s\n{"directory": "%s", "file": "%s", "command": "%s"}' \
-	        "$$sep" '$(CURDIR)' "$$f" '$(COMPILE) -c '"$$f"; sep=','; \
+	        "$$sep" '$(CURDIR)' "$$f" '$(filter-out -Wlogical-op,$(COMPILE)) -c '"$$f"; sep=','; \
 	done; printf '\n]\n'; } > $@
 
 # Play the game. To use another port: make run PORT=4000
@@ -52,7 +57,7 @@ test: $(BUILD)/rom
 
 # The same tests, on a build that reports undefined behavior and memory errors.
 SANITIZE = BUILD=build/sanitize \
-           CFLAGS='-std=gnu23 -Wall -O1 -g -fno-omit-frame-pointer \
+           CFLAGS='-std=gnu23 $(WARNINGS) -O1 -g -fno-omit-frame-pointer \
            -fsanitize=address,undefined'
 
 sanitize:
@@ -65,7 +70,7 @@ stress:
 
 # A build that is easy to step through, because the compiler changes nothing.
 debug:
-	$(MAKE) build/debug/rom BUILD=build/debug CFLAGS='-std=gnu23 -Wall -O0 -g3'
+	$(MAKE) build/debug/rom BUILD=build/debug CFLAGS='-std=gnu23 $(WARNINGS) -O0 -g3'
 
 GDB = gdb -q -iex 'set debuginfod enabled off' -x tools/rom.gdb
 

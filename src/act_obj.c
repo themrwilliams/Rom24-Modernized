@@ -50,7 +50,7 @@ bool can_loot( CHAR_DATA *ch, OBJ_DATA *obj )
     if ( IS_IMMORTAL( ch ) )
 	return true;
 
-    if ( !obj->owner || obj->owner == NULL )
+    if ( obj->owner == NULL )
 	return true;
 
     owner = NULL;
@@ -2323,7 +2323,6 @@ void do_buy( CHAR_DATA *ch, char *argument )
     if ( IS_SET( ch->in_room->room_flags, ROOM_PET_SHOP ) )
     {
 	char arg[MAX_INPUT_LENGTH];
-	char buf[MAX_STRING_LENGTH];
 	CHAR_DATA *pet;
 	ROOM_INDEX_DATA *pRoomIndexNext;
 	ROOM_INDEX_DATA *in_room;

@@ -28,6 +28,7 @@
 #include <sys/time.h>
 #include <stdio.h>
 #include "merc.h"
+#include "interp.h"
 #include "music.h"
 
 int channel_songs[MAX_GLOBAL + 1];

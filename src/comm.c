@@ -566,7 +566,7 @@ bool read_from_descriptor( DESCRIPTOR_DATA *d )
 
     /* Check for overflow. */
     iStart = strlen( d->inbuf );
-    if ( iStart >= sizeof( d->inbuf ) - 10 )
+    if ( iStart >= (int) sizeof( d->inbuf ) - 10 )
     {
 	log_printf( "%s input overflow!", d->host );
 	write_to_descriptor( d->descriptor, "\n\r*** PUT A LID ON IT!!! ***\n\r", 0 );
@@ -990,7 +990,7 @@ bool write_to_descriptor( int desc, char *txt, int length )
  */
 void nanny( DESCRIPTOR_DATA *d, char *argument )
 {
-    DESCRIPTOR_DATA *d_old, *d_next;
+    DESCRIPTOR_DATA *d_old, *d_old_next;
     char buf[MAX_STRING_LENGTH];
     char arg[MAX_INPUT_LENGTH];
     CHAR_DATA *ch;
@@ -1130,9 +1130,9 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 	{
 	case 'y':
 	case 'Y':
-	    for ( d_old = descriptor_list; d_old != NULL; d_old = d_next )
+	    for ( d_old = descriptor_list; d_old != NULL; d_old = d_old_next )
 	    {
-		d_next = d_old->next;
+		d_old_next = d_old->next;
 		if ( d_old == d || d_old->character == NULL )
 		    continue;
 
@@ -1632,7 +1632,7 @@ bool check_parse_name( char *name )
 	if ( fIll )
 	    return false;
 
-	if ( cleancaps || ( total_caps > ( strlen( name ) ) / 2 && strlen( name ) < 3 ) )
+	if ( cleancaps || ( total_caps > (int) strlen( name ) / 2 && strlen( name ) < 3 ) )
 	    return false;
     }
 
