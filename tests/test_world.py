@@ -123,6 +123,18 @@ class WorldTest(GameTest):
         client.run("flag char tester comm + noauction")
         self.assertIn("no_auction", client.run("stat mob tester"))
 
+    def test_flag_refuses_protected_flags(self):
+        client = self.server.login("Tester", level=60)
+        client.run("flag char tester plr + permit")
+        for change in ("+ npc", "- npc", "= npc", "npc", "+ permit holylight"):
+            self.assertIn("You can't change the",
+                          client.run(f"flag char tester plr {change}"))
+        self.assertNotIn("holy_light", client.run("stat mob tester"))
+
+        # Setting other flags keeps the protected ones.
+        client.run("holylight", "flag char tester plr = permit")
+        self.assertIn("holy_light", client.run("stat mob tester"))
+
     def test_gate_to_own_pet(self):
         client = self.server.login("Tester", level=60, room=BAKERY,
                                    skills=["gate"], pet=PET)

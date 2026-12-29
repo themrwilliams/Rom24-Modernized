@@ -1,5 +1,10 @@
 # Worklog
 
+## 2026-12-29: Protected flags
+
+- Make `flag` refuse the flags that its tables mark as not settable. It only
+  refused to remove them, and adding `npc` to a player crashed the server.
+
 ## 2026-12-29: Flag tables
 
 - Use the macros from `merc.h` in all flag tables and `race_table`, instead of

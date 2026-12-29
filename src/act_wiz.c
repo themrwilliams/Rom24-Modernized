@@ -4076,6 +4076,7 @@ void do_flag( CHAR_DATA *ch, char *argument )
     char word[MAX_INPUT_LENGTH];
     CHAR_DATA *victim;
     long *flag, old = 0, new = 0, marked = 0, pos;
+    int i;
     char type;
     const struct flag_type *flag_table;
 
@@ -4250,8 +4251,16 @@ void do_flag( CHAR_DATA *ch, char *argument )
 		send_to_char( "That flag doesn't exist!\n\r", ch );
 		return;
 	    }
-	    else
-		SET_BIT( marked, pos );
+
+	    for ( i = 0; flag_table[i].bit != pos; i++ )
+		;
+	    if ( !flag_table[i].settable )
+	    {
+		printf_to_char( ch, "You can't change the %s flag.\n\r", flag_table[i].name );
+		return;
+	    }
+
+	    SET_BIT( marked, pos );
 	}
 
 	for ( pos = 0; flag_table[pos].name != NULL; pos++ )
