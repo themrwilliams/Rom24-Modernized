@@ -1,5 +1,10 @@
 # Worklog
 
+## 2026-12-29: No more type shorthands
+
+- Prototypes spell out types such as `CHAR_DATA`, instead of using temporary
+  macros such as `CD`.
+
 ## 2026-12-29: Content and state in separate directories
 
 - `data/` holds what people write (areas, songs), and the server only reads it.

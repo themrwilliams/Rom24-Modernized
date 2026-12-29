@@ -36,56 +36,38 @@ extern char str_empty[1];
 extern int mobile_count;
 
 /* note recycling */
-#define ND NOTE_DATA
-ND	*new_note (void);
+NOTE_DATA *new_note (void);
 void	free_note (NOTE_DATA *note);
-#undef ND
 
 /* ban data recycling */
-#define BD BAN_DATA
-BD	*new_ban (void);
+BAN_DATA *new_ban (void);
 void	free_ban (BAN_DATA *ban);
-#undef BD
 
 /* descriptor recycling */
-#define DD DESCRIPTOR_DATA
-DD	*new_descriptor (void);
+DESCRIPTOR_DATA *new_descriptor (void);
 void	free_descriptor (DESCRIPTOR_DATA *d);
-#undef DD
 
 /* char gen data recycling */
-#define GD GEN_DATA
-GD 	*new_gen_data (void);
+GEN_DATA *new_gen_data (void);
 void	free_gen_data (GEN_DATA * gen);
-#undef GD
 
 /* extra descr recycling */
-#define ED EXTRA_DESCR_DATA
-ED	*new_extra_descr (void);
+EXTRA_DESCR_DATA *new_extra_descr (void);
 void	free_extra_descr (EXTRA_DESCR_DATA *ed);
-#undef ED
 
 /* affect recycling */
-#define AD AFFECT_DATA
-AD	*new_affect (void);
+AFFECT_DATA *new_affect (void);
 void	free_affect (AFFECT_DATA *af);
-#undef AD
 
 /* object recycling */
-#define OD OBJ_DATA
-OD	*new_obj (void);
+OBJ_DATA *new_obj (void);
 void	free_obj (OBJ_DATA *obj);
-#undef OD
 
 /* character recyling */
-#define CD CHAR_DATA
-#define PD PC_DATA
-CD	*new_char (void);
+CHAR_DATA *new_char (void);
 void	free_char (CHAR_DATA *ch);
-PD	*new_pcdata (void);
+PC_DATA *new_pcdata (void);
 void	free_pcdata (PC_DATA *pcdata);
-#undef PD
-#undef CD
 
 
 /* mob id and memory procedures */

@@ -34,17 +34,12 @@
 /*
  * Local functions.
  */
-#define CD CHAR_DATA
-#define OD OBJ_DATA
 bool	remove_obj	(CHAR_DATA *ch, int iWear, bool fReplace );
 void	wear_obj	(CHAR_DATA *ch, OBJ_DATA *obj, bool fReplace );
-CD *	find_keeper	(CHAR_DATA *ch );
+CHAR_DATA *find_keeper	(CHAR_DATA *ch );
 int	get_cost	(CHAR_DATA *keeper, OBJ_DATA *obj, bool fBuy );
 void 	obj_to_keeper	(OBJ_DATA *obj, CHAR_DATA *ch );
-OD *	get_obj_keeper	(CHAR_DATA *ch,CHAR_DATA *keeper,char *argument);
-
-#undef OD
-#undef	CD
+OBJ_DATA *get_obj_keeper	(CHAR_DATA *ch,CHAR_DATA *keeper,char *argument);
 
 /* RT part of the corpse looting code */
 

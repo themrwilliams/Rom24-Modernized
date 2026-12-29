@@ -1878,13 +1878,6 @@ extern		WEATHER_DATA		weather_info;
  * Our function prototypes.
  * One big lump ... this is every function in Merc.
  */
-#define CD	CHAR_DATA
-#define MID	MOB_INDEX_DATA
-#define OD	OBJ_DATA
-#define OID	OBJ_INDEX_DATA
-#define RID	ROOM_INDEX_DATA
-#define SF	SPEC_FUN
-#define AD	AFFECT_DATA
 
 /* act_comm.c */
 void	add_follower	( CHAR_DATA *ch, CHAR_DATA *master );
@@ -1894,7 +1887,7 @@ void	die_follower	( CHAR_DATA *ch );
 bool	is_same_group	( CHAR_DATA *ach, CHAR_DATA *bch );
 
 /* act_enter.c */
-RID  *get_random_room   (CHAR_DATA *ch);
+ROOM_INDEX_DATA *get_random_room (CHAR_DATA *ch);
 
 /* act_info.c */
 void	set_title	( CHAR_DATA *ch, char *title );
@@ -1931,14 +1924,14 @@ bool	check_password	( const char *password, const char *hash );
 char *	print_flags	( int flag );
 void	boot_db		( void );
 void	area_update	( void );
-CD *	create_mobile	( MOB_INDEX_DATA *pMobIndex );
+CHAR_DATA *create_mobile	( MOB_INDEX_DATA *pMobIndex );
 void	clone_mobile	( CHAR_DATA *parent, CHAR_DATA *clone);
-OD *	create_object	( OBJ_INDEX_DATA *pObjIndex );
+OBJ_DATA *create_object	( OBJ_INDEX_DATA *pObjIndex );
 void	clone_object	( OBJ_DATA *parent, OBJ_DATA *clone );
 char *	get_extra_descr	( const char *name, EXTRA_DESCR_DATA *ed );
-MID *	get_mob_index	( int vnum );
-OID *	get_obj_index	( int vnum );
-RID *	get_room_index	( int vnum );
+MOB_INDEX_DATA *get_mob_index	( int vnum );
+OBJ_INDEX_DATA *get_obj_index	( int vnum );
+ROOM_INDEX_DATA *get_room_index	( int vnum );
 char	fread_letter	( FILE *fp );
 int	fread_number	( FILE *fp );
 long 	fread_flag	( FILE *fp );
@@ -1984,7 +1977,7 @@ void	stop_fighting	( CHAR_DATA *ch, bool fBoth );
 void	check_killer	( CHAR_DATA *ch, CHAR_DATA *victim);
 
 /* handler.c */
-AD  	*affect_find (AFFECT_DATA *paf, int sn);
+AFFECT_DATA *affect_find (AFFECT_DATA *paf, int sn);
 void	affect_check	(CHAR_DATA *ch, int where, int vector);
 int	count_users	(OBJ_DATA *obj);
 void 	deduct_cost	(CHAR_DATA *ch, int cost);
@@ -2025,7 +2018,7 @@ void	char_to_room	( CHAR_DATA *ch, ROOM_INDEX_DATA *pRoomIndex );
 void	obj_to_char	( OBJ_DATA *obj, CHAR_DATA *ch );
 void	obj_from_char	( OBJ_DATA *obj );
 int	apply_ac	( OBJ_DATA *obj, int iWear, int type );
-OD *	get_eq_char	( CHAR_DATA *ch, int iWear );
+OBJ_DATA *get_eq_char	( CHAR_DATA *ch, int iWear );
 void	equip_char	( CHAR_DATA *ch, OBJ_DATA *obj, int iWear );
 void	unequip_char	( CHAR_DATA *ch, OBJ_DATA *obj );
 int	count_obj_list	( OBJ_INDEX_DATA *obj, OBJ_DATA *list );
@@ -2036,17 +2029,17 @@ void	obj_from_obj	( OBJ_DATA *obj );
 void	extract_obj	( OBJ_DATA *obj );
 void	extract_char	( CHAR_DATA *ch, bool fPull );
 void	free_extracted	( void );
-CD *	get_char_room	( CHAR_DATA *ch, char *argument );
-CD *	get_char_world	( CHAR_DATA *ch, char *argument );
-OD *	get_obj_type	( OBJ_INDEX_DATA *pObjIndexData );
-OD *	get_obj_list	( CHAR_DATA *ch, char *argument,
+CHAR_DATA *get_char_room	( CHAR_DATA *ch, char *argument );
+CHAR_DATA *get_char_world	( CHAR_DATA *ch, char *argument );
+OBJ_DATA *get_obj_type	( OBJ_INDEX_DATA *pObjIndexData );
+OBJ_DATA *get_obj_list	( CHAR_DATA *ch, char *argument,
 			    OBJ_DATA *list );
-OD *	get_obj_carry	( CHAR_DATA *ch, char *argument, 
+OBJ_DATA *get_obj_carry	( CHAR_DATA *ch, char *argument, 
 			    CHAR_DATA *viewer );
-OD *	get_obj_wear	( CHAR_DATA *ch, char *argument );
-OD *	get_obj_here	( CHAR_DATA *ch, char *argument );
-OD *	get_obj_world	( CHAR_DATA *ch, char *argument );
-OD *	create_money	( int gold, int silver );
+OBJ_DATA *get_obj_wear	( CHAR_DATA *ch, char *argument );
+OBJ_DATA *get_obj_here	( CHAR_DATA *ch, char *argument );
+OBJ_DATA *get_obj_world	( CHAR_DATA *ch, char *argument );
+OBJ_DATA *create_money	( int gold, int silver );
 int	get_obj_number	( OBJ_DATA *obj );
 int	get_obj_weight	( OBJ_DATA *obj );
 int	get_true_weight	( OBJ_DATA *obj );
@@ -2109,7 +2102,7 @@ void 	group_add	( CHAR_DATA *ch, const char *name, bool deduct);
 void	group_remove	( CHAR_DATA *ch, const char *name);
 
 /* special.c */
-SF *	spec_lookup	( const char *name );
+SPEC_FUN *spec_lookup	( const char *name );
 char *	spec_name	( SPEC_FUN *function );
 
 /* teleport.c */
@@ -2119,13 +2112,5 @@ void	advance_level	( CHAR_DATA *ch, bool hide );
 void	gain_exp	( CHAR_DATA *ch, int gain );
 void	gain_condition	( CHAR_DATA *ch, int iCond, int value );
 void	update_handler	( void );
-
-#undef	CD
-#undef	MID
-#undef	OD
-#undef	OID
-#undef	RID
-#undef	SF
-#undef AD
 
 #endif /* MERC_H */
