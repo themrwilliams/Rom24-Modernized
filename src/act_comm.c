@@ -35,224 +35,226 @@
 
 /* RT code to delete yourself */
 
-void do_delet( CHAR_DATA *ch, char *argument)
+void do_delet( CHAR_DATA *ch, char *argument )
 {
-    send_to_char("You must type the full command to delete yourself.\n\r",ch);
+    send_to_char( "You must type the full command to delete yourself.\n\r",
+		  ch );
 }
 
-void do_delete( CHAR_DATA *ch, char *argument)
+void do_delete( CHAR_DATA *ch, char *argument )
 {
-   char strsave[MAX_INPUT_LENGTH];
+    char strsave[MAX_INPUT_LENGTH];
 
-   if (IS_NPC(ch))
+    if ( IS_NPC( ch ) )
 	return;
-  
-   if (ch->pcdata->confirm_delete)
-   {
-	if (argument[0] != '\0')
+
+    if ( ch->pcdata->confirm_delete )
+    {
+	if ( argument[0] != '\0' )
 	{
-	    send_to_char("Delete status removed.\n\r",ch);
+	    send_to_char( "Delete status removed.\n\r", ch );
 	    ch->pcdata->confirm_delete = false;
 	    return;
 	}
 	else
 	{
-    	    snprintf( strsave, sizeof(strsave), "%s%s", PLAYER_DIR, capitalize( ch->name ) );
-	    wiznet("$N turns $Mself into line noise.",ch,NULL,0,0,0);
-	    stop_fighting(ch,true);
-	    do_function(ch, &do_quit, "");
-	    unlink(strsave);
+	    snprintf( strsave, sizeof( strsave ), "%s%s", PLAYER_DIR,
+		      capitalize( ch->name ) );
+	    wiznet( "$N turns $Mself into line noise.", ch, NULL, 0, 0, 0 );
+	    stop_fighting( ch, true );
+	    do_function( ch, &do_quit, "" );
+	    unlink( strsave );
 	    return;
- 	}
+	}
     }
 
-    if (argument[0] != '\0')
+    if ( argument[0] != '\0' )
     {
-	send_to_char("Just type delete. No argument.\n\r",ch);
+	send_to_char( "Just type delete. No argument.\n\r", ch );
 	return;
     }
 
-    send_to_char("Type delete again to confirm this command.\n\r",ch);
-    send_to_char("WARNING: this command is irreversible.\n\r",ch);
-    send_to_char("Typing delete with an argument will undo delete status.\n\r",
-	ch);
+    send_to_char( "Type delete again to confirm this command.\n\r", ch );
+    send_to_char( "WARNING: this command is irreversible.\n\r", ch );
+    send_to_char( "Typing delete with an argument will undo delete status.\n\r",
+		  ch );
     ch->pcdata->confirm_delete = true;
-    wiznet("$N is contemplating deletion.",ch,NULL,0,0,get_trust(ch));
+    wiznet( "$N is contemplating deletion.", ch, NULL, 0, 0, get_trust( ch ) );
 }
-	    
 
 /* RT code to display channel status */
 
-void do_channels( CHAR_DATA *ch, char *argument)
+void do_channels( CHAR_DATA *ch, char *argument )
 {
 
     /* lists all channels and their status */
-    send_to_char("   channel     status\n\r",ch);
-    send_to_char("---------------------\n\r",ch);
- 
-    send_to_char("gossip         ",ch);
-    if (!IS_SET(ch->comm,COMM_NOGOSSIP))
-      send_to_char("ON\n\r",ch);
-    else
-      send_to_char("OFF\n\r",ch);
+    send_to_char( "   channel     status\n\r", ch );
+    send_to_char( "---------------------\n\r", ch );
 
-    send_to_char("auction        ",ch);
-    if (!IS_SET(ch->comm,COMM_NOAUCTION))
-      send_to_char("ON\n\r",ch);
+    send_to_char( "gossip         ", ch );
+    if ( !IS_SET( ch->comm, COMM_NOGOSSIP ) )
+	send_to_char( "ON\n\r", ch );
     else
-      send_to_char("OFF\n\r",ch);
+	send_to_char( "OFF\n\r", ch );
 
-    send_to_char("music          ",ch);
-    if (!IS_SET(ch->comm,COMM_NOMUSIC))
-      send_to_char("ON\n\r",ch);
+    send_to_char( "auction        ", ch );
+    if ( !IS_SET( ch->comm, COMM_NOAUCTION ) )
+	send_to_char( "ON\n\r", ch );
     else
-      send_to_char("OFF\n\r",ch);
+	send_to_char( "OFF\n\r", ch );
 
-    send_to_char("Q/A            ",ch);
-    if (!IS_SET(ch->comm,COMM_NOQUESTION))
-      send_to_char("ON\n\r",ch);
+    send_to_char( "music          ", ch );
+    if ( !IS_SET( ch->comm, COMM_NOMUSIC ) )
+	send_to_char( "ON\n\r", ch );
     else
-      send_to_char("OFF\n\r",ch);
+	send_to_char( "OFF\n\r", ch );
 
-    send_to_char("Quote          ",ch);
-    if (!IS_SET(ch->comm,COMM_NOQUOTE))
-	send_to_char("ON\n\r",ch);
+    send_to_char( "Q/A            ", ch );
+    if ( !IS_SET( ch->comm, COMM_NOQUESTION ) )
+	send_to_char( "ON\n\r", ch );
     else
-	send_to_char("OFF\n\r",ch);
+	send_to_char( "OFF\n\r", ch );
 
-    send_to_char("grats          ",ch);
-    if (!IS_SET(ch->comm,COMM_NOGRATS))
-      send_to_char("ON\n\r",ch);
+    send_to_char( "Quote          ", ch );
+    if ( !IS_SET( ch->comm, COMM_NOQUOTE ) )
+	send_to_char( "ON\n\r", ch );
     else
-      send_to_char("OFF\n\r",ch);
+	send_to_char( "OFF\n\r", ch );
 
-    if (IS_IMMORTAL(ch))
+    send_to_char( "grats          ", ch );
+    if ( !IS_SET( ch->comm, COMM_NOGRATS ) )
+	send_to_char( "ON\n\r", ch );
+    else
+	send_to_char( "OFF\n\r", ch );
+
+    if ( IS_IMMORTAL( ch ) )
     {
-      send_to_char("god channel    ",ch);
-      if(!IS_SET(ch->comm,COMM_NOWIZ))
-        send_to_char("ON\n\r",ch);
-      else
-        send_to_char("OFF\n\r",ch);
-    }
-
-    send_to_char("shouts         ",ch);
-    if (!IS_SET(ch->comm,COMM_SHOUTSOFF))
-      send_to_char("ON\n\r",ch);
-    else
-      send_to_char("OFF\n\r",ch);
-
-    send_to_char("tells          ",ch);
-    if (!IS_SET(ch->comm,COMM_DEAF))
-	send_to_char("ON\n\r",ch);
-    else
-	send_to_char("OFF\n\r",ch);
-
-    send_to_char("quiet mode     ",ch);
-    if (IS_SET(ch->comm,COMM_QUIET))
-      send_to_char("ON\n\r",ch);
-    else
-      send_to_char("OFF\n\r",ch);
-
-    if (IS_SET(ch->comm,COMM_AFK))
-	send_to_char("You are AFK.\n\r",ch);
-
-    if (IS_SET(ch->comm,COMM_SNOOP_PROOF))
-	send_to_char("You are immune to snooping.\n\r",ch);
-   
-    if (ch->lines != PAGELEN)
-    {
-	if (ch->lines)
-	{
-	    printf_to_char( ch, "You display %d lines of scroll.\n\r",ch->lines+2 );
- 	}
+	send_to_char( "god channel    ", ch );
+	if ( !IS_SET( ch->comm, COMM_NOWIZ ) )
+	    send_to_char( "ON\n\r", ch );
 	else
-	    send_to_char("Scroll buffering is off.\n\r",ch);
+	    send_to_char( "OFF\n\r", ch );
     }
 
-    if (ch->prompt != NULL)
+    send_to_char( "shouts         ", ch );
+    if ( !IS_SET( ch->comm, COMM_SHOUTSOFF ) )
+	send_to_char( "ON\n\r", ch );
+    else
+	send_to_char( "OFF\n\r", ch );
+
+    send_to_char( "tells          ", ch );
+    if ( !IS_SET( ch->comm, COMM_DEAF ) )
+	send_to_char( "ON\n\r", ch );
+    else
+	send_to_char( "OFF\n\r", ch );
+
+    send_to_char( "quiet mode     ", ch );
+    if ( IS_SET( ch->comm, COMM_QUIET ) )
+	send_to_char( "ON\n\r", ch );
+    else
+	send_to_char( "OFF\n\r", ch );
+
+    if ( IS_SET( ch->comm, COMM_AFK ) )
+	send_to_char( "You are AFK.\n\r", ch );
+
+    if ( IS_SET( ch->comm, COMM_SNOOP_PROOF ) )
+	send_to_char( "You are immune to snooping.\n\r", ch );
+
+    if ( ch->lines != PAGELEN )
     {
-	printf_to_char( ch, "Your current prompt is: %s\n\r",ch->prompt );
+	if ( ch->lines )
+	{
+	    printf_to_char( ch, "You display %d lines of scroll.\n\r",
+			    ch->lines + 2 );
+	}
+	else
+	    send_to_char( "Scroll buffering is off.\n\r", ch );
     }
 
-    if (IS_SET(ch->comm,COMM_NOSHOUT))
-      send_to_char("You cannot shout.\n\r",ch);
-  
-    if (IS_SET(ch->comm,COMM_NOTELL))
-      send_to_char("You cannot use tell.\n\r",ch);
- 
-    if (IS_SET(ch->comm,COMM_NOCHANNELS))
-     send_to_char("You cannot use channels.\n\r",ch);
+    if ( ch->prompt != NULL )
+    {
+	printf_to_char( ch, "Your current prompt is: %s\n\r", ch->prompt );
+    }
 
-    if (IS_SET(ch->comm,COMM_NOEMOTE))
-      send_to_char("You cannot show emotions.\n\r",ch);
+    if ( IS_SET( ch->comm, COMM_NOSHOUT ) )
+	send_to_char( "You cannot shout.\n\r", ch );
 
+    if ( IS_SET( ch->comm, COMM_NOTELL ) )
+	send_to_char( "You cannot use tell.\n\r", ch );
+
+    if ( IS_SET( ch->comm, COMM_NOCHANNELS ) )
+	send_to_char( "You cannot use channels.\n\r", ch );
+
+    if ( IS_SET( ch->comm, COMM_NOEMOTE ) )
+	send_to_char( "You cannot show emotions.\n\r", ch );
 }
 
 /* RT deaf blocks out all shouts */
 
-void do_deaf( CHAR_DATA *ch, char *argument)
+void do_deaf( CHAR_DATA *ch, char *argument )
 {
-    
-   if (IS_SET(ch->comm,COMM_DEAF))
-   {
-     send_to_char("You can now hear tells again.\n\r",ch);
-     REMOVE_BIT(ch->comm,COMM_DEAF);
-   }
-   else 
-   {
-     send_to_char("From now on, you won't hear tells.\n\r",ch);
-     SET_BIT(ch->comm,COMM_DEAF);
-   }
+
+    if ( IS_SET( ch->comm, COMM_DEAF ) )
+    {
+	send_to_char( "You can now hear tells again.\n\r", ch );
+	REMOVE_BIT( ch->comm, COMM_DEAF );
+    }
+    else
+    {
+	send_to_char( "From now on, you won't hear tells.\n\r", ch );
+	SET_BIT( ch->comm, COMM_DEAF );
+    }
 }
 
 /* RT quiet blocks out all communication */
 
-void do_quiet ( CHAR_DATA *ch, char * argument)
+void do_quiet( CHAR_DATA *ch, char *argument )
 {
-    if (IS_SET(ch->comm,COMM_QUIET))
+    if ( IS_SET( ch->comm, COMM_QUIET ) )
     {
-      send_to_char("Quiet mode removed.\n\r",ch);
-      REMOVE_BIT(ch->comm,COMM_QUIET);
+	send_to_char( "Quiet mode removed.\n\r", ch );
+	REMOVE_BIT( ch->comm, COMM_QUIET );
     }
-   else
-   {
-     send_to_char("From now on, you will only hear says and emotes.\n\r",ch);
-     SET_BIT(ch->comm,COMM_QUIET);
-   }
+    else
+    {
+	send_to_char( "From now on, you will only hear says and emotes.\n\r",
+		      ch );
+	SET_BIT( ch->comm, COMM_QUIET );
+    }
 }
 
 /* afk command */
 
-void do_afk ( CHAR_DATA *ch, char * argument)
+void do_afk( CHAR_DATA *ch, char *argument )
 {
-    if (IS_SET(ch->comm,COMM_AFK))
+    if ( IS_SET( ch->comm, COMM_AFK ) )
     {
-      send_to_char("AFK mode removed. Type 'replay' to see tells.\n\r",ch);
-      REMOVE_BIT(ch->comm,COMM_AFK);
+	send_to_char( "AFK mode removed. Type 'replay' to see tells.\n\r", ch );
+	REMOVE_BIT( ch->comm, COMM_AFK );
     }
-   else
-   {
-     send_to_char("You are now in AFK mode.\n\r",ch);
-     SET_BIT(ch->comm,COMM_AFK);
-   }
+    else
+    {
+	send_to_char( "You are now in AFK mode.\n\r", ch );
+	SET_BIT( ch->comm, COMM_AFK );
+    }
 }
 
-void do_replay (CHAR_DATA *ch, char *argument)
+void do_replay( CHAR_DATA *ch, char *argument )
 {
-    if (IS_NPC(ch))
+    if ( IS_NPC( ch ) )
     {
-	send_to_char("You can't replay.\n\r",ch);
+	send_to_char( "You can't replay.\n\r", ch );
 	return;
     }
 
-    if (ch->pcdata->buffer->len == 0)
+    if ( ch->pcdata->buffer->len == 0 )
     {
-	send_to_char("You have no tells to replay.\n\r",ch);
+	send_to_char( "You have no tells to replay.\n\r", ch );
 	return;
     }
 
-    page_to_char(ch->pcdata->buffer->str,ch);
-    g_string_truncate(ch->pcdata->buffer,0);
+    page_to_char( ch->pcdata->buffer->str, ch );
+    g_string_truncate( ch->pcdata->buffer, 0 );
 }
 
 /* RT auction rewritten in ROM style */
@@ -260,34 +262,35 @@ void do_auction( CHAR_DATA *ch, char *argument )
 {
     DESCRIPTOR_DATA *d;
 
-    if (argument[0] == '\0' )
+    if ( argument[0] == '\0' )
     {
-      if (IS_SET(ch->comm,COMM_NOAUCTION))
-      {
-	send_to_char("Auction channel is now ON.\n\r",ch);
-	REMOVE_BIT(ch->comm,COMM_NOAUCTION);
-      }
-      else
-      {
-	send_to_char("Auction channel is now OFF.\n\r",ch);
-	SET_BIT(ch->comm,COMM_NOAUCTION);
-      }
+	if ( IS_SET( ch->comm, COMM_NOAUCTION ) )
+	{
+	    send_to_char( "Auction channel is now ON.\n\r", ch );
+	    REMOVE_BIT( ch->comm, COMM_NOAUCTION );
+	}
+	else
+	{
+	    send_to_char( "Auction channel is now OFF.\n\r", ch );
+	    SET_BIT( ch->comm, COMM_NOAUCTION );
+	}
     }
-    else  /* auction message sent, turn auction on if it is off */
+    else /* auction message sent, turn auction on if it is off */
     {
-	if (IS_SET(ch->comm,COMM_QUIET))
+	if ( IS_SET( ch->comm, COMM_QUIET ) )
 	{
-	  send_to_char("You must turn off quiet mode first.\n\r",ch);
-	  return;
+	    send_to_char( "You must turn off quiet mode first.\n\r", ch );
+	    return;
 	}
 
-	if (IS_SET(ch->comm,COMM_NOCHANNELS))
+	if ( IS_SET( ch->comm, COMM_NOCHANNELS ) )
 	{
-	  send_to_char("The gods have revoked your channel priviliges.\n\r",ch);
-	  return;
+	    send_to_char( "The gods have revoked your channel priviliges.\n\r",
+			  ch );
+	    return;
 	}
 
-	REMOVE_BIT(ch->comm,COMM_NOAUCTION);
+	REMOVE_BIT( ch->comm, COMM_NOAUCTION );
     }
 
     printf_to_char( ch, "You auction '%s'\n\r", argument );
@@ -297,14 +300,13 @@ void do_auction( CHAR_DATA *ch, char *argument )
 
 	victim = d->original ? d->original : d->character;
 
-	if ( d->connected == CON_PLAYING &&
-	     d->character != ch &&
-	     !IS_SET(victim->comm,COMM_NOAUCTION) &&
-	     !IS_SET(victim->comm,COMM_QUIET) )
+	if ( d->connected == CON_PLAYING && d->character != ch
+	     && !IS_SET( victim->comm, COMM_NOAUCTION )
+	     && !IS_SET( victim->comm, COMM_QUIET ) )
 	{
-	    act_new("$n auctions '$t'",
-		    ch,argument,d->character,TO_VICT,POS_DEAD);
- 	}
+	    act_new( "$n auctions '$t'", ch, argument, d->character, TO_VICT,
+		     POS_DEAD );
+	}
     }
 }
 
@@ -312,159 +314,156 @@ void do_auction( CHAR_DATA *ch, char *argument )
 void do_gossip( CHAR_DATA *ch, char *argument )
 {
     DESCRIPTOR_DATA *d;
- 
-    if (argument[0] == '\0' )
-    {
-      if (IS_SET(ch->comm,COMM_NOGOSSIP))
-      {
-        send_to_char("Gossip channel is now ON.\n\r",ch);
-        REMOVE_BIT(ch->comm,COMM_NOGOSSIP);
-      }
-      else
-      {
-        send_to_char("Gossip channel is now OFF.\n\r",ch);
-        SET_BIT(ch->comm,COMM_NOGOSSIP);
-      }
-    }
-    else  /* gossip message sent, turn gossip on if it isn't already */
-    {
-        if (IS_SET(ch->comm,COMM_QUIET))
-        {
-          send_to_char("You must turn off quiet mode first.\n\r",ch);
-          return;
-        }
- 
-        if (IS_SET(ch->comm,COMM_NOCHANNELS))
-        {
-          send_to_char("The gods have revoked your channel priviliges.\n\r",ch);
-          return;
- 
-       	}
 
-      REMOVE_BIT(ch->comm,COMM_NOGOSSIP);
- 
-      printf_to_char( ch, "You gossip '%s'\n\r", argument );
-      for ( d = descriptor_list; d != NULL; d = d->next )
-      {
-        CHAR_DATA *victim;
- 
-        victim = d->original ? d->original : d->character;
- 
-        if ( d->connected == CON_PLAYING &&
-             d->character != ch &&
-             !IS_SET(victim->comm,COMM_NOGOSSIP) &&
-             !IS_SET(victim->comm,COMM_QUIET) )
-        {
-          act_new( "$n gossips '$t'", 
-		   ch,argument, d->character, TO_VICT,POS_SLEEPING );
-        }
-      }
+    if ( argument[0] == '\0' )
+    {
+	if ( IS_SET( ch->comm, COMM_NOGOSSIP ) )
+	{
+	    send_to_char( "Gossip channel is now ON.\n\r", ch );
+	    REMOVE_BIT( ch->comm, COMM_NOGOSSIP );
+	}
+	else
+	{
+	    send_to_char( "Gossip channel is now OFF.\n\r", ch );
+	    SET_BIT( ch->comm, COMM_NOGOSSIP );
+	}
+    }
+    else /* gossip message sent, turn gossip on if it isn't already */
+    {
+	if ( IS_SET( ch->comm, COMM_QUIET ) )
+	{
+	    send_to_char( "You must turn off quiet mode first.\n\r", ch );
+	    return;
+	}
+
+	if ( IS_SET( ch->comm, COMM_NOCHANNELS ) )
+	{
+	    send_to_char( "The gods have revoked your channel priviliges.\n\r",
+			  ch );
+	    return;
+	}
+
+	REMOVE_BIT( ch->comm, COMM_NOGOSSIP );
+
+	printf_to_char( ch, "You gossip '%s'\n\r", argument );
+	for ( d = descriptor_list; d != NULL; d = d->next )
+	{
+	    CHAR_DATA *victim;
+
+	    victim = d->original ? d->original : d->character;
+
+	    if ( d->connected == CON_PLAYING && d->character != ch
+		 && !IS_SET( victim->comm, COMM_NOGOSSIP )
+		 && !IS_SET( victim->comm, COMM_QUIET ) )
+	    {
+		act_new( "$n gossips '$t'", ch, argument, d->character, TO_VICT,
+			 POS_SLEEPING );
+	    }
+	}
     }
 }
 
 void do_grats( CHAR_DATA *ch, char *argument )
 {
     DESCRIPTOR_DATA *d;
- 
-    if (argument[0] == '\0' )
+
+    if ( argument[0] == '\0' )
     {
-      if (IS_SET(ch->comm,COMM_NOGRATS))
-      {
-        send_to_char("Grats channel is now ON.\n\r",ch);
-        REMOVE_BIT(ch->comm,COMM_NOGRATS);
-      }
-      else
-      {
-        send_to_char("Grats channel is now OFF.\n\r",ch);
-        SET_BIT(ch->comm,COMM_NOGRATS);
-      }
+	if ( IS_SET( ch->comm, COMM_NOGRATS ) )
+	{
+	    send_to_char( "Grats channel is now ON.\n\r", ch );
+	    REMOVE_BIT( ch->comm, COMM_NOGRATS );
+	}
+	else
+	{
+	    send_to_char( "Grats channel is now OFF.\n\r", ch );
+	    SET_BIT( ch->comm, COMM_NOGRATS );
+	}
     }
-    else  /* grats message sent, turn grats on if it isn't already */
+    else /* grats message sent, turn grats on if it isn't already */
     {
-        if (IS_SET(ch->comm,COMM_QUIET))
-        {
-          send_to_char("You must turn off quiet mode first.\n\r",ch);
-          return;
-        }
- 
-        if (IS_SET(ch->comm,COMM_NOCHANNELS))
-        {
-          send_to_char("The gods have revoked your channel priviliges.\n\r",ch);
-          return;
- 
-        }
- 
-      REMOVE_BIT(ch->comm,COMM_NOGRATS);
- 
-      printf_to_char( ch, "You grats '%s'\n\r", argument );
-      for ( d = descriptor_list; d != NULL; d = d->next )
-      {
-        CHAR_DATA *victim;
- 
-        victim = d->original ? d->original : d->character;
- 
-        if ( d->connected == CON_PLAYING &&
-             d->character != ch &&
-             !IS_SET(victim->comm,COMM_NOGRATS) &&
-             !IS_SET(victim->comm,COMM_QUIET) )
-        {
-          act_new( "$n grats '$t'",
-                   ch,argument, d->character, TO_VICT,POS_SLEEPING );
-        }
-      }
+	if ( IS_SET( ch->comm, COMM_QUIET ) )
+	{
+	    send_to_char( "You must turn off quiet mode first.\n\r", ch );
+	    return;
+	}
+
+	if ( IS_SET( ch->comm, COMM_NOCHANNELS ) )
+	{
+	    send_to_char( "The gods have revoked your channel priviliges.\n\r",
+			  ch );
+	    return;
+	}
+
+	REMOVE_BIT( ch->comm, COMM_NOGRATS );
+
+	printf_to_char( ch, "You grats '%s'\n\r", argument );
+	for ( d = descriptor_list; d != NULL; d = d->next )
+	{
+	    CHAR_DATA *victim;
+
+	    victim = d->original ? d->original : d->character;
+
+	    if ( d->connected == CON_PLAYING && d->character != ch
+		 && !IS_SET( victim->comm, COMM_NOGRATS )
+		 && !IS_SET( victim->comm, COMM_QUIET ) )
+	    {
+		act_new( "$n grats '$t'", ch, argument, d->character, TO_VICT,
+			 POS_SLEEPING );
+	    }
+	}
     }
 }
 
 void do_quote( CHAR_DATA *ch, char *argument )
 {
     DESCRIPTOR_DATA *d;
- 
-    if (argument[0] == '\0' )
+
+    if ( argument[0] == '\0' )
     {
-      if (IS_SET(ch->comm,COMM_NOQUOTE))
-      {
-        send_to_char("Quote channel is now ON.\n\r",ch);
-        REMOVE_BIT(ch->comm,COMM_NOQUOTE);
-      }
-      else
-      {
-        send_to_char("Quote channel is now OFF.\n\r",ch);
-        SET_BIT(ch->comm,COMM_NOQUOTE);
-      }
+	if ( IS_SET( ch->comm, COMM_NOQUOTE ) )
+	{
+	    send_to_char( "Quote channel is now ON.\n\r", ch );
+	    REMOVE_BIT( ch->comm, COMM_NOQUOTE );
+	}
+	else
+	{
+	    send_to_char( "Quote channel is now OFF.\n\r", ch );
+	    SET_BIT( ch->comm, COMM_NOQUOTE );
+	}
     }
-    else  /* quote message sent, turn quote on if it isn't already */
+    else /* quote message sent, turn quote on if it isn't already */
     {
-        if (IS_SET(ch->comm,COMM_QUIET))
-        {
-          send_to_char("You must turn off quiet mode first.\n\r",ch);
-          return;
-        }
- 
-        if (IS_SET(ch->comm,COMM_NOCHANNELS))
-        {
-          send_to_char("The gods have revoked your channel priviliges.\n\r",ch);
-          return;
- 
-        }
- 
-      REMOVE_BIT(ch->comm,COMM_NOQUOTE);
- 
-      printf_to_char( ch, "You quote '%s'\n\r", argument );
-      for ( d = descriptor_list; d != NULL; d = d->next )
-      {
-        CHAR_DATA *victim;
- 
-        victim = d->original ? d->original : d->character;
- 
-        if ( d->connected == CON_PLAYING &&
-             d->character != ch &&
-             !IS_SET(victim->comm,COMM_NOQUOTE) &&
-             !IS_SET(victim->comm,COMM_QUIET) )
-        {
-          act_new( "$n quotes '$t'",
-                   ch,argument, d->character, TO_VICT,POS_SLEEPING );
-        }
-      }
+	if ( IS_SET( ch->comm, COMM_QUIET ) )
+	{
+	    send_to_char( "You must turn off quiet mode first.\n\r", ch );
+	    return;
+	}
+
+	if ( IS_SET( ch->comm, COMM_NOCHANNELS ) )
+	{
+	    send_to_char( "The gods have revoked your channel priviliges.\n\r",
+			  ch );
+	    return;
+	}
+
+	REMOVE_BIT( ch->comm, COMM_NOQUOTE );
+
+	printf_to_char( ch, "You quote '%s'\n\r", argument );
+	for ( d = descriptor_list; d != NULL; d = d->next )
+	{
+	    CHAR_DATA *victim;
+
+	    victim = d->original ? d->original : d->character;
+
+	    if ( d->connected == CON_PLAYING && d->character != ch
+		 && !IS_SET( victim->comm, COMM_NOQUOTE )
+		 && !IS_SET( victim->comm, COMM_QUIET ) )
+	    {
+		act_new( "$n quotes '$t'", ch, argument, d->character, TO_VICT,
+			 POS_SLEEPING );
+	    }
+	}
     }
 }
 
@@ -472,52 +471,52 @@ void do_quote( CHAR_DATA *ch, char *argument )
 void do_question( CHAR_DATA *ch, char *argument )
 {
     DESCRIPTOR_DATA *d;
- 
-    if (argument[0] == '\0' )
+
+    if ( argument[0] == '\0' )
     {
-      if (IS_SET(ch->comm,COMM_NOQUESTION))
-      {
-        send_to_char("Q/A channel is now ON.\n\r",ch);
-        REMOVE_BIT(ch->comm,COMM_NOQUESTION);
-      }
-      else
-      {
-        send_to_char("Q/A channel is now OFF.\n\r",ch);
-        SET_BIT(ch->comm,COMM_NOQUESTION);
-      }
-    }
-    else  /* question sent, turn Q/A on if it isn't already */
-    {
-        if (IS_SET(ch->comm,COMM_QUIET))
-        {
-          send_to_char("You must turn off quiet mode first.\n\r",ch);
-          return;
-        }
- 
-        if (IS_SET(ch->comm,COMM_NOCHANNELS))
-        {
-          send_to_char("The gods have revoked your channel priviliges.\n\r",ch);
-          return;
+	if ( IS_SET( ch->comm, COMM_NOQUESTION ) )
+	{
+	    send_to_char( "Q/A channel is now ON.\n\r", ch );
+	    REMOVE_BIT( ch->comm, COMM_NOQUESTION );
 	}
- 
-        REMOVE_BIT(ch->comm,COMM_NOQUESTION);
- 
-      printf_to_char( ch, "You question '%s'\n\r", argument );
-      for ( d = descriptor_list; d != NULL; d = d->next )
-      {
-        CHAR_DATA *victim;
- 
-        victim = d->original ? d->original : d->character;
- 
-        if ( d->connected == CON_PLAYING &&
-             d->character != ch &&
-             !IS_SET(victim->comm,COMM_NOQUESTION) &&
-             !IS_SET(victim->comm,COMM_QUIET) )
-        {
-	  act_new("$n questions '$t'",
-	 	  ch,argument,d->character,TO_VICT,POS_SLEEPING);
-        }
-      }
+	else
+	{
+	    send_to_char( "Q/A channel is now OFF.\n\r", ch );
+	    SET_BIT( ch->comm, COMM_NOQUESTION );
+	}
+    }
+    else /* question sent, turn Q/A on if it isn't already */
+    {
+	if ( IS_SET( ch->comm, COMM_QUIET ) )
+	{
+	    send_to_char( "You must turn off quiet mode first.\n\r", ch );
+	    return;
+	}
+
+	if ( IS_SET( ch->comm, COMM_NOCHANNELS ) )
+	{
+	    send_to_char( "The gods have revoked your channel priviliges.\n\r",
+			  ch );
+	    return;
+	}
+
+	REMOVE_BIT( ch->comm, COMM_NOQUESTION );
+
+	printf_to_char( ch, "You question '%s'\n\r", argument );
+	for ( d = descriptor_list; d != NULL; d = d->next )
+	{
+	    CHAR_DATA *victim;
+
+	    victim = d->original ? d->original : d->character;
+
+	    if ( d->connected == CON_PLAYING && d->character != ch
+		 && !IS_SET( victim->comm, COMM_NOQUESTION )
+		 && !IS_SET( victim->comm, COMM_QUIET ) )
+	    {
+		act_new( "$n questions '$t'", ch, argument, d->character,
+			 TO_VICT, POS_SLEEPING );
+	    }
+	}
     }
 }
 
@@ -525,52 +524,52 @@ void do_question( CHAR_DATA *ch, char *argument )
 void do_answer( CHAR_DATA *ch, char *argument )
 {
     DESCRIPTOR_DATA *d;
- 
-    if (argument[0] == '\0' )
+
+    if ( argument[0] == '\0' )
     {
-      if (IS_SET(ch->comm,COMM_NOQUESTION))
-      {
-        send_to_char("Q/A channel is now ON.\n\r",ch);
-        REMOVE_BIT(ch->comm,COMM_NOQUESTION);
-      }
-      else
-      {
-        send_to_char("Q/A channel is now OFF.\n\r",ch);
-        SET_BIT(ch->comm,COMM_NOQUESTION);
-      }
-    }
-    else  /* answer sent, turn Q/A on if it isn't already */
-    {
-        if (IS_SET(ch->comm,COMM_QUIET))
-        {
-          send_to_char("You must turn off quiet mode first.\n\r",ch);
-          return;
-        }
- 
-        if (IS_SET(ch->comm,COMM_NOCHANNELS))
-        {
-          send_to_char("The gods have revoked your channel priviliges.\n\r",ch);
-          return;
+	if ( IS_SET( ch->comm, COMM_NOQUESTION ) )
+	{
+	    send_to_char( "Q/A channel is now ON.\n\r", ch );
+	    REMOVE_BIT( ch->comm, COMM_NOQUESTION );
 	}
- 
-        REMOVE_BIT(ch->comm,COMM_NOQUESTION);
- 
-      printf_to_char( ch, "You answer '%s'\n\r", argument );
-      for ( d = descriptor_list; d != NULL; d = d->next )
-      {
-        CHAR_DATA *victim;
- 
-        victim = d->original ? d->original : d->character;
- 
-        if ( d->connected == CON_PLAYING &&
-             d->character != ch &&
-             !IS_SET(victim->comm,COMM_NOQUESTION) &&
-             !IS_SET(victim->comm,COMM_QUIET) )
-        {
-	  act_new("$n answers '$t'",
-		  ch,argument,d->character,TO_VICT,POS_SLEEPING);
-        }
-      }
+	else
+	{
+	    send_to_char( "Q/A channel is now OFF.\n\r", ch );
+	    SET_BIT( ch->comm, COMM_NOQUESTION );
+	}
+    }
+    else /* answer sent, turn Q/A on if it isn't already */
+    {
+	if ( IS_SET( ch->comm, COMM_QUIET ) )
+	{
+	    send_to_char( "You must turn off quiet mode first.\n\r", ch );
+	    return;
+	}
+
+	if ( IS_SET( ch->comm, COMM_NOCHANNELS ) )
+	{
+	    send_to_char( "The gods have revoked your channel priviliges.\n\r",
+			  ch );
+	    return;
+	}
+
+	REMOVE_BIT( ch->comm, COMM_NOQUESTION );
+
+	printf_to_char( ch, "You answer '%s'\n\r", argument );
+	for ( d = descriptor_list; d != NULL; d = d->next )
+	{
+	    CHAR_DATA *victim;
+
+	    victim = d->original ? d->original : d->character;
+
+	    if ( d->connected == CON_PLAYING && d->character != ch
+		 && !IS_SET( victim->comm, COMM_NOQUESTION )
+		 && !IS_SET( victim->comm, COMM_QUIET ) )
+	    {
+		act_new( "$n answers '$t'", ch, argument, d->character, TO_VICT,
+			 POS_SLEEPING );
+	    }
+	}
     }
 }
 
@@ -578,52 +577,52 @@ void do_answer( CHAR_DATA *ch, char *argument )
 void do_music( CHAR_DATA *ch, char *argument )
 {
     DESCRIPTOR_DATA *d;
- 
-    if (argument[0] == '\0' )
+
+    if ( argument[0] == '\0' )
     {
-      if (IS_SET(ch->comm,COMM_NOMUSIC))
-      {
-        send_to_char("Music channel is now ON.\n\r",ch);
-        REMOVE_BIT(ch->comm,COMM_NOMUSIC);
-      }
-      else
-      {
-        send_to_char("Music channel is now OFF.\n\r",ch);
-        SET_BIT(ch->comm,COMM_NOMUSIC);
-      }
-    }
-    else  /* music sent, turn music on if it isn't already */
-    {
-        if (IS_SET(ch->comm,COMM_QUIET))
-        {
-          send_to_char("You must turn off quiet mode first.\n\r",ch);
-          return;
-        }
- 
-        if (IS_SET(ch->comm,COMM_NOCHANNELS))
-        {
-          send_to_char("The gods have revoked your channel priviliges.\n\r",ch);
-          return;
+	if ( IS_SET( ch->comm, COMM_NOMUSIC ) )
+	{
+	    send_to_char( "Music channel is now ON.\n\r", ch );
+	    REMOVE_BIT( ch->comm, COMM_NOMUSIC );
 	}
- 
-        REMOVE_BIT(ch->comm,COMM_NOMUSIC);
- 
-      printf_to_char( ch, "You MUSIC: '%s'\n\r", argument );
-      for ( d = descriptor_list; d != NULL; d = d->next )
-      {
-        CHAR_DATA *victim;
- 
-        victim = d->original ? d->original : d->character;
- 
-        if ( d->connected == CON_PLAYING &&
-             d->character != ch &&
-             !IS_SET(victim->comm,COMM_NOMUSIC) &&
-             !IS_SET(victim->comm,COMM_QUIET) )
-        {
-	    act_new("$n MUSIC: '$t'",
-		    ch,argument,d->character,TO_VICT,POS_SLEEPING);
-        }
-      }
+	else
+	{
+	    send_to_char( "Music channel is now OFF.\n\r", ch );
+	    SET_BIT( ch->comm, COMM_NOMUSIC );
+	}
+    }
+    else /* music sent, turn music on if it isn't already */
+    {
+	if ( IS_SET( ch->comm, COMM_QUIET ) )
+	{
+	    send_to_char( "You must turn off quiet mode first.\n\r", ch );
+	    return;
+	}
+
+	if ( IS_SET( ch->comm, COMM_NOCHANNELS ) )
+	{
+	    send_to_char( "The gods have revoked your channel priviliges.\n\r",
+			  ch );
+	    return;
+	}
+
+	REMOVE_BIT( ch->comm, COMM_NOMUSIC );
+
+	printf_to_char( ch, "You MUSIC: '%s'\n\r", argument );
+	for ( d = descriptor_list; d != NULL; d = d->next )
+	{
+	    CHAR_DATA *victim;
+
+	    victim = d->original ? d->original : d->character;
+
+	    if ( d->connected == CON_PLAYING && d->character != ch
+		 && !IS_SET( victim->comm, COMM_NOMUSIC )
+		 && !IS_SET( victim->comm, COMM_QUIET ) )
+	    {
+		act_new( "$n MUSIC: '$t'", ch, argument, d->character, TO_VICT,
+			 POS_SLEEPING );
+	    }
+	}
     }
 }
 
@@ -632,45 +631,46 @@ void do_clantalk( CHAR_DATA *ch, char *argument )
 {
     DESCRIPTOR_DATA *d;
 
-    if (!is_clan(ch) || clan_table[ch->clan].independent)
+    if ( !is_clan( ch ) || clan_table[ch->clan].independent )
     {
-	send_to_char("You aren't in a clan.\n\r",ch);
+	send_to_char( "You aren't in a clan.\n\r", ch );
 	return;
     }
     if ( argument[0] == '\0' )
     {
-      if (IS_SET(ch->comm,COMM_NOCLAN))
-      {
-        send_to_char("Clan channel is now ON\n\r",ch);
-        REMOVE_BIT(ch->comm,COMM_NOCLAN);
-      }
-      else
-      {
-        send_to_char("Clan channel is now OFF\n\r",ch);
-        SET_BIT(ch->comm,COMM_NOCLAN);
-      }
-      return;
+	if ( IS_SET( ch->comm, COMM_NOCLAN ) )
+	{
+	    send_to_char( "Clan channel is now ON\n\r", ch );
+	    REMOVE_BIT( ch->comm, COMM_NOCLAN );
+	}
+	else
+	{
+	    send_to_char( "Clan channel is now OFF\n\r", ch );
+	    SET_BIT( ch->comm, COMM_NOCLAN );
+	}
+	return;
     }
 
-        if (IS_SET(ch->comm,COMM_NOCHANNELS))
-        {
-         send_to_char("The gods have revoked your channel priviliges.\n\r",ch);
-          return;
-        }
+    if ( IS_SET( ch->comm, COMM_NOCHANNELS ) )
+    {
+	send_to_char( "The gods have revoked your channel priviliges.\n\r",
+		      ch );
+	return;
+    }
 
-        REMOVE_BIT(ch->comm,COMM_NOCLAN);
+    REMOVE_BIT( ch->comm, COMM_NOCLAN );
 
-      printf_to_char( ch, "You clan '%s'\n\r", argument );
+    printf_to_char( ch, "You clan '%s'\n\r", argument );
     for ( d = descriptor_list; d != NULL; d = d->next )
     {
-        if ( d->connected == CON_PLAYING &&
-             d->character != ch &&
-	     is_same_clan(ch,d->character) &&
-             !IS_SET(d->character->comm,COMM_NOCLAN) &&
-	     !IS_SET(d->character->comm,COMM_QUIET) )
-        {
-            act_new("$n clans '$t'",ch,argument,d->character,TO_VICT,POS_DEAD);
-        }
+	if ( d->connected == CON_PLAYING && d->character != ch
+	     && is_same_clan( ch, d->character )
+	     && !IS_SET( d->character->comm, COMM_NOCLAN )
+	     && !IS_SET( d->character->comm, COMM_QUIET ) )
+	{
+	    act_new( "$n clans '$t'", ch, argument, d->character, TO_VICT,
+		     POS_DEAD );
+	}
     }
 
     return;
@@ -682,36 +682,33 @@ void do_immtalk( CHAR_DATA *ch, char *argument )
 
     if ( argument[0] == '\0' )
     {
-      if (IS_SET(ch->comm,COMM_NOWIZ))
-      {
-	send_to_char("Immortal channel is now ON\n\r",ch);
-	REMOVE_BIT(ch->comm,COMM_NOWIZ);
-      }
-      else
-      {
-	send_to_char("Immortal channel is now OFF\n\r",ch);
-	SET_BIT(ch->comm,COMM_NOWIZ);
-      } 
-      return;
+	if ( IS_SET( ch->comm, COMM_NOWIZ ) )
+	{
+	    send_to_char( "Immortal channel is now ON\n\r", ch );
+	    REMOVE_BIT( ch->comm, COMM_NOWIZ );
+	}
+	else
+	{
+	    send_to_char( "Immortal channel is now OFF\n\r", ch );
+	    SET_BIT( ch->comm, COMM_NOWIZ );
+	}
+	return;
     }
 
-    REMOVE_BIT(ch->comm,COMM_NOWIZ);
+    REMOVE_BIT( ch->comm, COMM_NOWIZ );
 
-    act_new("$n: $t",ch,argument,NULL,TO_CHAR,POS_DEAD);
+    act_new( "$n: $t", ch, argument, NULL, TO_CHAR, POS_DEAD );
     for ( d = descriptor_list; d != NULL; d = d->next )
     {
-	if ( d->connected == CON_PLAYING && 
-	     IS_IMMORTAL(d->character) && 
-             !IS_SET(d->character->comm,COMM_NOWIZ) )
+	if ( d->connected == CON_PLAYING && IS_IMMORTAL( d->character )
+	     && !IS_SET( d->character->comm, COMM_NOWIZ ) )
 	{
-	    act_new("$n: $t",ch,argument,d->character,TO_VICT,POS_DEAD);
+	    act_new( "$n: $t", ch, argument, d->character, TO_VICT, POS_DEAD );
 	}
     }
 
     return;
 }
-
-
 
 void do_say( CHAR_DATA *ch, char *argument )
 {
@@ -726,34 +723,32 @@ void do_say( CHAR_DATA *ch, char *argument )
     return;
 }
 
-
-
 void do_shout( CHAR_DATA *ch, char *argument )
 {
     DESCRIPTOR_DATA *d;
 
-    if (argument[0] == '\0' )
+    if ( argument[0] == '\0' )
     {
-      	if (IS_SET(ch->comm,COMM_SHOUTSOFF))
-      	{
-            send_to_char("You can hear shouts again.\n\r",ch);
-            REMOVE_BIT(ch->comm,COMM_SHOUTSOFF);
-      	}
-      	else
-      	{
-            send_to_char("You will no longer hear shouts.\n\r",ch);
-            SET_BIT(ch->comm,COMM_SHOUTSOFF);
-      	}
-      	return;
+	if ( IS_SET( ch->comm, COMM_SHOUTSOFF ) )
+	{
+	    send_to_char( "You can hear shouts again.\n\r", ch );
+	    REMOVE_BIT( ch->comm, COMM_SHOUTSOFF );
+	}
+	else
+	{
+	    send_to_char( "You will no longer hear shouts.\n\r", ch );
+	    SET_BIT( ch->comm, COMM_SHOUTSOFF );
+	}
+	return;
     }
 
-    if ( IS_SET(ch->comm, COMM_NOSHOUT) )
+    if ( IS_SET( ch->comm, COMM_NOSHOUT ) )
     {
-        send_to_char( "You can't shout.\n\r", ch );
-        return;
+	send_to_char( "You can't shout.\n\r", ch );
+	return;
     }
- 
-    REMOVE_BIT(ch->comm,COMM_SHOUTSOFF);
+
+    REMOVE_BIT( ch->comm, COMM_SHOUTSOFF );
 
     WAIT_STATE( ch, 12 );
 
@@ -764,19 +759,16 @@ void do_shout( CHAR_DATA *ch, char *argument )
 
 	victim = d->original ? d->original : d->character;
 
-	if ( d->connected == CON_PLAYING &&
-	     d->character != ch &&
-	     !IS_SET(victim->comm, COMM_SHOUTSOFF) &&
-	     !IS_SET(victim->comm, COMM_QUIET) ) 
+	if ( d->connected == CON_PLAYING && d->character != ch
+	     && !IS_SET( victim->comm, COMM_SHOUTSOFF )
+	     && !IS_SET( victim->comm, COMM_QUIET ) )
 	{
-	    act("$n shouts '$t'",ch,argument,d->character,TO_VICT);
+	    act( "$n shouts '$t'", ch, argument, d->character, TO_VICT );
 	}
     }
 
     return;
 }
-
-
 
 /*
  * Keep a tell for someone who is away, to see with 'replay'.
@@ -792,24 +784,24 @@ static void save_tell( CHAR_DATA *victim, const char *txt )
 
 void do_tell( CHAR_DATA *ch, char *argument )
 {
-    char arg[MAX_INPUT_LENGTH],buf[MAX_STRING_LENGTH];
+    char arg[MAX_INPUT_LENGTH], buf[MAX_STRING_LENGTH];
     CHAR_DATA *victim;
 
-    if ( IS_SET(ch->comm, COMM_NOTELL) || IS_SET(ch->comm,COMM_DEAF))
+    if ( IS_SET( ch->comm, COMM_NOTELL ) || IS_SET( ch->comm, COMM_DEAF ) )
     {
 	send_to_char( "Your message didn't get through.\n\r", ch );
 	return;
     }
 
-    if ( IS_SET(ch->comm, COMM_QUIET) )
+    if ( IS_SET( ch->comm, COMM_QUIET ) )
     {
-	send_to_char( "You must turn off quiet mode first.\n\r", ch);
+	send_to_char( "You must turn off quiet mode first.\n\r", ch );
 	return;
     }
 
-    if (IS_SET(ch->comm,COMM_DEAF))
+    if ( IS_SET( ch->comm, COMM_DEAF ) )
     {
-	send_to_char("You must turn off deaf mode first.\n\r",ch);
+	send_to_char( "You must turn off deaf mode first.\n\r", ch );
 	return;
     }
 
@@ -826,66 +818,69 @@ void do_tell( CHAR_DATA *ch, char *argument )
      * -- Furey
      */
     if ( ( victim = get_char_world( ch, arg ) ) == NULL
-    || ( IS_NPC(victim) && victim->in_room != ch->in_room ) )
+	 || ( IS_NPC( victim ) && victim->in_room != ch->in_room ) )
     {
 	send_to_char( "They aren't here.\n\r", ch );
 	return;
     }
 
-    if ( victim->desc == NULL && !IS_NPC(victim))
+    if ( victim->desc == NULL && !IS_NPC( victim ) )
     {
-	act("$N seems to have misplaced $S link...try again later.",
-	    ch,NULL,victim,TO_CHAR);
-        snprintf( buf, sizeof(buf),"%s tells you '%s'\n\r",PERS(ch,victim),argument);
-        buf[0] = UPPER(buf[0]);
-        save_tell(victim,buf);
+	act( "$N seems to have misplaced $S link...try again later.", ch, NULL,
+	     victim, TO_CHAR );
+	snprintf( buf, sizeof( buf ), "%s tells you '%s'\n\r",
+		  PERS( ch, victim ), argument );
+	buf[0] = UPPER( buf[0] );
+	save_tell( victim, buf );
 	return;
     }
 
-    if ( !(IS_IMMORTAL(ch) && ch->level > LEVEL_IMMORTAL) && !IS_AWAKE(victim) )
+    if ( !( IS_IMMORTAL( ch ) && ch->level > LEVEL_IMMORTAL )
+	 && !IS_AWAKE( victim ) )
     {
 	act( "$E can't hear you.", ch, 0, victim, TO_CHAR );
 	return;
     }
-  
-    if ((IS_SET(victim->comm,COMM_QUIET) || IS_SET(victim->comm,COMM_DEAF))
-    && !IS_IMMORTAL(ch))
+
+    if ( ( IS_SET( victim->comm, COMM_QUIET )
+	   || IS_SET( victim->comm, COMM_DEAF ) )
+	 && !IS_IMMORTAL( ch ) )
     {
 	act( "$E is not receiving tells.", ch, 0, victim, TO_CHAR );
-  	return;
+	return;
     }
 
-    if (IS_SET(victim->comm,COMM_AFK))
+    if ( IS_SET( victim->comm, COMM_AFK ) )
     {
-	if (IS_NPC(victim))
+	if ( IS_NPC( victim ) )
 	{
-	    act("$E is AFK, and not receiving tells.",ch,NULL,victim,TO_CHAR);
+	    act( "$E is AFK, and not receiving tells.", ch, NULL, victim,
+		 TO_CHAR );
 	    return;
 	}
 
-	act("$E is AFK, but your tell will go through when $E returns.",
-	    ch,NULL,victim,TO_CHAR);
-	snprintf( buf, sizeof(buf),"%s tells you '%s'\n\r",PERS(ch,victim),argument);
-	buf[0] = UPPER(buf[0]);
-	save_tell(victim,buf);
+	act( "$E is AFK, but your tell will go through when $E returns.", ch,
+	     NULL, victim, TO_CHAR );
+	snprintf( buf, sizeof( buf ), "%s tells you '%s'\n\r",
+		  PERS( ch, victim ), argument );
+	buf[0] = UPPER( buf[0] );
+	save_tell( victim, buf );
 	return;
     }
 
     act( "You tell $N '$t'", ch, argument, victim, TO_CHAR );
-    act_new("$n tells you '$t'",ch,argument,victim,TO_VICT,POS_DEAD);
-    victim->reply	= ch;
+    act_new( "$n tells you '$t'", ch, argument, victim, TO_VICT, POS_DEAD );
+    victim->reply = ch;
 
     return;
 }
-
-
 
 void do_reply( CHAR_DATA *ch, char *argument )
 {
     CHAR_DATA *victim;
     char buf[MAX_STRING_LENGTH];
 
-    if ( IS_SET(ch->comm, COMM_NOTELL) )
+    if ( IS_SET( ch->comm, COMM_NOTELL ) )
     {
 	send_to_char( "Your message didn't get through.\n\r", ch );
 	return;
@@ -897,206 +892,203 @@ void do_reply( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if ( victim->desc == NULL && !IS_NPC(victim))
+    if ( victim->desc == NULL && !IS_NPC( victim ) )
     {
-        act("$N seems to have misplaced $S link...try again later.",
-            ch,NULL,victim,TO_CHAR);
-        snprintf( buf, sizeof(buf),"%s tells you '%s'\n\r",PERS(ch,victim),argument);
-        buf[0] = UPPER(buf[0]);
-        save_tell(victim,buf);
-        return;
+	act( "$N seems to have misplaced $S link...try again later.", ch, NULL,
+	     victim, TO_CHAR );
+	snprintf( buf, sizeof( buf ), "%s tells you '%s'\n\r",
+		  PERS( ch, victim ), argument );
+	buf[0] = UPPER( buf[0] );
+	save_tell( victim, buf );
+	return;
     }
 
-    if ( !IS_IMMORTAL(ch) && !IS_AWAKE(victim) )
+    if ( !IS_IMMORTAL( ch ) && !IS_AWAKE( victim ) )
     {
 	act( "$E can't hear you.", ch, 0, victim, TO_CHAR );
 	return;
     }
 
-    if ((IS_SET(victim->comm,COMM_QUIET) || IS_SET(victim->comm,COMM_DEAF))
-    &&  !IS_IMMORTAL(ch) && !IS_IMMORTAL(victim))
+    if ( ( IS_SET( victim->comm, COMM_QUIET )
+	   || IS_SET( victim->comm, COMM_DEAF ) )
+	 && !IS_IMMORTAL( ch ) && !IS_IMMORTAL( victim ) )
     {
-        act_new( "$E is not receiving tells.", ch, 0, victim, TO_CHAR,POS_DEAD);
-        return;
+	act_new( "$E is not receiving tells.", ch, 0, victim, TO_CHAR,
+		 POS_DEAD );
+	return;
     }
 
-    if (!IS_IMMORTAL(victim) && !IS_AWAKE(ch))
+    if ( !IS_IMMORTAL( victim ) && !IS_AWAKE( ch ) )
     {
 	send_to_char( "In your dreams, or what?\n\r", ch );
 	return;
     }
 
-    if (IS_SET(victim->comm,COMM_AFK))
+    if ( IS_SET( victim->comm, COMM_AFK ) )
     {
-        if (IS_NPC(victim))
-        {
-            act_new("$E is AFK, and not receiving tells.",
-		ch,NULL,victim,TO_CHAR,POS_DEAD);
-            return;
-        }
- 
-        act_new("$E is AFK, but your tell will go through when $E returns.",
-            ch,NULL,victim,TO_CHAR,POS_DEAD);
-        snprintf( buf, sizeof(buf),"%s tells you '%s'\n\r",PERS(ch,victim),argument);
-	buf[0] = UPPER(buf[0]);
-        save_tell(victim,buf);
-        return;
+	if ( IS_NPC( victim ) )
+	{
+	    act_new( "$E is AFK, and not receiving tells.", ch, NULL, victim,
+		     TO_CHAR, POS_DEAD );
+	    return;
+	}
+
+	act_new( "$E is AFK, but your tell will go through when $E returns.",
+		 ch, NULL, victim, TO_CHAR, POS_DEAD );
+	snprintf( buf, sizeof( buf ), "%s tells you '%s'\n\r",
+		  PERS( ch, victim ), argument );
+	buf[0] = UPPER( buf[0] );
+	save_tell( victim, buf );
+	return;
     }
 
-    act_new("You tell $N '$t'",ch,argument,victim,TO_CHAR,POS_DEAD);
-    act_new("$n tells you '$t'",ch,argument,victim,TO_VICT,POS_DEAD);
-    victim->reply	= ch;
+    act_new( "You tell $N '$t'", ch, argument, victim, TO_CHAR, POS_DEAD );
+    act_new( "$n tells you '$t'", ch, argument, victim, TO_VICT, POS_DEAD );
+    victim->reply = ch;
 
     return;
 }
-
-
 
 void do_yell( CHAR_DATA *ch, char *argument )
 {
     DESCRIPTOR_DATA *d;
 
-    if ( IS_SET(ch->comm, COMM_NOSHOUT) )
+    if ( IS_SET( ch->comm, COMM_NOSHOUT ) )
     {
-        send_to_char( "You can't yell.\n\r", ch );
-        return;
+	send_to_char( "You can't yell.\n\r", ch );
+	return;
     }
- 
+
     if ( argument[0] == '\0' )
     {
 	send_to_char( "Yell what?\n\r", ch );
 	return;
     }
 
-
-    act("You yell '$t'",ch,argument,NULL,TO_CHAR);
+    act( "You yell '$t'", ch, argument, NULL, TO_CHAR );
     for ( d = descriptor_list; d != NULL; d = d->next )
     {
-	if ( d->connected == CON_PLAYING
-	&&   d->character != ch
-	&&   d->character->in_room != NULL
-	&&   d->character->in_room->area == ch->in_room->area 
-        &&   !IS_SET(d->character->comm,COMM_QUIET) )
+	if ( d->connected == CON_PLAYING && d->character != ch
+	     && d->character->in_room != NULL
+	     && d->character->in_room->area == ch->in_room->area
+	     && !IS_SET( d->character->comm, COMM_QUIET ) )
 	{
-	    act("$n yells '$t'",ch,argument,d->character,TO_VICT);
+	    act( "$n yells '$t'", ch, argument, d->character, TO_VICT );
 	}
     }
 
     return;
 }
 
-
 void do_emote( CHAR_DATA *ch, char *argument )
 {
-    if ( !IS_NPC(ch) && IS_SET(ch->comm, COMM_NOEMOTE) )
+    if ( !IS_NPC( ch ) && IS_SET( ch->comm, COMM_NOEMOTE ) )
     {
-        send_to_char( "You can't show your emotions.\n\r", ch );
-        return;
+	send_to_char( "You can't show your emotions.\n\r", ch );
+	return;
     }
- 
+
     if ( argument[0] == '\0' )
     {
-        send_to_char( "Emote what?\n\r", ch );
-        return;
+	send_to_char( "Emote what?\n\r", ch );
+	return;
     }
- 
+
     act( "$n $T", ch, NULL, argument, TO_ROOM );
     act( "$n $T", ch, NULL, argument, TO_CHAR );
     return;
 }
 
-
 void do_pmote( CHAR_DATA *ch, char *argument )
 {
     CHAR_DATA *vch;
-    char *letter,*name;
+    char *letter, *name;
     char last[MAX_INPUT_LENGTH], temp[MAX_STRING_LENGTH];
     int matches = 0;
 
-    if ( !IS_NPC(ch) && IS_SET(ch->comm, COMM_NOEMOTE) )
+    if ( !IS_NPC( ch ) && IS_SET( ch->comm, COMM_NOEMOTE ) )
     {
-        send_to_char( "You can't show your emotions.\n\r", ch );
-        return;
+	send_to_char( "You can't show your emotions.\n\r", ch );
+	return;
     }
- 
+
     if ( argument[0] == '\0' )
     {
-        send_to_char( "Emote what?\n\r", ch );
-        return;
+	send_to_char( "Emote what?\n\r", ch );
+	return;
     }
- 
+
     act( "$n $t", ch, argument, NULL, TO_CHAR );
 
-    for (vch = ch->in_room->people; vch != NULL; vch = vch->next_in_room)
+    for ( vch = ch->in_room->people; vch != NULL; vch = vch->next_in_room )
     {
-	if (vch->desc == NULL || vch == ch)
+	if ( vch->desc == NULL || vch == ch )
 	    continue;
 
-	if ((letter = strstr(argument,vch->name)) == NULL)
+	if ( ( letter = strstr( argument, vch->name ) ) == NULL )
 	{
-	    act("$N $t",vch,argument,ch,TO_CHAR);
+	    act( "$N $t", vch, argument, ch, TO_CHAR );
 	    continue;
 	}
 
-	strcpy(temp,argument);
-	temp[strlen(argument) - strlen(letter)] = '\0';
-   	last[0] = '\0';
- 	name = vch->name;
-	
-	for (; *letter != '\0'; letter++)
-	{ 
-	    if (*letter == '\'' && matches == strlen(vch->name))
+	strcpy( temp, argument );
+	temp[strlen( argument ) - strlen( letter )] = '\0';
+	last[0] = '\0';
+	name = vch->name;
+
+	for ( ; *letter != '\0'; letter++ )
+	{
+	    if ( *letter == '\'' && matches == strlen( vch->name ) )
 	    {
-		strcat(temp,"r");
+		strcat( temp, "r" );
 		continue;
 	    }
 
-	    if (*letter == 's' && matches == strlen(vch->name))
+	    if ( *letter == 's' && matches == strlen( vch->name ) )
 	    {
 		matches = 0;
 		continue;
 	    }
-	    
- 	    if (matches == strlen(vch->name))
+
+	    if ( matches == strlen( vch->name ) )
 	    {
 		matches = 0;
 	    }
 
-	    if (*letter == *name)
+	    if ( *letter == *name )
 	    {
 		matches++;
 		name++;
-		if (matches == strlen(vch->name))
+		if ( matches == strlen( vch->name ) )
 		{
-		    strcat(temp,"you");
+		    strcat( temp, "you" );
 		    last[0] = '\0';
 		    name = vch->name;
 		    continue;
 		}
-		strncat(last,letter,1);
+		strncat( last, letter, 1 );
 		continue;
 	    }
 
 	    matches = 0;
-	    strcat(temp,last);
-	    strncat(temp,letter,1);
+	    strcat( temp, last );
+	    strncat( temp, letter, 1 );
 	    last[0] = '\0';
 	    name = vch->name;
 	}
 
-	act("$N $t",vch,temp,ch,TO_CHAR);
+	act( "$N $t", vch, temp, ch, TO_CHAR );
     }
-	
+
     return;
 }
-
 
 /*
  * All the posing stuff.
  */
-struct	pose_table_type
+struct pose_table_type
 {
-    char *	message[2*MAX_CLASS];
+    char *message[2 * MAX_CLASS];
 };
 
 /* clang-format off */
@@ -1325,26 +1317,23 @@ const	struct	pose_table_type	pose_table	[]	=
 };
 /* clang-format on */
 
-
-
 void do_pose( CHAR_DATA *ch, char *argument )
 {
     int level;
     int pose;
 
-    if ( IS_NPC(ch) )
+    if ( IS_NPC( ch ) )
 	return;
 
-    level = UMIN( ch->level, sizeof(pose_table) / sizeof(pose_table[0]) - 1 );
-    pose  = number_range(0, level);
+    level =
+	UMIN( ch->level, sizeof( pose_table ) / sizeof( pose_table[0] ) - 1 );
+    pose = number_range( 0, level );
 
-    act( pose_table[pose].message[2*ch->class+0], ch, NULL, NULL, TO_CHAR );
-    act( pose_table[pose].message[2*ch->class+1], ch, NULL, NULL, TO_ROOM );
+    act( pose_table[pose].message[2 * ch->class + 0], ch, NULL, NULL, TO_CHAR );
+    act( pose_table[pose].message[2 * ch->class + 1], ch, NULL, NULL, TO_ROOM );
 
     return;
 }
-
-
 
 void do_bug( CHAR_DATA *ch, char *argument )
 {
@@ -1366,14 +1355,12 @@ void do_qui( CHAR_DATA *ch, char *argument )
     return;
 }
 
-
-
 void do_quit( CHAR_DATA *ch, char *argument )
 {
-    DESCRIPTOR_DATA *d,*d_next;
+    DESCRIPTOR_DATA *d, *d_next;
     int id;
 
-    if ( IS_NPC(ch) )
+    if ( IS_NPC( ch ) )
 	return;
 
     if ( ch->position == POS_FIGHTING )
@@ -1382,16 +1369,16 @@ void do_quit( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if ( ch->position  < POS_STUNNED  )
+    if ( ch->position < POS_STUNNED )
     {
 	send_to_char( "You're not DEAD yet.\n\r", ch );
 	return;
     }
-    send_to_char( 
-	"Alas, all good things must come to an end.\n\r",ch);
+    send_to_char( "Alas, all good things must come to an end.\n\r", ch );
     act( "$n has left the game.", ch, NULL, NULL, TO_ROOM );
     log_printf( "%s has quit.", ch->name );
-     wiznet("$N rejoins the real world.",ch,NULL,WIZ_LOGINS,0,get_trust(ch));
+    wiznet( "$N rejoins the real world.", ch, NULL, WIZ_LOGINS, 0,
+	    get_trust( ch ) );
 
     /*
      * After extract_char the ch is no longer valid!
@@ -1404,42 +1391,38 @@ void do_quit( CHAR_DATA *ch, char *argument )
 	close_socket( d );
 
     /* toast evil cheating bastards */
-    for (d = descriptor_list; d != NULL; d = d_next)
+    for ( d = descriptor_list; d != NULL; d = d_next )
     {
 	CHAR_DATA *tch;
 
 	d_next = d->next;
 	tch = d->original ? d->original : d->character;
-	if (tch && tch->id == id)
+	if ( tch && tch->id == id )
 	{
 	    /* a login in progress has not entered the game yet */
-	    if (d->connected == CON_PLAYING)
-		extract_char(tch,true);
-	    close_socket(d);
-	} 
+	    if ( d->connected == CON_PLAYING )
+		extract_char( tch, true );
+	    close_socket( d );
+	}
     }
 
     return;
 }
 
-
-
 void do_save( CHAR_DATA *ch, char *argument )
 {
-    if ( IS_NPC(ch) )
+    if ( IS_NPC( ch ) )
 	return;
 
     if ( save_char_obj( ch ) )
-	send_to_char("Saving. Remember that ROM has automatic saving now.\n\r",
-	    ch);
+	send_to_char( "Saving. Remember that ROM has automatic saving now.\n\r",
+		      ch );
     return;
 }
 
-
-
 void do_follow( CHAR_DATA *ch, char *argument )
 {
-/* RT changed to allow unlimited following and follow the NOFOLLOW rules */
+    /* RT changed to allow unlimited following and follow the NOFOLLOW rules */
     char arg[MAX_INPUT_LENGTH];
     CHAR_DATA *victim;
 
@@ -1457,7 +1440,7 @@ void do_follow( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if ( IS_AFFECTED(ch, AFF_CHARM) && ch->master != NULL )
+    if ( IS_AFFECTED( ch, AFF_CHARM ) && ch->master != NULL )
     {
 	act( "But you'd rather follow $N!", ch, NULL, ch->master, TO_CHAR );
 	return;
@@ -1470,26 +1453,26 @@ void do_follow( CHAR_DATA *ch, char *argument )
 	    send_to_char( "You already follow yourself.\n\r", ch );
 	    return;
 	}
-	stop_follower(ch);
+	stop_follower( ch );
 	return;
     }
 
-    if (!IS_NPC(victim) && IS_SET(victim->act,PLR_NOFOLLOW) && !IS_IMMORTAL(ch))
+    if ( !IS_NPC( victim ) && IS_SET( victim->act, PLR_NOFOLLOW )
+	 && !IS_IMMORTAL( ch ) )
     {
-	act("$N doesn't seem to want any followers.\n\r",
-             ch,NULL,victim, TO_CHAR);
-        return;
+	act( "$N doesn't seem to want any followers.\n\r", ch, NULL, victim,
+	     TO_CHAR );
+	return;
     }
 
-    REMOVE_BIT(ch->act,PLR_NOFOLLOW);
-    
+    REMOVE_BIT( ch->act, PLR_NOFOLLOW );
+
     if ( ch->master != NULL )
 	stop_follower( ch );
 
     add_follower( ch, victim );
     return;
 }
-
 
 void add_follower( CHAR_DATA *ch, CHAR_DATA *master )
 {
@@ -1499,18 +1482,16 @@ void add_follower( CHAR_DATA *ch, CHAR_DATA *master )
 	return;
     }
 
-    ch->master        = master;
-    ch->leader        = NULL;
+    ch->master = master;
+    ch->leader = NULL;
 
     if ( can_see( master, ch ) )
 	act( "$n now follows you.", ch, NULL, master, TO_VICT );
 
-    act( "You now follow $N.",  ch, NULL, master, TO_CHAR );
+    act( "You now follow $N.", ch, NULL, master, TO_CHAR );
 
     return;
 }
-
-
 
 void stop_follower( CHAR_DATA *ch )
 {
@@ -1520,18 +1501,18 @@ void stop_follower( CHAR_DATA *ch )
 	return;
     }
 
-    if ( IS_AFFECTED(ch, AFF_CHARM) )
+    if ( IS_AFFECTED( ch, AFF_CHARM ) )
     {
 	REMOVE_BIT( ch->affected_by, AFF_CHARM );
 	affect_strip( ch, gsn_charm_person );
     }
 
-    if ( can_see( ch->master, ch ) && ch->in_room != NULL)
+    if ( can_see( ch->master, ch ) && ch->in_room != NULL )
     {
-	act( "$n stops following you.",     ch, NULL, ch->master, TO_VICT    );
-    	act( "You stop following $N.",      ch, NULL, ch->master, TO_CHAR    );
+	act( "$n stops following you.", ch, NULL, ch->master, TO_VICT );
+	act( "You stop following $N.", ch, NULL, ch->master, TO_CHAR );
     }
-    if (ch->master->pet == ch)
+    if ( ch->master->pet == ch )
 	ch->master->pet = NULL;
 
     ch->master = NULL;
@@ -1541,22 +1522,20 @@ void stop_follower( CHAR_DATA *ch )
 
 /* nukes charmed monsters and pets */
 void nuke_pets( CHAR_DATA *ch )
-{    
+{
     CHAR_DATA *pet;
 
-    if ((pet = ch->pet) != NULL)
+    if ( ( pet = ch->pet ) != NULL )
     {
-    	stop_follower(pet);
-    	if (pet->in_room != NULL)
-    	    act("$N slowly fades away.",ch,NULL,pet,TO_NOTVICT);
-    	extract_char(pet,true);
+	stop_follower( pet );
+	if ( pet->in_room != NULL )
+	    act( "$N slowly fades away.", ch, NULL, pet, TO_NOTVICT );
+	extract_char( pet, true );
     }
     ch->pet = NULL;
 
     return;
 }
-
-
 
 void die_follower( CHAR_DATA *ch )
 {
@@ -1564,8 +1543,8 @@ void die_follower( CHAR_DATA *ch )
 
     if ( ch->master != NULL )
     {
-    	if (ch->master->pet == ch)
-    	    ch->master->pet = NULL;
+	if ( ch->master->pet == ch )
+	    ch->master->pet = NULL;
 	stop_follower( ch );
     }
 
@@ -1582,11 +1561,9 @@ void die_follower( CHAR_DATA *ch )
     return;
 }
 
-
-
 void do_order( CHAR_DATA *ch, char *argument )
 {
-    char arg[MAX_INPUT_LENGTH],arg2[MAX_INPUT_LENGTH];
+    char arg[MAX_INPUT_LENGTH], arg2[MAX_INPUT_LENGTH];
     CHAR_DATA *victim;
     CHAR_DATA *och;
     CHAR_DATA *och_next;
@@ -1594,12 +1571,12 @@ void do_order( CHAR_DATA *ch, char *argument )
     bool fAll;
 
     argument = one_argument( argument, arg );
-    one_argument(argument,arg2);
+    one_argument( argument, arg2 );
 
-    if (!str_cmp(arg2,"delete"))
+    if ( !str_cmp( arg2, "delete" ) )
     {
-        send_to_char("That will NOT be done.\n\r",ch);
-        return;
+	send_to_char( "That will NOT be done.\n\r", ch );
+	return;
     }
 
     if ( arg[0] == '\0' || argument[0] == '\0' )
@@ -1616,12 +1593,12 @@ void do_order( CHAR_DATA *ch, char *argument )
 
     if ( !str_cmp( arg, "all" ) )
     {
-	fAll   = true;
+	fAll = true;
 	victim = NULL;
     }
     else
     {
-	fAll   = false;
+	fAll = false;
 	if ( ( victim = get_char_room( ch, arg ) ) == NULL )
 	{
 	    send_to_char( "They aren't here.\n\r", ch );
@@ -1634,8 +1611,8 @@ void do_order( CHAR_DATA *ch, char *argument )
 	    return;
 	}
 
-	if (!IS_AFFECTED(victim, AFF_CHARM) || victim->master != ch 
-	||  (IS_IMMORTAL(victim) && victim->trust >= ch->trust))
+	if ( !IS_AFFECTED( victim, AFF_CHARM ) || victim->master != ch
+	     || ( IS_IMMORTAL( victim ) && victim->trust >= ch->trust ) )
 	{
 	    send_to_char( "Do it yourself!\n\r", ch );
 	    return;
@@ -1647,9 +1624,8 @@ void do_order( CHAR_DATA *ch, char *argument )
     {
 	och_next = och->next_in_room;
 
-	if ( IS_AFFECTED(och, AFF_CHARM)
-	&&   och->master == ch
-	&& ( fAll || och == victim ) )
+	if ( IS_AFFECTED( och, AFF_CHARM ) && och->master == ch
+	     && ( fAll || och == victim ) )
 	{
 	    found = true;
 	    act( "$n orders you to '$t'.", ch, argument, och, TO_VICT );
@@ -1659,15 +1635,13 @@ void do_order( CHAR_DATA *ch, char *argument )
 
     if ( found )
     {
-	WAIT_STATE(ch,PULSE_VIOLENCE);
+	WAIT_STATE( ch, PULSE_VIOLENCE );
 	send_to_char( "Ok.\n\r", ch );
     }
     else
 	send_to_char( "You have no followers here.\n\r", ch );
     return;
 }
-
-
 
 void do_group( CHAR_DATA *ch, char *argument )
 {
@@ -1681,20 +1655,20 @@ void do_group( CHAR_DATA *ch, char *argument )
 	CHAR_DATA *gch;
 	CHAR_DATA *leader;
 
-	leader = (ch->leader != NULL) ? ch->leader : ch;
-	printf_to_char( ch, "%s's group:\n\r", PERS(leader, ch) );
+	leader = ( ch->leader != NULL ) ? ch->leader : ch;
+	printf_to_char( ch, "%s's group:\n\r", PERS( leader, ch ) );
 
 	for ( gch = char_list; gch != NULL; gch = gch->next )
 	{
 	    if ( is_same_group( gch, ch ) )
 	    {
-		printf_to_char( ch, "[%2d %s] %-16s %4d/%4d hp %4d/%4d mana %4d/%4d mv %5d xp\n\r",
+		printf_to_char(
+		    ch,
+		    "[%2d %s] %-16s %4d/%4d hp %4d/%4d mana %4d/%4d mv %5d xp\n\r",
 		    gch->level,
-		    IS_NPC(gch) ? "Mob" : class_table[gch->class].who_name,
-		    capitalize( PERS(gch, ch) ),
-		    gch->hit,   gch->max_hit,
-		    gch->mana,  gch->max_mana,
-		    gch->move,  gch->max_move,
+		    IS_NPC( gch ) ? "Mob" : class_table[gch->class].who_name,
+		    capitalize( PERS( gch, ch ) ), gch->hit, gch->max_hit,
+		    gch->mana, gch->max_mana, gch->move, gch->max_move,
 		    gch->exp );
 	    }
 	}
@@ -1715,43 +1689,44 @@ void do_group( CHAR_DATA *ch, char *argument )
 
     if ( victim->master != ch && ch != victim )
     {
-	act_new("$N isn't following you.",ch,NULL,victim,TO_CHAR,POS_SLEEPING);
+	act_new( "$N isn't following you.", ch, NULL, victim, TO_CHAR,
+		 POS_SLEEPING );
 	return;
     }
-    
-    if (IS_AFFECTED(victim,AFF_CHARM))
+
+    if ( IS_AFFECTED( victim, AFF_CHARM ) )
     {
-        send_to_char("You can't remove charmed mobs from your group.\n\r",ch);
-        return;
+	send_to_char( "You can't remove charmed mobs from your group.\n\r",
+		      ch );
+	return;
     }
-    
-    if (IS_AFFECTED(ch,AFF_CHARM))
+
+    if ( IS_AFFECTED( ch, AFF_CHARM ) )
     {
-    	act_new("You like your master too much to leave $m!",
-	    ch,NULL,victim,TO_VICT,POS_SLEEPING);
-    	return;
+	act_new( "You like your master too much to leave $m!", ch, NULL, victim,
+		 TO_VICT, POS_SLEEPING );
+	return;
     }
 
     if ( is_same_group( victim, ch ) && ch != victim )
     {
 	victim->leader = NULL;
-	act_new("$n removes $N from $s group.",
-	    ch,NULL,victim,TO_NOTVICT,POS_RESTING);
-	act_new("$n removes you from $s group.",
-	    ch,NULL,victim,TO_VICT,POS_SLEEPING);
-	act_new("You remove $N from your group.",
-	    ch,NULL,victim,TO_CHAR,POS_SLEEPING);
+	act_new( "$n removes $N from $s group.", ch, NULL, victim, TO_NOTVICT,
+		 POS_RESTING );
+	act_new( "$n removes you from $s group.", ch, NULL, victim, TO_VICT,
+		 POS_SLEEPING );
+	act_new( "You remove $N from your group.", ch, NULL, victim, TO_CHAR,
+		 POS_SLEEPING );
 	return;
     }
 
     victim->leader = ch;
-    act_new("$N joins $n's group.",ch,NULL,victim,TO_NOTVICT,POS_RESTING);
-    act_new("You join $n's group.",ch,NULL,victim,TO_VICT,POS_SLEEPING);
-    act_new("$N joins your group.",ch,NULL,victim,TO_CHAR,POS_SLEEPING);
+    act_new( "$N joins $n's group.", ch, NULL, victim, TO_NOTVICT,
+	     POS_RESTING );
+    act_new( "You join $n's group.", ch, NULL, victim, TO_VICT, POS_SLEEPING );
+    act_new( "$N joins your group.", ch, NULL, victim, TO_CHAR, POS_SLEEPING );
     return;
 }
-
-
 
 /*
  * 'Split' originally by Gnort, God of Chaos.
@@ -1759,7 +1734,7 @@ void do_group( CHAR_DATA *ch, char *argument )
 void do_split( CHAR_DATA *ch, char *argument )
 {
     char buf[MAX_STRING_LENGTH];
-    char arg1[MAX_INPUT_LENGTH],arg2[MAX_INPUT_LENGTH];
+    char arg1[MAX_INPUT_LENGTH], arg2[MAX_INPUT_LENGTH];
     CHAR_DATA *gch;
     int members;
     int amount_gold = 0, amount_silver = 0;
@@ -1767,20 +1742,20 @@ void do_split( CHAR_DATA *ch, char *argument )
     int extra_gold, extra_silver;
 
     argument = one_argument( argument, arg1 );
-	       one_argument( argument, arg2 );
+    one_argument( argument, arg2 );
 
     if ( arg1[0] == '\0' )
     {
 	send_to_char( "Split how much?\n\r", ch );
 	return;
     }
-    
+
     amount_silver = atoi( arg1 );
 
-    if (arg2[0] != '\0')
-	amount_gold = atoi(arg2);
+    if ( arg2[0] != '\0' )
+	amount_gold = atoi( arg2 );
 
-    if ( amount_gold < 0 || amount_silver < 0)
+    if ( amount_gold < 0 || amount_silver < 0 )
     {
 	send_to_char( "Your group wouldn't like that.\n\r", ch );
 	return;
@@ -1792,16 +1767,16 @@ void do_split( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if ( ch->gold <  amount_gold || ch->silver < amount_silver)
+    if ( ch->gold < amount_gold || ch->silver < amount_silver )
     {
 	send_to_char( "You don't have that much to split.\n\r", ch );
 	return;
     }
-  
+
     members = 0;
     for ( gch = ch->in_room->people; gch != NULL; gch = gch->next_in_room )
     {
-	if ( is_same_group( gch, ch ) && !IS_AFFECTED(gch,AFF_CHARM))
+	if ( is_same_group( gch, ch ) && !IS_AFFECTED( gch, AFF_CHARM ) )
 	    members++;
     }
 
@@ -1810,12 +1785,12 @@ void do_split( CHAR_DATA *ch, char *argument )
 	send_to_char( "Just keep it all.\n\r", ch );
 	return;
     }
-	    
+
     share_silver = amount_silver / members;
     extra_silver = amount_silver % members;
 
-    share_gold   = amount_gold / members;
-    extra_gold   = amount_gold % members;
+    share_gold = amount_gold / members;
+    extra_gold = amount_gold % members;
 
     if ( share_gold == 0 && share_silver == 0 )
     {
@@ -1823,43 +1798,49 @@ void do_split( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    ch->silver	-= amount_silver;
-    ch->silver	+= share_silver + extra_silver;
-    ch->gold 	-= amount_gold;
-    ch->gold 	+= share_gold + extra_gold;
+    ch->silver -= amount_silver;
+    ch->silver += share_silver + extra_silver;
+    ch->gold -= amount_gold;
+    ch->gold += share_gold + extra_gold;
 
-    if (share_silver > 0)
+    if ( share_silver > 0 )
     {
-	printf_to_char( ch, "You split %d silver coins. Your share is %d silver.\n\r",
- 	    amount_silver,share_silver + extra_silver );
+	printf_to_char(
+	    ch, "You split %d silver coins. Your share is %d silver.\n\r",
+	    amount_silver, share_silver + extra_silver );
     }
 
-    if (share_gold > 0)
+    if ( share_gold > 0 )
     {
-	printf_to_char( ch, "You split %d gold coins. Your share is %d gold.\n\r",
-	     amount_gold,share_gold + extra_gold );
+	printf_to_char( ch,
+			"You split %d gold coins. Your share is %d gold.\n\r",
+			amount_gold, share_gold + extra_gold );
     }
 
-    if (share_gold == 0)
+    if ( share_gold == 0 )
     {
-	snprintf( buf, sizeof(buf),"$n splits %d silver coins. Your share is %d silver.",
-		amount_silver,share_silver);
+	snprintf( buf, sizeof( buf ),
+		  "$n splits %d silver coins. Your share is %d silver.",
+		  amount_silver, share_silver );
     }
-    else if (share_silver == 0)
+    else if ( share_silver == 0 )
     {
-	snprintf( buf, sizeof(buf),"$n splits %d gold coins. Your share is %d gold.",
-		amount_gold,share_gold);
+	snprintf( buf, sizeof( buf ),
+		  "$n splits %d gold coins. Your share is %d gold.",
+		  amount_gold, share_gold );
     }
     else
     {
-	snprintf( buf, sizeof(buf),
-"$n splits %d silver and %d gold coins, giving you %d silver and %d gold.\n\r",
-	 amount_silver,amount_gold,share_silver,share_gold);
+	snprintf(
+	    buf, sizeof( buf ),
+	    "$n splits %d silver and %d gold coins, giving you %d silver and %d gold.\n\r",
+	    amount_silver, amount_gold, share_silver, share_gold );
     }
 
     for ( gch = ch->in_room->people; gch != NULL; gch = gch->next_in_room )
     {
-	if ( gch != ch && is_same_group(gch,ch) && !IS_AFFECTED(gch,AFF_CHARM))
+	if ( gch != ch && is_same_group( gch, ch )
+	     && !IS_AFFECTED( gch, AFF_CHARM ) )
 	{
 	    act( buf, ch, NULL, gch, TO_VICT );
 	    gch->gold += share_gold;
@@ -1869,8 +1850,6 @@ void do_split( CHAR_DATA *ch, char *argument )
 
     return;
 }
-
-
 
 void do_gtell( CHAR_DATA *ch, char *argument )
 {
@@ -1891,14 +1870,12 @@ void do_gtell( CHAR_DATA *ch, char *argument )
     for ( gch = char_list; gch != NULL; gch = gch->next )
     {
 	if ( is_same_group( gch, ch ) )
-	    act_new("$n tells the group '$t'",
-		ch,argument,gch,TO_VICT,POS_SLEEPING);
+	    act_new( "$n tells the group '$t'", ch, argument, gch, TO_VICT,
+		     POS_SLEEPING );
     }
 
     return;
 }
-
-
 
 /*
  * It is very important that this be an equivalence relation:
@@ -1908,10 +1885,12 @@ void do_gtell( CHAR_DATA *ch, char *argument )
  */
 bool is_same_group( CHAR_DATA *ach, CHAR_DATA *bch )
 {
-    if ( ach == NULL || bch == NULL)
+    if ( ach == NULL || bch == NULL )
 	return false;
 
-    if ( ach->leader != NULL ) ach = ach->leader;
-    if ( bch->leader != NULL ) bch = bch->leader;
+    if ( ach->leader != NULL )
+	ach = ach->leader;
+    if ( bch->leader != NULL )
+	bch = bch->leader;
     return ach == bch;
 }

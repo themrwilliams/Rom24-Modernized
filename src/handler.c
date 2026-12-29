@@ -36,115 +36,113 @@
 /*
  * Local functions.
  */
-void	affect_modify	( CHAR_DATA *ch, AFFECT_DATA *paf, bool fAdd );
-
+void affect_modify( CHAR_DATA *ch, AFFECT_DATA *paf, bool fAdd );
 
 /* returns number of people on an object */
-int count_users(OBJ_DATA *obj)
+int count_users( OBJ_DATA *obj )
 {
     CHAR_DATA *fch;
     int count = 0;
 
-    if (obj->in_room == NULL)
+    if ( obj->in_room == NULL )
 	return 0;
 
-    for (fch = obj->in_room->people; fch != NULL; fch = fch->next_in_room)
-	if (fch->on == obj)
+    for ( fch = obj->in_room->people; fch != NULL; fch = fch->next_in_room )
+	if ( fch->on == obj )
 	    count++;
 
     return count;
 }
-     
+
 /* returns race number */
-int race_lookup (const char *name)
+int race_lookup( const char *name )
 {
-   int race;
+    int race;
 
-   for ( race = 0; race_table[race].name != NULL; race++)
-   {
-	if (LOWER(name[0]) == LOWER(race_table[race].name[0])
-	&&  !str_prefix( name,race_table[race].name))
+    for ( race = 0; race_table[race].name != NULL; race++ )
+    {
+	if ( LOWER( name[0] ) == LOWER( race_table[race].name[0] )
+	     && !str_prefix( name, race_table[race].name ) )
 	    return race;
-   }
+    }
 
-   return 0;
-} 
+    return 0;
+}
 
-int liq_lookup (const char *name)
+int liq_lookup( const char *name )
 {
     int liq;
 
-    for ( liq = 0; liq_table[liq].liq_name != NULL; liq++)
+    for ( liq = 0; liq_table[liq].liq_name != NULL; liq++ )
     {
-	if (LOWER(name[0]) == LOWER(liq_table[liq].liq_name[0])
-	&& !str_prefix(name,liq_table[liq].liq_name))
+	if ( LOWER( name[0] ) == LOWER( liq_table[liq].liq_name[0] )
+	     && !str_prefix( name, liq_table[liq].liq_name ) )
 	    return liq;
     }
 
     return -1;
 }
 
-int weapon_lookup (const char *name)
+int weapon_lookup( const char *name )
 {
     int type;
 
-    for (type = 0; weapon_table[type].name != NULL; type++)
+    for ( type = 0; weapon_table[type].name != NULL; type++ )
     {
-	if (LOWER(name[0]) == LOWER(weapon_table[type].name[0])
-	&&  !str_prefix(name,weapon_table[type].name))
+	if ( LOWER( name[0] ) == LOWER( weapon_table[type].name[0] )
+	     && !str_prefix( name, weapon_table[type].name ) )
 	    return type;
     }
- 
+
     return -1;
 }
 
-int weapon_type (const char *name)
+int weapon_type( const char *name )
 {
     int type;
- 
-    for (type = 0; weapon_table[type].name != NULL; type++)
+
+    for ( type = 0; weapon_table[type].name != NULL; type++ )
     {
-        if (LOWER(name[0]) == LOWER(weapon_table[type].name[0])
-        &&  !str_prefix(name,weapon_table[type].name))
-            return weapon_table[type].type;
+	if ( LOWER( name[0] ) == LOWER( weapon_table[type].name[0] )
+	     && !str_prefix( name, weapon_table[type].name ) )
+	    return weapon_table[type].type;
     }
- 
+
     return WEAPON_EXOTIC;
 }
 
-
-int item_lookup(const char *name)
+int item_lookup( const char *name )
 {
     int type;
 
-    for (type = 0; item_table[type].name != NULL; type++)
+    for ( type = 0; item_table[type].name != NULL; type++ )
     {
-        if (LOWER(name[0]) == LOWER(item_table[type].name[0])
-        &&  !str_prefix(name,item_table[type].name))
-            return item_table[type].type;
+	if ( LOWER( name[0] ) == LOWER( item_table[type].name[0] )
+	     && !str_prefix( name, item_table[type].name ) )
+	    return item_table[type].type;
     }
- 
+
     return -1;
 }
 
-char *item_name(int item_type)
+char *item_name( int item_type )
 {
     int type;
 
-    for (type = 0; item_table[type].name != NULL; type++)
-	if (item_type == item_table[type].type)
+    for ( type = 0; item_table[type].name != NULL; type++ )
+	if ( item_type == item_table[type].type )
 	    return item_table[type].name;
     return "none";
 }
 
-int attack_lookup  (const char *name)
+int attack_lookup( const char *name )
 {
     int att;
 
-    for ( att = 0; attack_table[att].name != NULL; att++)
+    for ( att = 0; attack_table[att].name != NULL; att++ )
     {
-	if (LOWER(name[0]) == LOWER(attack_table[att].name[0])
-	&&  !str_prefix(name,attack_table[att].name))
+	if ( LOWER( name[0] ) == LOWER( attack_table[att].name[0] )
+	     && !str_prefix( name, attack_table[att].name ) )
 	    return att;
     }
 
@@ -152,14 +150,14 @@ int attack_lookup  (const char *name)
 }
 
 /* returns a flag for wiznet */
-long wiznet_lookup (const char *name)
+long wiznet_lookup( const char *name )
 {
     int flag;
 
-    for (flag = 0; wiznet_table[flag].name != NULL; flag++)
+    for ( flag = 0; wiznet_table[flag].name != NULL; flag++ )
     {
-	if (LOWER(name[0]) == LOWER(wiznet_table[flag].name[0])
-	&& !str_prefix(name,wiznet_table[flag].name))
+	if ( LOWER( name[0] ) == LOWER( wiznet_table[flag].name[0] )
+	     && !str_prefix( name, wiznet_table[flag].name ) )
 	    return flag;
     }
 
@@ -167,25 +165,25 @@ long wiznet_lookup (const char *name)
 }
 
 /* returns class number */
-int class_lookup (const char *name)
+int class_lookup( const char *name )
 {
-   int class;
- 
-   for ( class = 0; class < MAX_CLASS; class++)
-   {
-        if (LOWER(name[0]) == LOWER(class_table[class].name[0])
-        &&  !str_prefix( name,class_table[class].name))
-            return class;
-   }
- 
-   return -1;
+    int class;
+
+    for ( class = 0; class < MAX_CLASS; class++ )
+    {
+	if ( LOWER( name[0] ) == LOWER( class_table[class].name[0] )
+	     && !str_prefix( name, class_table[class].name ) )
+	    return class;
+    }
+
+    return -1;
 }
 
 /* for immunity, vulnerabiltiy, and resistant
    the 'globals' (magic and weapons) may be overriden
    three other cases -- wood, silver, and iron -- are checked in fight.c */
 
-int check_immune(CHAR_DATA *ch, int dam_type)
+int check_immune( CHAR_DATA *ch, int dam_type )
 {
     int immune, def;
     int bit;
@@ -193,104 +191,103 @@ int check_immune(CHAR_DATA *ch, int dam_type)
     immune = -1;
     def = IS_NORMAL;
 
-    if (dam_type == DAM_NONE)
+    if ( dam_type == DAM_NONE )
 	return immune;
 
-    if (dam_type <= 3)
+    if ( dam_type <= 3 )
     {
-	if (IS_SET(ch->imm_flags,IMM_WEAPON))
+	if ( IS_SET( ch->imm_flags, IMM_WEAPON ) )
 	    def = IS_IMMUNE;
-	else if (IS_SET(ch->res_flags,RES_WEAPON))
+	else if ( IS_SET( ch->res_flags, RES_WEAPON ) )
 	    def = IS_RESISTANT;
-	else if (IS_SET(ch->vuln_flags,VULN_WEAPON))
+	else if ( IS_SET( ch->vuln_flags, VULN_WEAPON ) )
 	    def = IS_VULNERABLE;
     }
     else /* magical attack */
-    {	
-	if (IS_SET(ch->imm_flags,IMM_MAGIC))
+    {
+	if ( IS_SET( ch->imm_flags, IMM_MAGIC ) )
 	    def = IS_IMMUNE;
-	else if (IS_SET(ch->res_flags,RES_MAGIC))
+	else if ( IS_SET( ch->res_flags, RES_MAGIC ) )
 	    def = IS_RESISTANT;
-	else if (IS_SET(ch->vuln_flags,VULN_MAGIC))
+	else if ( IS_SET( ch->vuln_flags, VULN_MAGIC ) )
 	    def = IS_VULNERABLE;
     }
 
     /* set bits to check -- VULN etc. must ALL be the same or this will fail */
-    switch (dam_type)
+    switch ( dam_type )
     {
-	case(DAM_BASH):		bit = IMM_BASH;		break;
-	case(DAM_PIERCE):	bit = IMM_PIERCE;	break;
-	case(DAM_SLASH):	bit = IMM_SLASH;	break;
-	case(DAM_FIRE):		bit = IMM_FIRE;		break;
-	case(DAM_COLD):		bit = IMM_COLD;		break;
-	case(DAM_LIGHTNING):	bit = IMM_LIGHTNING;	break;
-	case(DAM_ACID):		bit = IMM_ACID;		break;
-	case(DAM_POISON):	bit = IMM_POISON;	break;
-	case(DAM_NEGATIVE):	bit = IMM_NEGATIVE;	break;
-	case(DAM_HOLY):		bit = IMM_HOLY;		break;
-	case(DAM_ENERGY):	bit = IMM_ENERGY;	break;
-	case(DAM_MENTAL):	bit = IMM_MENTAL;	break;
-	case(DAM_DISEASE):	bit = IMM_DISEASE;	break;
-	case(DAM_DROWNING):	bit = IMM_DROWNING;	break;
-	case(DAM_LIGHT):	bit = IMM_LIGHT;	break;
-	case(DAM_CHARM):	bit = IMM_CHARM;	break;
-	case(DAM_SOUND):	bit = IMM_SOUND;	break;
-	default:		return def;
+    case ( DAM_BASH ):	    bit = IMM_BASH; break;
+    case ( DAM_PIERCE ):    bit = IMM_PIERCE; break;
+    case ( DAM_SLASH ):	    bit = IMM_SLASH; break;
+    case ( DAM_FIRE ):	    bit = IMM_FIRE; break;
+    case ( DAM_COLD ):	    bit = IMM_COLD; break;
+    case ( DAM_LIGHTNING ): bit = IMM_LIGHTNING; break;
+    case ( DAM_ACID ):	    bit = IMM_ACID; break;
+    case ( DAM_POISON ):    bit = IMM_POISON; break;
+    case ( DAM_NEGATIVE ):  bit = IMM_NEGATIVE; break;
+    case ( DAM_HOLY ):	    bit = IMM_HOLY; break;
+    case ( DAM_ENERGY ):    bit = IMM_ENERGY; break;
+    case ( DAM_MENTAL ):    bit = IMM_MENTAL; break;
+    case ( DAM_DISEASE ):   bit = IMM_DISEASE; break;
+    case ( DAM_DROWNING ):  bit = IMM_DROWNING; break;
+    case ( DAM_LIGHT ):	    bit = IMM_LIGHT; break;
+    case ( DAM_CHARM ):	    bit = IMM_CHARM; break;
+    case ( DAM_SOUND ):	    bit = IMM_SOUND; break;
+    default:		    return def;
     }
 
-    if (IS_SET(ch->imm_flags,bit))
+    if ( IS_SET( ch->imm_flags, bit ) )
 	immune = IS_IMMUNE;
-    else if (IS_SET(ch->res_flags,bit) && immune != IS_IMMUNE)
+    else if ( IS_SET( ch->res_flags, bit ) && immune != IS_IMMUNE )
 	immune = IS_RESISTANT;
-    else if (IS_SET(ch->vuln_flags,bit))
+    else if ( IS_SET( ch->vuln_flags, bit ) )
     {
-	if (immune == IS_IMMUNE)
+	if ( immune == IS_IMMUNE )
 	    immune = IS_RESISTANT;
-	else if (immune == IS_RESISTANT)
+	else if ( immune == IS_RESISTANT )
 	    immune = IS_NORMAL;
 	else
 	    immune = IS_VULNERABLE;
     }
 
-    if (immune == -1)
+    if ( immune == -1 )
 	return def;
     else
-      	return immune;
+	return immune;
 }
 
-bool is_clan(CHAR_DATA *ch)
+bool is_clan( CHAR_DATA *ch )
 {
     return ch->clan != 0;
 }
 
-bool is_same_clan(CHAR_DATA *ch, CHAR_DATA *victim)
+bool is_same_clan( CHAR_DATA *ch, CHAR_DATA *victim )
 {
-    if (clan_table[ch->clan].independent)
+    if ( clan_table[ch->clan].independent )
 	return false;
-    else 
-	return (ch->clan == victim->clan);
+    else
+	return ( ch->clan == victim->clan );
 }
 
- 
 /* for returning skill information */
-int get_skill(CHAR_DATA *ch, int sn)
+int get_skill( CHAR_DATA *ch, int sn )
 {
     int skill;
 
-    if (sn == -1) /* shorthand for level based skills */
+    if ( sn == -1 ) /* shorthand for level based skills */
     {
 	skill = ch->level * 5 / 2;
     }
 
-    else if (sn < -1 || sn > MAX_SKILL)
+    else if ( sn < -1 || sn > MAX_SKILL )
     {
-	bug("Bad sn %d in get_skill.",sn);
+	bug( "Bad sn %d in get_skill.", sn );
 	skill = 0;
     }
 
-    else if (!IS_NPC(ch))
+    else if ( !IS_NPC( ch ) )
     {
-	if (ch->level < skill_table[sn].skill_level[ch->class])
+	if ( ch->level < skill_table[sn].skill_level[ch->class] )
 	    skill = 0;
 	else
 	    skill = ch->pcdata->learned[sn];
@@ -299,331 +296,322 @@ int get_skill(CHAR_DATA *ch, int sn)
     else /* mobiles */
     {
 
-
-        if (skill_table[sn].spell_fun != spell_null)
+	if ( skill_table[sn].spell_fun != spell_null )
 	    skill = 40 + 2 * ch->level;
 
-	else if (sn == gsn_sneak || sn == gsn_hide)
+	else if ( sn == gsn_sneak || sn == gsn_hide )
 	    skill = ch->level * 2 + 20;
 
-        else if ((sn == gsn_dodge && IS_SET(ch->off_flags,OFF_DODGE))
- 	||       (sn == gsn_parry && IS_SET(ch->off_flags,OFF_PARRY)))
+	else if ( ( sn == gsn_dodge && IS_SET( ch->off_flags, OFF_DODGE ) )
+		  || ( sn == gsn_parry && IS_SET( ch->off_flags, OFF_PARRY ) ) )
 	    skill = ch->level * 2;
 
- 	else if (sn == gsn_shield_block)
+	else if ( sn == gsn_shield_block )
 	    skill = 10 + 2 * ch->level;
 
-	else if (sn == gsn_second_attack 
-	&& (IS_SET(ch->act,ACT_WARRIOR) || IS_SET(ch->act,ACT_THIEF)))
+	else if ( sn == gsn_second_attack
+		  && ( IS_SET( ch->act, ACT_WARRIOR )
+		       || IS_SET( ch->act, ACT_THIEF ) ) )
 	    skill = 10 + 3 * ch->level;
 
-	else if (sn == gsn_third_attack && IS_SET(ch->act,ACT_WARRIOR))
+	else if ( sn == gsn_third_attack && IS_SET( ch->act, ACT_WARRIOR ) )
 	    skill = 4 * ch->level - 40;
 
-	else if (sn == gsn_hand_to_hand)
+	else if ( sn == gsn_hand_to_hand )
 	    skill = 40 + 2 * ch->level;
 
- 	else if (sn == gsn_trip && IS_SET(ch->off_flags,OFF_TRIP))
+	else if ( sn == gsn_trip && IS_SET( ch->off_flags, OFF_TRIP ) )
 	    skill = 10 + 3 * ch->level;
 
- 	else if (sn == gsn_bash && IS_SET(ch->off_flags,OFF_BASH))
+	else if ( sn == gsn_bash && IS_SET( ch->off_flags, OFF_BASH ) )
 	    skill = 10 + 3 * ch->level;
 
-	else if (sn == gsn_disarm 
-	     &&  (IS_SET(ch->off_flags,OFF_DISARM) 
-	     ||   IS_SET(ch->act,ACT_WARRIOR)
-	     ||	  IS_SET(ch->act,ACT_THIEF)))
+	else if ( sn == gsn_disarm
+		  && ( IS_SET( ch->off_flags, OFF_DISARM )
+		       || IS_SET( ch->act, ACT_WARRIOR )
+		       || IS_SET( ch->act, ACT_THIEF ) ) )
 	    skill = 20 + 3 * ch->level;
 
-	else if (sn == gsn_berserk && IS_SET(ch->off_flags,OFF_BERSERK))
+	else if ( sn == gsn_berserk && IS_SET( ch->off_flags, OFF_BERSERK ) )
 	    skill = 3 * ch->level;
 
-	else if (sn == gsn_kick)
+	else if ( sn == gsn_kick )
 	    skill = 10 + 3 * ch->level;
 
-	else if (sn == gsn_backstab && IS_SET(ch->act,ACT_THIEF))
+	else if ( sn == gsn_backstab && IS_SET( ch->act, ACT_THIEF ) )
 	    skill = 20 + 2 * ch->level;
 
-  	else if (sn == gsn_rescue)
-	    skill = 40 + ch->level; 
-
-	else if (sn == gsn_recall)
+	else if ( sn == gsn_rescue )
 	    skill = 40 + ch->level;
 
-	else if (sn == gsn_sword
-	||  sn == gsn_dagger
-	||  sn == gsn_spear
-	||  sn == gsn_mace
-	||  sn == gsn_axe
-	||  sn == gsn_flail
-	||  sn == gsn_whip
-	||  sn == gsn_polearm)
+	else if ( sn == gsn_recall )
+	    skill = 40 + ch->level;
+
+	else if ( sn == gsn_sword || sn == gsn_dagger || sn == gsn_spear
+		  || sn == gsn_mace || sn == gsn_axe || sn == gsn_flail
+		  || sn == gsn_whip || sn == gsn_polearm )
 	    skill = 40 + 5 * ch->level / 2;
 
-	else 
-	   skill = 0;
+	else
+	    skill = 0;
     }
 
-    if (ch->daze > 0)
+    if ( ch->daze > 0 )
     {
-	if (sn != -1 && skill_table[sn].spell_fun != spell_null)
+	if ( sn != -1 && skill_table[sn].spell_fun != spell_null )
 	    skill /= 2;
 	else
 	    skill = 2 * skill / 3;
     }
 
-    if ( !IS_NPC(ch) && ch->pcdata->condition[COND_DRUNK]  > 10 )
+    if ( !IS_NPC( ch ) && ch->pcdata->condition[COND_DRUNK] > 10 )
 	skill = 9 * skill / 10;
 
-    return URANGE(0,skill,100);
+    return URANGE( 0, skill, 100 );
 }
 
 /* for returning weapon information */
-int get_weapon_sn(CHAR_DATA *ch)
+int get_weapon_sn( CHAR_DATA *ch )
 {
     OBJ_DATA *wield;
     int sn;
 
     wield = get_eq_char( ch, WEAR_WIELD );
-    if (wield == NULL || wield->item_type != ITEM_WEAPON)
-        sn = gsn_hand_to_hand;
-    else switch (wield->value[0])
-    {
-        default :               sn = -1;                break;
-        case(WEAPON_SWORD):     sn = gsn_sword;         break;
-        case(WEAPON_DAGGER):    sn = gsn_dagger;        break;
-        case(WEAPON_SPEAR):     sn = gsn_spear;         break;
-        case(WEAPON_MACE):      sn = gsn_mace;          break;
-        case(WEAPON_AXE):       sn = gsn_axe;           break;
-        case(WEAPON_FLAIL):     sn = gsn_flail;         break;
-        case(WEAPON_WHIP):      sn = gsn_whip;          break;
-        case(WEAPON_POLEARM):   sn = gsn_polearm;       break;
-   }
-   return sn;
+    if ( wield == NULL || wield->item_type != ITEM_WEAPON )
+	sn = gsn_hand_to_hand;
+    else
+	switch ( wield->value[0] )
+	{
+	default:		 sn = -1; break;
+	case ( WEAPON_SWORD ):	 sn = gsn_sword; break;
+	case ( WEAPON_DAGGER ):	 sn = gsn_dagger; break;
+	case ( WEAPON_SPEAR ):	 sn = gsn_spear; break;
+	case ( WEAPON_MACE ):	 sn = gsn_mace; break;
+	case ( WEAPON_AXE ):	 sn = gsn_axe; break;
+	case ( WEAPON_FLAIL ):	 sn = gsn_flail; break;
+	case ( WEAPON_WHIP ):	 sn = gsn_whip; break;
+	case ( WEAPON_POLEARM ): sn = gsn_polearm; break;
+	}
+    return sn;
 }
 
-int get_weapon_skill(CHAR_DATA *ch, int sn)
+int get_weapon_skill( CHAR_DATA *ch, int sn )
 {
-     int skill;
+    int skill;
 
-     /* -1 is exotic */
-    if (IS_NPC(ch))
+    /* -1 is exotic */
+    if ( IS_NPC( ch ) )
     {
-	if (sn == -1)
+	if ( sn == -1 )
 	    skill = 3 * ch->level;
-	else if (sn == gsn_hand_to_hand)
+	else if ( sn == gsn_hand_to_hand )
 	    skill = 40 + 2 * ch->level;
-	else 
+	else
 	    skill = 40 + 5 * ch->level / 2;
     }
-    
+
     else
     {
-	if (sn == -1)
+	if ( sn == -1 )
 	    skill = 3 * ch->level;
 	else
 	    skill = ch->pcdata->learned[sn];
     }
 
-    return URANGE(0,skill,100);
-} 
-
+    return URANGE( 0, skill, 100 );
+}
 
 /* used to de-screw characters */
-void reset_char(CHAR_DATA *ch)
+void reset_char( CHAR_DATA *ch )
 {
-     int loc,mod,stat;
-     OBJ_DATA *obj;
-     AFFECT_DATA *af;
-     int i;
+    int loc, mod, stat;
+    OBJ_DATA *obj;
+    AFFECT_DATA *af;
+    int i;
 
-     if (IS_NPC(ch))
+    if ( IS_NPC( ch ) )
 	return;
 
-    if (ch->pcdata->perm_hit == 0 
-    ||	ch->pcdata->perm_mana == 0
-    ||  ch->pcdata->perm_move == 0
-    ||	ch->pcdata->last_level == 0)
+    if ( ch->pcdata->perm_hit == 0 || ch->pcdata->perm_mana == 0
+	 || ch->pcdata->perm_move == 0 || ch->pcdata->last_level == 0 )
     {
-    /* do a FULL reset */
-	for (loc = 0; loc < MAX_WEAR; loc++)
+	/* do a FULL reset */
+	for ( loc = 0; loc < MAX_WEAR; loc++ )
 	{
-	    obj = get_eq_char(ch,loc);
-	    if (obj == NULL)
+	    obj = get_eq_char( ch, loc );
+	    if ( obj == NULL )
 		continue;
-	    if (!obj->enchanted)
-	    for ( af = obj->pIndexData->affected; af != NULL; af = af->next )
+	    if ( !obj->enchanted )
+		for ( af = obj->pIndexData->affected; af != NULL;
+		      af = af->next )
+		{
+		    mod = af->modifier;
+		    switch ( af->location )
+		    {
+		    case APPLY_SEX:
+			ch->sex -= mod;
+			if ( ch->sex < 0 || ch->sex > 2 )
+			    ch->sex = IS_NPC( ch ) ? 0 : ch->pcdata->true_sex;
+			break;
+		    case APPLY_MANA: ch->max_mana -= mod; break;
+		    case APPLY_HIT:  ch->max_hit -= mod; break;
+		    case APPLY_MOVE: ch->max_move -= mod; break;
+		    }
+		}
+
+	    for ( af = obj->affected; af != NULL; af = af->next )
 	    {
 		mod = af->modifier;
-		switch(af->location)
+		switch ( af->location )
 		{
-		    case APPLY_SEX:	ch->sex		-= mod;
-					if (ch->sex < 0 || ch->sex >2)
-					    ch->sex = IS_NPC(ch) ?
-						0 :
-						ch->pcdata->true_sex;
-									break;
-		    case APPLY_MANA:	ch->max_mana	-= mod;		break;
-		    case APPLY_HIT:	ch->max_hit	-= mod;		break;
-		    case APPLY_MOVE:	ch->max_move	-= mod;		break;
+		case APPLY_SEX:	 ch->sex -= mod; break;
+		case APPLY_MANA: ch->max_mana -= mod; break;
+		case APPLY_HIT:	 ch->max_hit -= mod; break;
+		case APPLY_MOVE: ch->max_move -= mod; break;
 		}
 	    }
-
-            for ( af = obj->affected; af != NULL; af = af->next )
-            {
-                mod = af->modifier;
-                switch(af->location)
-                {
-                    case APPLY_SEX:     ch->sex         -= mod;         break;
-                    case APPLY_MANA:    ch->max_mana    -= mod;         break;
-                    case APPLY_HIT:     ch->max_hit     -= mod;         break;
-                    case APPLY_MOVE:    ch->max_move    -= mod;         break;
-                }
-            }
 	}
 	/* now reset the permanent stats */
-	ch->pcdata->perm_hit 	= ch->max_hit;
-	ch->pcdata->perm_mana 	= ch->max_mana;
-	ch->pcdata->perm_move	= ch->max_move;
-	ch->pcdata->last_level	= ch->played/3600;
-	if (ch->pcdata->true_sex < 0 || ch->pcdata->true_sex > 2)
+	ch->pcdata->perm_hit = ch->max_hit;
+	ch->pcdata->perm_mana = ch->max_mana;
+	ch->pcdata->perm_move = ch->max_move;
+	ch->pcdata->last_level = ch->played / 3600;
+	if ( ch->pcdata->true_sex < 0 || ch->pcdata->true_sex > 2 )
 	{
-		if (ch->sex > 0 && ch->sex < 3)
-	    	    ch->pcdata->true_sex	= ch->sex;
-		else
-		    ch->pcdata->true_sex 	= 0;
+	    if ( ch->sex > 0 && ch->sex < 3 )
+		ch->pcdata->true_sex = ch->sex;
+	    else
+		ch->pcdata->true_sex = 0;
 	}
-
     }
 
     /* now restore the character to his/her true condition */
-    for (stat = 0; stat < MAX_STATS; stat++)
+    for ( stat = 0; stat < MAX_STATS; stat++ )
 	ch->mod_stat[stat] = 0;
 
-    if (ch->pcdata->true_sex < 0 || ch->pcdata->true_sex > 2)
-	ch->pcdata->true_sex = 0; 
-    ch->sex		= ch->pcdata->true_sex;
-    ch->max_hit 	= ch->pcdata->perm_hit;
-    ch->max_mana	= ch->pcdata->perm_mana;
-    ch->max_move	= ch->pcdata->perm_move;
-   
-    for (i = 0; i < 4; i++)
-    	ch->armor[i]	= 100;
+    if ( ch->pcdata->true_sex < 0 || ch->pcdata->true_sex > 2 )
+	ch->pcdata->true_sex = 0;
+    ch->sex = ch->pcdata->true_sex;
+    ch->max_hit = ch->pcdata->perm_hit;
+    ch->max_mana = ch->pcdata->perm_mana;
+    ch->max_move = ch->pcdata->perm_move;
 
-    ch->hitroll		= 0;
-    ch->damroll		= 0;
-    ch->saving_throw	= 0;
+    for ( i = 0; i < 4; i++ )
+	ch->armor[i] = 100;
+
+    ch->hitroll = 0;
+    ch->damroll = 0;
+    ch->saving_throw = 0;
 
     /* now start adding back the effects */
-    for (loc = 0; loc < MAX_WEAR; loc++)
+    for ( loc = 0; loc < MAX_WEAR; loc++ )
     {
-        obj = get_eq_char(ch,loc);
-        if (obj == NULL)
-            continue;
-	for (i = 0; i < 4; i++)
+	obj = get_eq_char( ch, loc );
+	if ( obj == NULL )
+	    continue;
+	for ( i = 0; i < 4; i++ )
 	    ch->armor[i] -= apply_ac( obj, loc, i );
 
-        if (!obj->enchanted)
-	for ( af = obj->pIndexData->affected; af != NULL; af = af->next )
-        {
-            mod = af->modifier;
-            switch(af->location)
-            {
-		case APPLY_STR:		ch->mod_stat[STAT_STR]	+= mod;	break;
-		case APPLY_DEX:		ch->mod_stat[STAT_DEX]	+= mod; break;
-		case APPLY_INT:		ch->mod_stat[STAT_INT]	+= mod; break;
-		case APPLY_WIS:		ch->mod_stat[STAT_WIS]	+= mod; break;
-		case APPLY_CON:		ch->mod_stat[STAT_CON]	+= mod; break;
+	if ( !obj->enchanted )
+	    for ( af = obj->pIndexData->affected; af != NULL; af = af->next )
+	    {
+		mod = af->modifier;
+		switch ( af->location )
+		{
+		case APPLY_STR: ch->mod_stat[STAT_STR] += mod; break;
+		case APPLY_DEX: ch->mod_stat[STAT_DEX] += mod; break;
+		case APPLY_INT: ch->mod_stat[STAT_INT] += mod; break;
+		case APPLY_WIS: ch->mod_stat[STAT_WIS] += mod; break;
+		case APPLY_CON: ch->mod_stat[STAT_CON] += mod; break;
 
-		case APPLY_SEX:		ch->sex			+= mod; break;
-		case APPLY_MANA:	ch->max_mana		+= mod; break;
-		case APPLY_HIT:		ch->max_hit		+= mod; break;
-		case APPLY_MOVE:	ch->max_move		+= mod; break;
+		case APPLY_SEX:	 ch->sex += mod; break;
+		case APPLY_MANA: ch->max_mana += mod; break;
+		case APPLY_HIT:	 ch->max_hit += mod; break;
+		case APPLY_MOVE: ch->max_move += mod; break;
 
-		case APPLY_AC:		
-		    for (i = 0; i < 4; i ++)
-			ch->armor[i] += mod; 
+		case APPLY_AC:
+		    for ( i = 0; i < 4; i++ )
+			ch->armor[i] += mod;
 		    break;
-		case APPLY_HITROLL:	ch->hitroll		+= mod; break;
-		case APPLY_DAMROLL:	ch->damroll		+= mod; break;
-	
-		case APPLY_SAVES:		ch->saving_throw += mod; break;
-		case APPLY_SAVING_ROD: 		ch->saving_throw += mod; break;
-		case APPLY_SAVING_PETRI:	ch->saving_throw += mod; break;
-		case APPLY_SAVING_BREATH: 	ch->saving_throw += mod; break;
-		case APPLY_SAVING_SPELL:	ch->saving_throw += mod; break;
+		case APPLY_HITROLL: ch->hitroll += mod; break;
+		case APPLY_DAMROLL: ch->damroll += mod; break;
+
+		case APPLY_SAVES:	  ch->saving_throw += mod; break;
+		case APPLY_SAVING_ROD:	  ch->saving_throw += mod; break;
+		case APPLY_SAVING_PETRI:  ch->saving_throw += mod; break;
+		case APPLY_SAVING_BREATH: ch->saving_throw += mod; break;
+		case APPLY_SAVING_SPELL:  ch->saving_throw += mod; break;
+		}
 	    }
-        }
- 
-        for ( af = obj->affected; af != NULL; af = af->next )
-        {
-            mod = af->modifier;
-            switch(af->location)
-            {
-                case APPLY_STR:         ch->mod_stat[STAT_STR]  += mod; break;
-                case APPLY_DEX:         ch->mod_stat[STAT_DEX]  += mod; break;
-                case APPLY_INT:         ch->mod_stat[STAT_INT]  += mod; break;
-                case APPLY_WIS:         ch->mod_stat[STAT_WIS]  += mod; break;
-                case APPLY_CON:         ch->mod_stat[STAT_CON]  += mod; break;
- 
-                case APPLY_SEX:         ch->sex                 += mod; break;
-                case APPLY_MANA:        ch->max_mana            += mod; break;
-                case APPLY_HIT:         ch->max_hit             += mod; break;
-                case APPLY_MOVE:        ch->max_move            += mod; break;
- 
-                case APPLY_AC:
-                    for (i = 0; i < 4; i ++)
-                        ch->armor[i] += mod;
-                    break;
-		case APPLY_HITROLL:     ch->hitroll             += mod; break;
-                case APPLY_DAMROLL:     ch->damroll             += mod; break;
- 
-                case APPLY_SAVES:         ch->saving_throw += mod; break;
-                case APPLY_SAVING_ROD:          ch->saving_throw += mod; break;
-                case APPLY_SAVING_PETRI:        ch->saving_throw += mod; break;
-                case APPLY_SAVING_BREATH:       ch->saving_throw += mod; break;
-                case APPLY_SAVING_SPELL:        ch->saving_throw += mod; break;
-            }
+
+	for ( af = obj->affected; af != NULL; af = af->next )
+	{
+	    mod = af->modifier;
+	    switch ( af->location )
+	    {
+	    case APPLY_STR: ch->mod_stat[STAT_STR] += mod; break;
+	    case APPLY_DEX: ch->mod_stat[STAT_DEX] += mod; break;
+	    case APPLY_INT: ch->mod_stat[STAT_INT] += mod; break;
+	    case APPLY_WIS: ch->mod_stat[STAT_WIS] += mod; break;
+	    case APPLY_CON: ch->mod_stat[STAT_CON] += mod; break;
+
+	    case APPLY_SEX:  ch->sex += mod; break;
+	    case APPLY_MANA: ch->max_mana += mod; break;
+	    case APPLY_HIT:  ch->max_hit += mod; break;
+	    case APPLY_MOVE: ch->max_move += mod; break;
+
+	    case APPLY_AC:
+		for ( i = 0; i < 4; i++ )
+		    ch->armor[i] += mod;
+		break;
+	    case APPLY_HITROLL: ch->hitroll += mod; break;
+	    case APPLY_DAMROLL: ch->damroll += mod; break;
+
+	    case APPLY_SAVES:	      ch->saving_throw += mod; break;
+	    case APPLY_SAVING_ROD:    ch->saving_throw += mod; break;
+	    case APPLY_SAVING_PETRI:  ch->saving_throw += mod; break;
+	    case APPLY_SAVING_BREATH: ch->saving_throw += mod; break;
+	    case APPLY_SAVING_SPELL:  ch->saving_throw += mod; break;
+	    }
 	}
     }
-  
+
     /* now add back spell effects */
-    for (af = ch->affected; af != NULL; af = af->next)
+    for ( af = ch->affected; af != NULL; af = af->next )
     {
-        mod = af->modifier;
-        switch(af->location)
-        {
-                case APPLY_STR:         ch->mod_stat[STAT_STR]  += mod; break;
-                case APPLY_DEX:         ch->mod_stat[STAT_DEX]  += mod; break;
-                case APPLY_INT:         ch->mod_stat[STAT_INT]  += mod; break;
-                case APPLY_WIS:         ch->mod_stat[STAT_WIS]  += mod; break;
-                case APPLY_CON:         ch->mod_stat[STAT_CON]  += mod; break;
- 
-                case APPLY_SEX:         ch->sex                 += mod; break;
-                case APPLY_MANA:        ch->max_mana            += mod; break;
-                case APPLY_HIT:         ch->max_hit             += mod; break;
-                case APPLY_MOVE:        ch->max_move            += mod; break;
- 
-                case APPLY_AC:
-                    for (i = 0; i < 4; i ++)
-                        ch->armor[i] += mod;
-                    break;
-                case APPLY_HITROLL:     ch->hitroll             += mod; break;
-                case APPLY_DAMROLL:     ch->damroll             += mod; break;
- 
-                case APPLY_SAVES:         ch->saving_throw += mod; break;
-                case APPLY_SAVING_ROD:          ch->saving_throw += mod; break;
-                case APPLY_SAVING_PETRI:        ch->saving_throw += mod; break;
-                case APPLY_SAVING_BREATH:       ch->saving_throw += mod; break;
-                case APPLY_SAVING_SPELL:        ch->saving_throw += mod; break;
-        } 
+	mod = af->modifier;
+	switch ( af->location )
+	{
+	case APPLY_STR: ch->mod_stat[STAT_STR] += mod; break;
+	case APPLY_DEX: ch->mod_stat[STAT_DEX] += mod; break;
+	case APPLY_INT: ch->mod_stat[STAT_INT] += mod; break;
+	case APPLY_WIS: ch->mod_stat[STAT_WIS] += mod; break;
+	case APPLY_CON: ch->mod_stat[STAT_CON] += mod; break;
+
+	case APPLY_SEX:	 ch->sex += mod; break;
+	case APPLY_MANA: ch->max_mana += mod; break;
+	case APPLY_HIT:	 ch->max_hit += mod; break;
+	case APPLY_MOVE: ch->max_move += mod; break;
+
+	case APPLY_AC:
+	    for ( i = 0; i < 4; i++ )
+		ch->armor[i] += mod;
+	    break;
+	case APPLY_HITROLL: ch->hitroll += mod; break;
+	case APPLY_DAMROLL: ch->damroll += mod; break;
+
+	case APPLY_SAVES:	  ch->saving_throw += mod; break;
+	case APPLY_SAVING_ROD:	  ch->saving_throw += mod; break;
+	case APPLY_SAVING_PETRI:  ch->saving_throw += mod; break;
+	case APPLY_SAVING_BREATH: ch->saving_throw += mod; break;
+	case APPLY_SAVING_SPELL:  ch->saving_throw += mod; break;
+	}
     }
 
     /* make sure sex is RIGHT!!!! */
-    if (ch->sex < 0 || ch->sex > 2)
+    if ( ch->sex < 0 || ch->sex > 2 )
 	ch->sex = ch->pcdata->true_sex;
 }
-
 
 /*
  * Retrieve a character's trusted level for permission checking.
@@ -634,22 +622,21 @@ int get_trust( CHAR_DATA *ch )
     if ( ch->desc != NULL && ch->desc->original != NULL )
 	ch = ch->desc->original;
 
-    if (ch->trust)
+    if ( ch->trust )
 	return ch->trust;
 
-    if ( IS_NPC(ch) && ch->level >= LEVEL_HERO )
+    if ( IS_NPC( ch ) && ch->level >= LEVEL_HERO )
 	return LEVEL_HERO - 1;
     else
 	return ch->level;
 }
-
 
 /*
  * Retrieve a character's age.
  */
 int get_age( CHAR_DATA *ch )
 {
-    return 17 + ( ch->played + (int) (current_time - ch->logon) ) / 72000;
+    return 17 + ( ch->played + (int) ( current_time - ch->logon ) ) / 72000;
 }
 
 /* command for retrieving stats */
@@ -657,23 +644,23 @@ int get_curr_stat( CHAR_DATA *ch, int stat )
 {
     int max;
 
-    if (IS_NPC(ch) || ch->level > LEVEL_IMMORTAL)
+    if ( IS_NPC( ch ) || ch->level > LEVEL_IMMORTAL )
 	max = 25;
 
     else
     {
 	max = pc_race_table[ch->race].max_stats[stat] + 4;
 
-	if (class_table[ch->class].attr_prime == stat)
+	if ( class_table[ch->class].attr_prime == stat )
 	    max += 2;
 
-	if ( ch->race == race_lookup("human"))
+	if ( ch->race == race_lookup( "human" ) )
 	    max += 1;
 
- 	max = UMIN(max,25);
+	max = UMIN( max, 25 );
     }
-  
-    return URANGE(3,ch->perm_stat[stat] + ch->mod_stat[stat], max);
+
+    return URANGE( 3, ch->perm_stat[stat] + ch->mod_stat[stat], max );
 }
 
 /* command for returning max training score */
@@ -681,105 +668,100 @@ int get_max_train( CHAR_DATA *ch, int stat )
 {
     int max;
 
-    if (IS_NPC(ch) || ch->level > LEVEL_IMMORTAL)
+    if ( IS_NPC( ch ) || ch->level > LEVEL_IMMORTAL )
 	return 25;
 
     max = pc_race_table[ch->race].max_stats[stat];
-    if (class_table[ch->class].attr_prime == stat)
+    if ( class_table[ch->class].attr_prime == stat )
     {
-	if (ch->race == race_lookup("human"))
-	   max += 3;
+	if ( ch->race == race_lookup( "human" ) )
+	    max += 3;
 	else
-	   max += 2;
+	    max += 2;
     }
 
-    return UMIN(max,25);
+    return UMIN( max, 25 );
 }
-   
-	
+
 /*
  * Retrieve a character's carry capacity.
  */
 int can_carry_n( CHAR_DATA *ch )
 {
-    if ( !IS_NPC(ch) && ch->level >= LEVEL_IMMORTAL )
+    if ( !IS_NPC( ch ) && ch->level >= LEVEL_IMMORTAL )
 	return 1000;
 
-    if ( IS_NPC(ch) && IS_SET(ch->act, ACT_PET) )
+    if ( IS_NPC( ch ) && IS_SET( ch->act, ACT_PET ) )
 	return 0;
 
-    return MAX_WEAR +  2 * get_curr_stat(ch,STAT_DEX) + ch->level;
+    return MAX_WEAR + 2 * get_curr_stat( ch, STAT_DEX ) + ch->level;
 }
-
-
 
 /*
  * Retrieve a character's carry capacity.
  */
 int can_carry_w( CHAR_DATA *ch )
 {
-    if ( !IS_NPC(ch) && ch->level >= LEVEL_IMMORTAL )
+    if ( !IS_NPC( ch ) && ch->level >= LEVEL_IMMORTAL )
 	return 10000000;
 
-    if ( IS_NPC(ch) && IS_SET(ch->act, ACT_PET) )
+    if ( IS_NPC( ch ) && IS_SET( ch->act, ACT_PET ) )
 	return 0;
 
-    return str_app[get_curr_stat(ch,STAT_STR)].carry * 10 + ch->level * 25;
+    return str_app[get_curr_stat( ch, STAT_STR )].carry * 10 + ch->level * 25;
 }
-
-
 
 /*
  * See if a string is one of the names of an object.
  */
 
-bool is_name ( char *str, char *namelist )
+bool is_name( char *str, char *namelist )
 {
     char name[MAX_INPUT_LENGTH], part[MAX_INPUT_LENGTH];
     char *list, *string;
 
     /* fix crash on NULL namelist */
-    if (namelist == NULL || namelist[0] == '\0')
-    	return false;
+    if ( namelist == NULL || namelist[0] == '\0' )
+	return false;
 
     /* fixed to prevent is_name on "" returning true */
-    if (str[0] == '\0')
+    if ( str[0] == '\0' )
 	return false;
 
     string = str;
     /* we need ALL parts of string to match part of namelist */
-    for ( ; ; )  /* start parsing string */
+    for ( ;; ) /* start parsing string */
     {
-	str = one_argument(str,part);
+	str = one_argument( str, part );
 
-	if (part[0] == '\0' )
+	if ( part[0] == '\0' )
 	    return true;
 
 	/* check to see if this is part of namelist */
 	list = namelist;
-	for ( ; ; )  /* start parsing namelist */
+	for ( ;; ) /* start parsing namelist */
 	{
-	    list = one_argument(list,name);
-	    if (name[0] == '\0')  /* this name was not found */
+	    list = one_argument( list, name );
+	    if ( name[0] == '\0' ) /* this name was not found */
 		return false;
 
-	    if (!str_prefix(string,name))
+	    if ( !str_prefix( string, name ) )
 		return true; /* full pattern match */
 
-	    if (!str_prefix(part,name))
+	    if ( !str_prefix( part, name ) )
 		break;
 	}
     }
 }
 
-bool is_exact_name(char *str, char *namelist )
+bool is_exact_name( char *str, char *namelist )
 {
     char name[MAX_INPUT_LENGTH];
 
-    if (namelist == NULL)
+    if ( namelist == NULL )
 	return false;
 
-    for ( ; ; )
+    for ( ;; )
     {
 	namelist = one_argument( namelist, name );
 	if ( name[0] == '\0' )
@@ -790,33 +772,31 @@ bool is_exact_name(char *str, char *namelist )
 }
 
 /* enchanted stuff for eq */
-void affect_enchant(OBJ_DATA *obj)
+void affect_enchant( OBJ_DATA *obj )
 {
     /* okay, move all the old flags into new vectors if we have to */
-    if (!obj->enchanted)
+    if ( !obj->enchanted )
     {
-        AFFECT_DATA *paf, *af_new;
-        obj->enchanted = true;
+	AFFECT_DATA *paf, *af_new;
+	obj->enchanted = true;
 
-        for (paf = obj->pIndexData->affected;
-             paf != NULL; paf = paf->next)
-        {
+	for ( paf = obj->pIndexData->affected; paf != NULL; paf = paf->next )
+	{
 	    af_new = new_affect();
 
-            af_new->next = obj->affected;
-            obj->affected = af_new;
- 
-	    af_new->where	= paf->where;
-            af_new->type        = UMAX(0,paf->type);
-            af_new->level       = paf->level;
-            af_new->duration    = paf->duration;
-            af_new->location    = paf->location;
-            af_new->modifier    = paf->modifier;
-            af_new->bitvector   = paf->bitvector;
-        }
+	    af_new->next = obj->affected;
+	    obj->affected = af_new;
+
+	    af_new->where = paf->where;
+	    af_new->type = UMAX( 0, paf->type );
+	    af_new->level = paf->level;
+	    af_new->duration = paf->duration;
+	    af_new->location = paf->location;
+	    af_new->modifier = paf->modifier;
+	    af_new->bitvector = paf->bitvector;
+	}
     }
 }
-           
 
 /*
  * Apply or remove an affect to a character.
@@ -824,45 +804,29 @@ void affect_enchant(OBJ_DATA *obj)
 void affect_modify( CHAR_DATA *ch, AFFECT_DATA *paf, bool fAdd )
 {
     OBJ_DATA *wield;
-    int mod,i;
+    int mod, i;
 
     mod = paf->modifier;
 
     if ( fAdd )
     {
-	switch (paf->where)
+	switch ( paf->where )
 	{
-	case TO_AFFECTS:
-	    SET_BIT(ch->affected_by, paf->bitvector);
-	    break;
-	case TO_IMMUNE:
-	    SET_BIT(ch->imm_flags,paf->bitvector);
-	    break;
-	case TO_RESIST:
-	    SET_BIT(ch->res_flags,paf->bitvector);
-	    break;
-	case TO_VULN:
-	    SET_BIT(ch->vuln_flags,paf->bitvector);
-	    break;
+	case TO_AFFECTS: SET_BIT( ch->affected_by, paf->bitvector ); break;
+	case TO_IMMUNE:	 SET_BIT( ch->imm_flags, paf->bitvector ); break;
+	case TO_RESIST:	 SET_BIT( ch->res_flags, paf->bitvector ); break;
+	case TO_VULN:	 SET_BIT( ch->vuln_flags, paf->bitvector ); break;
 	}
     }
     else
     {
-        switch (paf->where)
-        {
-        case TO_AFFECTS:
-            REMOVE_BIT(ch->affected_by, paf->bitvector);
-            break;
-        case TO_IMMUNE:
-            REMOVE_BIT(ch->imm_flags,paf->bitvector);
-            break;
-        case TO_RESIST:
-            REMOVE_BIT(ch->res_flags,paf->bitvector);
-            break;
-        case TO_VULN:
-            REMOVE_BIT(ch->vuln_flags,paf->bitvector);
-            break;
-        }
+	switch ( paf->where )
+	{
+	case TO_AFFECTS: REMOVE_BIT( ch->affected_by, paf->bitvector ); break;
+	case TO_IMMUNE:	 REMOVE_BIT( ch->imm_flags, paf->bitvector ); break;
+	case TO_RESIST:	 REMOVE_BIT( ch->res_flags, paf->bitvector ); break;
+	case TO_VULN:	 REMOVE_BIT( ch->vuln_flags, paf->bitvector ); break;
+	}
 	mod = 0 - mod;
     }
 
@@ -872,43 +836,44 @@ void affect_modify( CHAR_DATA *ch, AFFECT_DATA *paf, bool fAdd )
 	bug( "Affect_modify: unknown location %d.", paf->location );
 	return;
 
-    case APPLY_NONE:						break;
-    case APPLY_STR:           ch->mod_stat[STAT_STR]	+= mod;	break;
-    case APPLY_DEX:           ch->mod_stat[STAT_DEX]	+= mod;	break;
-    case APPLY_INT:           ch->mod_stat[STAT_INT]	+= mod;	break;
-    case APPLY_WIS:           ch->mod_stat[STAT_WIS]	+= mod;	break;
-    case APPLY_CON:           ch->mod_stat[STAT_CON]	+= mod;	break;
-    case APPLY_SEX:           ch->sex			+= mod;	break;
-    case APPLY_CLASS:						break;
-    case APPLY_LEVEL:						break;
-    case APPLY_AGE:						break;
-    case APPLY_HEIGHT:						break;
-    case APPLY_WEIGHT:						break;
-    case APPLY_MANA:          ch->max_mana		+= mod;	break;
-    case APPLY_HIT:           ch->max_hit		+= mod;	break;
-    case APPLY_MOVE:          ch->max_move		+= mod;	break;
-    case APPLY_GOLD:						break;
-    case APPLY_EXP:						break;
+    case APPLY_NONE:   break;
+    case APPLY_STR:    ch->mod_stat[STAT_STR] += mod; break;
+    case APPLY_DEX:    ch->mod_stat[STAT_DEX] += mod; break;
+    case APPLY_INT:    ch->mod_stat[STAT_INT] += mod; break;
+    case APPLY_WIS:    ch->mod_stat[STAT_WIS] += mod; break;
+    case APPLY_CON:    ch->mod_stat[STAT_CON] += mod; break;
+    case APPLY_SEX:    ch->sex += mod; break;
+    case APPLY_CLASS:  break;
+    case APPLY_LEVEL:  break;
+    case APPLY_AGE:    break;
+    case APPLY_HEIGHT: break;
+    case APPLY_WEIGHT: break;
+    case APPLY_MANA:   ch->max_mana += mod; break;
+    case APPLY_HIT:    ch->max_hit += mod; break;
+    case APPLY_MOVE:   ch->max_move += mod; break;
+    case APPLY_GOLD:   break;
+    case APPLY_EXP:    break;
     case APPLY_AC:
-        for (i = 0; i < 4; i ++)
-            ch->armor[i] += mod;
-        break;
-    case APPLY_HITROLL:       ch->hitroll		+= mod;	break;
-    case APPLY_DAMROLL:       ch->damroll		+= mod;	break;
-    case APPLY_SAVES:   ch->saving_throw		+= mod;	break;
-    case APPLY_SAVING_ROD:    ch->saving_throw		+= mod;	break;
-    case APPLY_SAVING_PETRI:  ch->saving_throw		+= mod;	break;
-    case APPLY_SAVING_BREATH: ch->saving_throw		+= mod;	break;
-    case APPLY_SAVING_SPELL:  ch->saving_throw		+= mod;	break;
-    case APPLY_SPELL_AFFECT:  					break;
+	for ( i = 0; i < 4; i++ )
+	    ch->armor[i] += mod;
+	break;
+    case APPLY_HITROLL:	      ch->hitroll += mod; break;
+    case APPLY_DAMROLL:	      ch->damroll += mod; break;
+    case APPLY_SAVES:	      ch->saving_throw += mod; break;
+    case APPLY_SAVING_ROD:    ch->saving_throw += mod; break;
+    case APPLY_SAVING_PETRI:  ch->saving_throw += mod; break;
+    case APPLY_SAVING_BREATH: ch->saving_throw += mod; break;
+    case APPLY_SAVING_SPELL:  ch->saving_throw += mod; break;
+    case APPLY_SPELL_AFFECT:  break;
     }
 
     /*
      * Check for weapon wielding.
      * Guard against recursion (for weapons with affects).
      */
-    if ( !IS_NPC(ch) && ( wield = get_eq_char( ch, WEAR_WIELD ) ) != NULL
-    &&   get_obj_weight(wield) > (str_app[get_curr_stat(ch,STAT_STR)].wield*10))
+    if ( !IS_NPC( ch ) && ( wield = get_eq_char( ch, WEAR_WIELD ) ) != NULL
+	 && get_obj_weight( wield )
+		> ( str_app[get_curr_stat( ch, STAT_STR )].wield * 10 ) )
     {
 	static int depth;
 
@@ -926,100 +891,75 @@ void affect_modify( CHAR_DATA *ch, AFFECT_DATA *paf, bool fAdd )
     return;
 }
 
-
 /* find an effect in an affect list */
-AFFECT_DATA  *affect_find(AFFECT_DATA *paf, int sn)
+AFFECT_DATA *affect_find( AFFECT_DATA *paf, int sn )
 {
     AFFECT_DATA *paf_find;
-    
+
     for ( paf_find = paf; paf_find != NULL; paf_find = paf_find->next )
     {
-        if ( paf_find->type == sn )
-	return paf_find;
+	if ( paf_find->type == sn )
+	    return paf_find;
     }
 
     return NULL;
 }
 
 /* fix object affects when removing one */
-void affect_check(CHAR_DATA *ch,int where,int vector)
+void affect_check( CHAR_DATA *ch, int where, int vector )
 {
     AFFECT_DATA *paf;
     OBJ_DATA *obj;
 
-    if (where == TO_OBJECT || where == TO_WEAPON || vector == 0)
+    if ( where == TO_OBJECT || where == TO_WEAPON || vector == 0 )
 	return;
 
-    for (paf = ch->affected; paf != NULL; paf = paf->next)
-	if (paf->where == where && paf->bitvector == vector)
+    for ( paf = ch->affected; paf != NULL; paf = paf->next )
+	if ( paf->where == where && paf->bitvector == vector )
 	{
-	    switch (where)
+	    switch ( where )
 	    {
-	        case TO_AFFECTS:
-		    SET_BIT(ch->affected_by,vector);
-		    break;
-	        case TO_IMMUNE:
-		    SET_BIT(ch->imm_flags,vector);   
-		    break;
-	        case TO_RESIST:
-		    SET_BIT(ch->res_flags,vector);
-		    break;
-	        case TO_VULN:
-		    SET_BIT(ch->vuln_flags,vector);
-		    break;
+	    case TO_AFFECTS: SET_BIT( ch->affected_by, vector ); break;
+	    case TO_IMMUNE:  SET_BIT( ch->imm_flags, vector ); break;
+	    case TO_RESIST:  SET_BIT( ch->res_flags, vector ); break;
+	    case TO_VULN:    SET_BIT( ch->vuln_flags, vector ); break;
 	    }
 	    return;
 	}
 
-    for (obj = ch->carrying; obj != NULL; obj = obj->next_content)
+    for ( obj = ch->carrying; obj != NULL; obj = obj->next_content )
     {
-	if (obj->wear_loc == -1)
+	if ( obj->wear_loc == -1 )
 	    continue;
 
-        for (paf = obj->affected; paf != NULL; paf = paf->next)
-            if (paf->where == where && paf->bitvector == vector)
-            {
-                switch (where)
-                {
-                    case TO_AFFECTS:
-                        SET_BIT(ch->affected_by,vector);
-                        break;
-                    case TO_IMMUNE:
-                        SET_BIT(ch->imm_flags,vector);
-                        break;
-                    case TO_RESIST:
-                        SET_BIT(ch->res_flags,vector);
-                        break;
-                    case TO_VULN:
-                        SET_BIT(ch->vuln_flags,vector);
-                  
-                }
-                return;
-            }
+	for ( paf = obj->affected; paf != NULL; paf = paf->next )
+	    if ( paf->where == where && paf->bitvector == vector )
+	    {
+		switch ( where )
+		{
+		case TO_AFFECTS: SET_BIT( ch->affected_by, vector ); break;
+		case TO_IMMUNE:	 SET_BIT( ch->imm_flags, vector ); break;
+		case TO_RESIST:	 SET_BIT( ch->res_flags, vector ); break;
+		case TO_VULN:	 SET_BIT( ch->vuln_flags, vector );
+		}
+		return;
+	    }
 
-        if (obj->enchanted)
+	if ( obj->enchanted )
 	    continue;
 
-        for (paf = obj->pIndexData->affected; paf != NULL; paf = paf->next)
-            if (paf->where == where && paf->bitvector == vector)
-            {
-                switch (where)
-                {
-                    case TO_AFFECTS:
-                        SET_BIT(ch->affected_by,vector);
-                        break;
-                    case TO_IMMUNE:
-                        SET_BIT(ch->imm_flags,vector);
-                        break;
-                    case TO_RESIST:
-                        SET_BIT(ch->res_flags,vector);
-                        break;
-                    case TO_VULN:
-                        SET_BIT(ch->vuln_flags,vector);
-                        break;
-                }
-                return;
-            }
+	for ( paf = obj->pIndexData->affected; paf != NULL; paf = paf->next )
+	    if ( paf->where == where && paf->bitvector == vector )
+	    {
+		switch ( where )
+		{
+		case TO_AFFECTS: SET_BIT( ch->affected_by, vector ); break;
+		case TO_IMMUNE:	 SET_BIT( ch->imm_flags, vector ); break;
+		case TO_RESIST:	 SET_BIT( ch->res_flags, vector ); break;
+		case TO_VULN:	 SET_BIT( ch->vuln_flags, vector ); break;
+		}
+		return;
+	    }
     }
 }
 
@@ -1032,47 +972,42 @@ void affect_to_char( CHAR_DATA *ch, AFFECT_DATA *paf )
 
     paf_new = new_affect();
 
-    *paf_new		= *paf;
+    *paf_new = *paf;
 
-    VALIDATE(paf_new);	/* in case we missed it when we set up paf */
-    paf_new->next	= ch->affected;
-    ch->affected	= paf_new;
+    VALIDATE( paf_new ); /* in case we missed it when we set up paf */
+    paf_new->next = ch->affected;
+    ch->affected = paf_new;
 
     affect_modify( ch, paf_new, true );
     return;
 }
 
 /* give an affect to an object */
-void affect_to_obj(OBJ_DATA *obj, AFFECT_DATA *paf)
+void affect_to_obj( OBJ_DATA *obj, AFFECT_DATA *paf )
 {
     AFFECT_DATA *paf_new;
 
     paf_new = new_affect();
 
-    *paf_new		= *paf;
+    *paf_new = *paf;
 
-    VALIDATE(paf_new);	/* in case we missed it when we set up paf */
-    paf_new->next	= obj->affected;
-    obj->affected	= paf_new;
+    VALIDATE( paf_new ); /* in case we missed it when we set up paf */
+    paf_new->next = obj->affected;
+    obj->affected = paf_new;
 
     /* apply any affect vectors to the object's extra_flags */
-    if (paf->bitvector)
-        switch (paf->where)
-        {
-        case TO_OBJECT:
-    	    SET_BIT(obj->extra_flags,paf->bitvector);
+    if ( paf->bitvector )
+	switch ( paf->where )
+	{
+	case TO_OBJECT: SET_BIT( obj->extra_flags, paf->bitvector ); break;
+	case TO_WEAPON:
+	    if ( obj->item_type == ITEM_WEAPON )
+		SET_BIT( obj->value[4], paf->bitvector );
 	    break;
-        case TO_WEAPON:
-	    if (obj->item_type == ITEM_WEAPON)
-	        SET_BIT(obj->value[4],paf->bitvector);
-	    break;
-        }
-    
+	}
 
     return;
 }
-
-
 
 /*
  * Remove an affect from a char.
@@ -1094,7 +1029,7 @@ void affect_remove( CHAR_DATA *ch, AFFECT_DATA *paf )
 
     if ( paf == ch->affected )
     {
-	ch->affected	= paf->next;
+	ch->affected = paf->next;
     }
     else
     {
@@ -1116,72 +1051,68 @@ void affect_remove( CHAR_DATA *ch, AFFECT_DATA *paf )
 	}
     }
 
-    free_affect(paf);
+    free_affect( paf );
 
-    affect_check(ch,where,vector);
+    affect_check( ch, where, vector );
     return;
 }
 
-void affect_remove_obj( OBJ_DATA *obj, AFFECT_DATA *paf)
+void affect_remove_obj( OBJ_DATA *obj, AFFECT_DATA *paf )
 {
     int where, vector;
     if ( obj->affected == NULL )
     {
-        bug( "Affect_remove_object: no affect.", 0 );
-        return;
+	bug( "Affect_remove_object: no affect.", 0 );
+	return;
     }
 
-    if (obj->carried_by != NULL && obj->wear_loc != -1)
+    if ( obj->carried_by != NULL && obj->wear_loc != -1 )
 	affect_modify( obj->carried_by, paf, false );
 
     where = paf->where;
     vector = paf->bitvector;
 
     /* remove flags from the object if needed */
-    if (paf->bitvector)
-	switch( paf->where)
-        {
-        case TO_OBJECT:
-            REMOVE_BIT(obj->extra_flags,paf->bitvector);
-            break;
-        case TO_WEAPON:
-            if (obj->item_type == ITEM_WEAPON)
-                REMOVE_BIT(obj->value[4],paf->bitvector);
-            break;
-        }
+    if ( paf->bitvector )
+	switch ( paf->where )
+	{
+	case TO_OBJECT: REMOVE_BIT( obj->extra_flags, paf->bitvector ); break;
+	case TO_WEAPON:
+	    if ( obj->item_type == ITEM_WEAPON )
+		REMOVE_BIT( obj->value[4], paf->bitvector );
+	    break;
+	}
 
     if ( paf == obj->affected )
     {
-        obj->affected    = paf->next;
+	obj->affected = paf->next;
     }
     else
     {
-        AFFECT_DATA *prev;
+	AFFECT_DATA *prev;
 
-        for ( prev = obj->affected; prev != NULL; prev = prev->next )
-        {
-            if ( prev->next == paf )
-            {
-                prev->next = paf->next;
-                break;
-            }
-        }
+	for ( prev = obj->affected; prev != NULL; prev = prev->next )
+	{
+	    if ( prev->next == paf )
+	    {
+		prev->next = paf->next;
+		break;
+	    }
+	}
 
-        if ( prev == NULL )
-        {
-            bug( "Affect_remove_object: cannot find paf.", 0 );
-            return;
-        }
+	if ( prev == NULL )
+	{
+	    bug( "Affect_remove_object: cannot find paf.", 0 );
+	    return;
+	}
     }
 
-    free_affect(paf);
+    free_affect( paf );
 
-    if (obj->carried_by != NULL && obj->wear_loc != -1)
-	affect_check(obj->carried_by,where,vector);
+    if ( obj->carried_by != NULL && obj->wear_loc != -1 )
+	affect_check( obj->carried_by, where, vector );
     return;
 }
-
-
 
 /*
  * Strip all affects of a given sn.
@@ -1201,8 +1132,6 @@ void affect_strip( CHAR_DATA *ch, int sn )
     return;
 }
 
-
-
 /*
  * Return true if a char is affected by a spell.
  */
@@ -1219,8 +1148,6 @@ bool is_affected( CHAR_DATA *ch, int sn )
     return false;
 }
 
-
-
 /*
  * Add or enhance an affect.
  */
@@ -1232,7 +1159,7 @@ void affect_join( CHAR_DATA *ch, AFFECT_DATA *paf )
     {
 	if ( paf_old->type == paf->type )
 	{
-	    paf->level = (paf->level + paf_old->level) / 2;
+	    paf->level = ( paf->level + paf_old->level ) / 2;
 	    paf->duration += paf_old->duration;
 	    paf->modifier += paf_old->modifier;
 	    affect_remove( ch, paf_old );
@@ -1243,8 +1170,6 @@ void affect_join( CHAR_DATA *ch, AFFECT_DATA *paf )
     affect_to_char( ch, paf );
     return;
 }
-
-
 
 /*
  * Move a char out of a room.
@@ -1259,13 +1184,12 @@ void char_from_room( CHAR_DATA *ch )
 	return;
     }
 
-    if ( !IS_NPC(ch) )
+    if ( !IS_NPC( ch ) )
 	--ch->in_room->area->nplayer;
 
     if ( ( obj = get_eq_char( ch, WEAR_LIGHT ) ) != NULL
-    &&   obj->item_type == ITEM_LIGHT
-    &&   obj->value[2] != 0
-    &&   ch->in_room->light > 0 )
+	 && obj->item_type == ITEM_LIGHT && obj->value[2] != 0
+	 && ch->in_room->light > 0 )
 	--ch->in_room->light;
 
     if ( ch == ch->in_room->people )
@@ -1289,13 +1213,11 @@ void char_from_room( CHAR_DATA *ch )
 	    bug( "Char_from_room: ch not found.", 0 );
     }
 
-    ch->in_room      = NULL;
+    ch->in_room = NULL;
     ch->next_in_room = NULL;
-    ch->on 	     = NULL;  /* sanity check! */
+    ch->on = NULL; /* sanity check! */
     return;
 }
-
-
 
 /*
  * Move a char into a room.
@@ -1309,20 +1231,20 @@ void char_to_room( CHAR_DATA *ch, ROOM_INDEX_DATA *pRoomIndex )
 	ROOM_INDEX_DATA *room;
 
 	bug( "Char_to_room: NULL.", 0 );
-	
-	if ((room = get_room_index(ROOM_VNUM_TEMPLE)) != NULL)
-	    char_to_room(ch,room);
-	
+
+	if ( ( room = get_room_index( ROOM_VNUM_TEMPLE ) ) != NULL )
+	    char_to_room( ch, room );
+
 	return;
     }
 
-    ch->in_room		= pRoomIndex;
-    ch->next_in_room	= pRoomIndex->people;
-    pRoomIndex->people	= ch;
+    ch->in_room = pRoomIndex;
+    ch->next_in_room = pRoomIndex->people;
+    pRoomIndex->people = ch;
 
-    if ( !IS_NPC(ch) )
+    if ( !IS_NPC( ch ) )
     {
-	if (ch->in_room->area->empty)
+	if ( ch->in_room->area->empty )
 	{
 	    ch->in_room->area->empty = false;
 	    ch->in_room->area->age = 0;
@@ -1331,72 +1253,67 @@ void char_to_room( CHAR_DATA *ch, ROOM_INDEX_DATA *pRoomIndex )
     }
 
     if ( ( obj = get_eq_char( ch, WEAR_LIGHT ) ) != NULL
-    &&   obj->item_type == ITEM_LIGHT
-    &&   obj->value[2] != 0 )
+	 && obj->item_type == ITEM_LIGHT && obj->value[2] != 0 )
 	++ch->in_room->light;
-	
-    if (IS_AFFECTED(ch,AFF_PLAGUE))
-    {
-        AFFECT_DATA *af, plague;
-        CHAR_DATA *vch;
-        
-        for ( af = ch->affected; af != NULL; af = af->next )
-        {
-            if (af->type == gsn_plague)
-                break;
-        }
-        
-        if (af == NULL)
-        {
-            REMOVE_BIT(ch->affected_by,AFF_PLAGUE);
-            return;
-        }
-        
-        if (af->level == 1)
-            return;
-        
-	plague.where		= TO_AFFECTS;
-        plague.type 		= gsn_plague;
-        plague.level 		= af->level - 1; 
-        plague.duration 	= number_range(1,2 * plague.level);
-        plague.location		= APPLY_STR;
-        plague.modifier 	= -5;
-        plague.bitvector 	= AFF_PLAGUE;
-        
-        for ( vch = ch->in_room->people; vch != NULL; vch = vch->next_in_room)
-        {
-            if (!saves_spell(plague.level - 2,vch,DAM_DISEASE) 
-	    &&  !IS_IMMORTAL(vch) &&
-            	!IS_AFFECTED(vch,AFF_PLAGUE) && number_bits(6) == 0)
-            {
-            	send_to_char("You feel hot and feverish.\n\r",vch);
-            	act("$n shivers and looks very ill.",vch,NULL,NULL,TO_ROOM);
-            	affect_join(vch,&plague);
-            }
-        }
-    }
 
+    if ( IS_AFFECTED( ch, AFF_PLAGUE ) )
+    {
+	AFFECT_DATA *af, plague;
+	CHAR_DATA *vch;
+
+	for ( af = ch->affected; af != NULL; af = af->next )
+	{
+	    if ( af->type == gsn_plague )
+		break;
+	}
+
+	if ( af == NULL )
+	{
+	    REMOVE_BIT( ch->affected_by, AFF_PLAGUE );
+	    return;
+	}
+
+	if ( af->level == 1 )
+	    return;
+
+	plague.where = TO_AFFECTS;
+	plague.type = gsn_plague;
+	plague.level = af->level - 1;
+	plague.duration = number_range( 1, 2 * plague.level );
+	plague.location = APPLY_STR;
+	plague.modifier = -5;
+	plague.bitvector = AFF_PLAGUE;
+
+	for ( vch = ch->in_room->people; vch != NULL; vch = vch->next_in_room )
+	{
+	    if ( !saves_spell( plague.level - 2, vch, DAM_DISEASE )
+		 && !IS_IMMORTAL( vch ) && !IS_AFFECTED( vch, AFF_PLAGUE )
+		 && number_bits( 6 ) == 0 )
+	    {
+		send_to_char( "You feel hot and feverish.\n\r", vch );
+		act( "$n shivers and looks very ill.", vch, NULL, NULL,
+		     TO_ROOM );
+		affect_join( vch, &plague );
+	    }
+	}
+    }
 
     return;
 }
-
-
 
 /*
  * Give an obj to a char.
  */
 void obj_to_char( OBJ_DATA *obj, CHAR_DATA *ch )
 {
-    obj->next_content	 = ch->carrying;
-    ch->carrying	 = obj;
-    obj->carried_by	 = ch;
-    obj->in_room	 = NULL;
-    obj->in_obj		 = NULL;
-    ch->carry_number	+= get_obj_number( obj );
-    ch->carry_weight	+= get_obj_weight( obj );
+    obj->next_content = ch->carrying;
+    ch->carrying = obj;
+    obj->carried_by = ch;
+    obj->in_room = NULL;
+    obj->in_obj = NULL;
+    ch->carry_number += get_obj_number( obj );
+    ch->carry_weight += get_obj_weight( obj );
 }
-
-
 
 /*
  * Take an obj from its character.
@@ -1435,14 +1352,12 @@ void obj_from_char( OBJ_DATA *obj )
 	    bug( "Obj_from_char: obj not in list.", 0 );
     }
 
-    obj->carried_by	 = NULL;
-    obj->next_content	 = NULL;
-    ch->carry_number	-= get_obj_number( obj );
-    ch->carry_weight	-= get_obj_weight( obj );
+    obj->carried_by = NULL;
+    obj->next_content = NULL;
+    ch->carry_number -= get_obj_number( obj );
+    ch->carry_weight -= get_obj_weight( obj );
     return;
 }
-
-
 
 /*
  * Find the ac value of an obj, including position effect.
@@ -1454,26 +1369,24 @@ int apply_ac( OBJ_DATA *obj, int iWear, int type )
 
     switch ( iWear )
     {
-    case WEAR_BODY:	return 3 * obj->value[type];
-    case WEAR_HEAD:	return 2 * obj->value[type];
-    case WEAR_LEGS:	return 2 * obj->value[type];
-    case WEAR_FEET:	return     obj->value[type];
-    case WEAR_HANDS:	return     obj->value[type];
-    case WEAR_ARMS:	return     obj->value[type];
-    case WEAR_SHIELD:	return     obj->value[type];
-    case WEAR_NECK_1:	return     obj->value[type];
-    case WEAR_NECK_2:	return     obj->value[type];
-    case WEAR_ABOUT:	return 2 * obj->value[type];
-    case WEAR_WAIST:	return     obj->value[type];
-    case WEAR_WRIST_L:	return     obj->value[type];
-    case WEAR_WRIST_R:	return     obj->value[type];
-    case WEAR_HOLD:	return     obj->value[type];
+    case WEAR_BODY:    return 3 * obj->value[type];
+    case WEAR_HEAD:    return 2 * obj->value[type];
+    case WEAR_LEGS:    return 2 * obj->value[type];
+    case WEAR_FEET:    return obj->value[type];
+    case WEAR_HANDS:   return obj->value[type];
+    case WEAR_ARMS:    return obj->value[type];
+    case WEAR_SHIELD:  return obj->value[type];
+    case WEAR_NECK_1:  return obj->value[type];
+    case WEAR_NECK_2:  return obj->value[type];
+    case WEAR_ABOUT:   return 2 * obj->value[type];
+    case WEAR_WAIST:   return obj->value[type];
+    case WEAR_WRIST_L: return obj->value[type];
+    case WEAR_WRIST_R: return obj->value[type];
+    case WEAR_HOLD:    return obj->value[type];
     }
 
     return 0;
 }
-
-
 
 /*
  * Find a piece of eq on a character.
@@ -1482,7 +1395,7 @@ OBJ_DATA *get_eq_char( CHAR_DATA *ch, int iWear )
 {
     OBJ_DATA *obj;
 
-    if (ch == NULL)
+    if ( ch == NULL )
 	return NULL;
 
     for ( obj = ch->carrying; obj != NULL; obj = obj->next_content )
@@ -1493,8 +1406,6 @@ OBJ_DATA *get_eq_char( CHAR_DATA *ch, int iWear )
 
     return NULL;
 }
-
-
 
 /*
  * Equip a char with an obj.
@@ -1510,43 +1421,40 @@ void equip_char( CHAR_DATA *ch, OBJ_DATA *obj, int iWear )
 	return;
     }
 
-    if ( ( IS_OBJ_STAT(obj, ITEM_ANTI_EVIL)    && IS_EVIL(ch)    )
-    ||   ( IS_OBJ_STAT(obj, ITEM_ANTI_GOOD)    && IS_GOOD(ch)    )
-    ||   ( IS_OBJ_STAT(obj, ITEM_ANTI_NEUTRAL) && IS_NEUTRAL(ch) ) )
+    if ( ( IS_OBJ_STAT( obj, ITEM_ANTI_EVIL ) && IS_EVIL( ch ) )
+	 || ( IS_OBJ_STAT( obj, ITEM_ANTI_GOOD ) && IS_GOOD( ch ) )
+	 || ( IS_OBJ_STAT( obj, ITEM_ANTI_NEUTRAL ) && IS_NEUTRAL( ch ) ) )
     {
 	/*
 	 * Thanks to Morgenes for the bug fix here!
 	 */
 	act( "You are zapped by $p and drop it.", ch, obj, NULL, TO_CHAR );
-	act( "$n is zapped by $p and drops it.",  ch, obj, NULL, TO_ROOM );
+	act( "$n is zapped by $p and drops it.", ch, obj, NULL, TO_ROOM );
 	obj_from_char( obj );
 	obj_to_room( obj, ch->in_room );
 	return;
     }
 
-    for (i = 0; i < 4; i++)
-    	ch->armor[i]      	-= apply_ac( obj, iWear,i );
-    obj->wear_loc	 = iWear;
+    for ( i = 0; i < 4; i++ )
+	ch->armor[i] -= apply_ac( obj, iWear, i );
+    obj->wear_loc = iWear;
 
-    if (!obj->enchanted)
+    if ( !obj->enchanted )
 	for ( paf = obj->pIndexData->affected; paf != NULL; paf = paf->next )
 	    if ( paf->location != APPLY_SPELL_AFFECT )
-	        affect_modify( ch, paf, true );
+		affect_modify( ch, paf, true );
     for ( paf = obj->affected; paf != NULL; paf = paf->next )
 	if ( paf->location == APPLY_SPELL_AFFECT )
-    	    affect_to_char ( ch, paf );
+	    affect_to_char( ch, paf );
 	else
 	    affect_modify( ch, paf, true );
 
-    if ( obj->item_type == ITEM_LIGHT
-    &&   obj->value[2] != 0
-    &&   ch->in_room != NULL )
+    if ( obj->item_type == ITEM_LIGHT && obj->value[2] != 0
+	 && ch->in_room != NULL )
 	++ch->in_room->light;
 
     return;
 }
-
-
 
 /*
  * Unequip a char with an obj.
@@ -1564,47 +1472,47 @@ void unequip_char( CHAR_DATA *ch, OBJ_DATA *obj )
 	return;
     }
 
-    for (i = 0; i < 4; i++)
-    	ch->armor[i]	+= apply_ac( obj, obj->wear_loc,i );
-    obj->wear_loc	 = -1;
+    for ( i = 0; i < 4; i++ )
+	ch->armor[i] += apply_ac( obj, obj->wear_loc, i );
+    obj->wear_loc = -1;
 
-    if (!obj->enchanted)
+    if ( !obj->enchanted )
     {
 	for ( paf = obj->pIndexData->affected; paf != NULL; paf = paf->next )
 	    if ( paf->location == APPLY_SPELL_AFFECT )
 	    {
-	        for ( lpaf = ch->affected; lpaf != NULL; lpaf = lpaf_next )
-	        {
+		for ( lpaf = ch->affected; lpaf != NULL; lpaf = lpaf_next )
+		{
 		    lpaf_next = lpaf->next;
-		    if ((lpaf->type == paf->type) &&
-		        (lpaf->level == paf->level) &&
-		        (lpaf->location == APPLY_SPELL_AFFECT))
+		    if ( ( lpaf->type == paf->type )
+			 && ( lpaf->level == paf->level )
+			 && ( lpaf->location == APPLY_SPELL_AFFECT ) )
 		    {
-		        affect_remove( ch, lpaf );
+			affect_remove( ch, lpaf );
 			lpaf_next = NULL;
 		    }
-	        }
+		}
 	    }
 	    else
 	    {
-	        affect_modify( ch, paf, false );
-		affect_check(ch,paf->where,paf->bitvector);
+		affect_modify( ch, paf, false );
+		affect_check( ch, paf->where, paf->bitvector );
 	    }
     }
 
     for ( paf = obj->affected; paf != NULL; paf = paf->next )
 	if ( paf->location == APPLY_SPELL_AFFECT )
 	{
-	    bug ( "Norm-Apply: %d", 0 );
+	    bug( "Norm-Apply: %d", 0 );
 	    for ( lpaf = ch->affected; lpaf != NULL; lpaf = lpaf_next )
 	    {
 		lpaf_next = lpaf->next;
-		if ((lpaf->type == paf->type) &&
-		    (lpaf->level == paf->level) &&
-		    (lpaf->location == APPLY_SPELL_AFFECT))
+		if ( ( lpaf->type == paf->type )
+		     && ( lpaf->level == paf->level )
+		     && ( lpaf->location == APPLY_SPELL_AFFECT ) )
 		{
-		    bug ( "location = %d", lpaf->location );
-		    bug ( "type = %d", lpaf->type );
+		    bug( "location = %d", lpaf->location );
+		    bug( "type = %d", lpaf->type );
 		    affect_remove( ch, lpaf );
 		    lpaf_next = NULL;
 		}
@@ -1613,19 +1521,15 @@ void unequip_char( CHAR_DATA *ch, OBJ_DATA *obj )
 	else
 	{
 	    affect_modify( ch, paf, false );
-	    affect_check(ch,paf->where,paf->bitvector);	
+	    affect_check( ch, paf->where, paf->bitvector );
 	}
 
-    if ( obj->item_type == ITEM_LIGHT
-    &&   obj->value[2] != 0
-    &&   ch->in_room != NULL
-    &&   ch->in_room->light > 0 )
+    if ( obj->item_type == ITEM_LIGHT && obj->value[2] != 0
+	 && ch->in_room != NULL && ch->in_room->light > 0 )
 	--ch->in_room->light;
 
     return;
 }
-
-
 
 /*
  * Count occurrences of an obj in a list.
@@ -1645,8 +1549,6 @@ int count_obj_list( OBJ_INDEX_DATA *pObjIndex, OBJ_DATA *list )
     return nMatch;
 }
 
-
-
 /*
  * Move an obj out of a room.
  */
@@ -1661,8 +1563,8 @@ void obj_from_room( OBJ_DATA *obj )
 	return;
     }
 
-    for (ch = in_room->people; ch != NULL; ch = ch->next_in_room)
-	if (ch->on == obj)
+    for ( ch = in_room->people; ch != NULL; ch = ch->next_in_room )
+	if ( ch->on == obj )
 	    ch->on = NULL;
 
     if ( obj == in_room->contents )
@@ -1689,55 +1591,49 @@ void obj_from_room( OBJ_DATA *obj )
 	}
     }
 
-    obj->in_room      = NULL;
+    obj->in_room = NULL;
     obj->next_content = NULL;
     return;
 }
-
-
 
 /*
  * Move an obj into a room.
  */
 void obj_to_room( OBJ_DATA *obj, ROOM_INDEX_DATA *pRoomIndex )
 {
-    obj->next_content		= pRoomIndex->contents;
-    pRoomIndex->contents	= obj;
-    obj->in_room		= pRoomIndex;
-    obj->carried_by		= NULL;
-    obj->in_obj			= NULL;
+    obj->next_content = pRoomIndex->contents;
+    pRoomIndex->contents = obj;
+    obj->in_room = pRoomIndex;
+    obj->carried_by = NULL;
+    obj->in_obj = NULL;
     return;
 }
-
-
 
 /*
  * Move an object into an object.
  */
 void obj_to_obj( OBJ_DATA *obj, OBJ_DATA *obj_to )
 {
-    obj->next_content		= obj_to->contains;
-    obj_to->contains		= obj;
-    obj->in_obj			= obj_to;
-    obj->in_room		= NULL;
-    obj->carried_by		= NULL;
-    if (obj_to->pIndexData->vnum == OBJ_VNUM_PIT)
-        obj->cost = 0; 
+    obj->next_content = obj_to->contains;
+    obj_to->contains = obj;
+    obj->in_obj = obj_to;
+    obj->in_room = NULL;
+    obj->carried_by = NULL;
+    if ( obj_to->pIndexData->vnum == OBJ_VNUM_PIT )
+	obj->cost = 0;
 
     for ( ; obj_to != NULL; obj_to = obj_to->in_obj )
     {
 	if ( obj_to->carried_by != NULL )
 	{
 	    obj_to->carried_by->carry_number += get_obj_number( obj );
-	    obj_to->carried_by->carry_weight += get_obj_weight( obj )
-		* WEIGHT_MULT(obj_to) / 100;
+	    obj_to->carried_by->carry_weight +=
+		get_obj_weight( obj ) * WEIGHT_MULT( obj_to ) / 100;
 	}
     }
 
     return;
 }
-
-
 
 /*
  * Move an object out of an object.
@@ -1777,22 +1673,20 @@ void obj_from_obj( OBJ_DATA *obj )
     }
 
     obj->next_content = NULL;
-    obj->in_obj       = NULL;
+    obj->in_obj = NULL;
 
     for ( ; obj_from != NULL; obj_from = obj_from->in_obj )
     {
 	if ( obj_from->carried_by != NULL )
 	{
 	    obj_from->carried_by->carry_number -= get_obj_number( obj );
-	    obj_from->carried_by->carry_weight -= get_obj_weight( obj ) 
-		* WEIGHT_MULT(obj_from) / 100;
+	    obj_from->carried_by->carry_weight -=
+		get_obj_weight( obj ) * WEIGHT_MULT( obj_from ) / 100;
 	}
     }
 
     return;
 }
-
-
 
 /*
  * Extracted characters and objects.  They are out of the game and no longer
@@ -1849,13 +1743,11 @@ void extract_obj( OBJ_DATA *obj )
 
     --obj->pIndexData->count;
 
-    INVALIDATE(obj);
-    obj->next_extracted	= extracted_objs;
-    extracted_objs	= obj;
+    INVALIDATE( obj );
+    obj->next_extracted = extracted_objs;
+    extracted_objs = obj;
     return;
 }
-
-
 
 /*
  * Extract a char from the world.
@@ -1873,14 +1765,14 @@ void extract_char( CHAR_DATA *ch, bool fPull )
 	return;
     }
     */
-    
-    nuke_pets(ch);
+
+    nuke_pets( ch );
     ch->pet = NULL; /* just in case */
 
     if ( fPull )
 
 	die_follower( ch );
-    
+
     stop_fighting( ch, true );
 
     for ( obj = ch->carrying; obj != NULL; obj = obj_next )
@@ -1888,23 +1780,23 @@ void extract_char( CHAR_DATA *ch, bool fPull )
 	obj_next = obj->next_content;
 	extract_obj( obj );
     }
-    
-    if (ch->in_room != NULL)
-        char_from_room( ch );
+
+    if ( ch->in_room != NULL )
+	char_from_room( ch );
 
     /* Death room is set in the clan tabe now */
     if ( !fPull )
     {
-        char_to_room(ch,get_room_index(clan_table[ch->clan].hall));
+	char_to_room( ch, get_room_index( clan_table[ch->clan].hall ) );
 	return;
     }
 
-    if ( IS_NPC(ch) )
+    if ( IS_NPC( ch ) )
 	--ch->pIndexData->count;
 
     if ( ch->desc != NULL && ch->desc->original != NULL )
     {
-	do_function(ch, &do_return, "" );
+	do_function( ch, &do_return, "" );
 	ch->desc = NULL;
     }
 
@@ -1916,7 +1808,7 @@ void extract_char( CHAR_DATA *ch, bool fPull )
 
     if ( ch == char_list )
     {
-       char_list = ch->next;
+	char_list = ch->next;
     }
     else
     {
@@ -1944,13 +1836,11 @@ void extract_char( CHAR_DATA *ch, bool fPull )
 	ch->desc = NULL;
     }
 
-    INVALIDATE(ch);
-    ch->next_extracted	= extracted_chars;
-    extracted_chars	= ch;
+    INVALIDATE( ch );
+    ch->next_extracted = extracted_chars;
+    extracted_chars = ch;
     return;
 }
-
-
 
 /*
  * Free everything extracted since the last call.  Only call this when no
@@ -1964,19 +1854,17 @@ void free_extracted( void )
     while ( ( ch = extracted_chars ) != NULL )
     {
 	extracted_chars = ch->next_extracted;
-	VALIDATE(ch);
+	VALIDATE( ch );
 	free_char( ch );
     }
 
     while ( ( obj = extracted_objs ) != NULL )
     {
 	extracted_objs = obj->next_extracted;
-	VALIDATE(obj);
+	VALIDATE( obj );
 	free_obj( obj );
     }
 }
-
-
 
 /*
  * Find a char in the room.
@@ -1989,7 +1877,7 @@ CHAR_DATA *get_char_room( CHAR_DATA *ch, char *argument )
     int count;
 
     number = number_argument( argument, arg );
-    count  = 0;
+    count = 0;
     if ( !str_cmp( arg, "self" ) )
 	return ch;
     for ( rch = ch->in_room->people; rch != NULL; rch = rch->next_in_room )
@@ -2002,8 +1890,6 @@ CHAR_DATA *get_char_room( CHAR_DATA *ch, char *argument )
 
     return NULL;
 }
-
-
 
 /*
  * Find a char in the world.
@@ -2019,11 +1905,11 @@ CHAR_DATA *get_char_world( CHAR_DATA *ch, char *argument )
 	return wch;
 
     number = number_argument( argument, arg );
-    count  = 0;
-    for ( wch = char_list; wch != NULL ; wch = wch->next )
+    count = 0;
+    for ( wch = char_list; wch != NULL; wch = wch->next )
     {
-	if ( wch->in_room == NULL || !can_see( ch, wch ) 
-	||   !is_name( arg, wch->name ) )
+	if ( wch->in_room == NULL || !can_see( ch, wch )
+	     || !is_name( arg, wch->name ) )
 	    continue;
 	if ( ++count == number )
 	    return wch;
@@ -2031,8 +1917,6 @@ CHAR_DATA *get_char_world( CHAR_DATA *ch, char *argument )
 
     return NULL;
 }
-
-
 
 /*
  * Find some object with a given index data.
@@ -2051,7 +1935,6 @@ OBJ_DATA *get_obj_type( OBJ_INDEX_DATA *pObjIndex )
     return NULL;
 }
 
-
 /*
  * Find an obj in a list.
  */
@@ -2063,7 +1946,7 @@ OBJ_DATA *get_obj_list( CHAR_DATA *ch, char *argument, OBJ_DATA *list )
     int count;
 
     number = number_argument( argument, arg );
-    count  = 0;
+    count = 0;
     for ( obj = list; obj != NULL; obj = obj->next_content )
     {
 	if ( can_see_obj( ch, obj ) && is_name( arg, obj->name ) )
@@ -2076,8 +1959,6 @@ OBJ_DATA *get_obj_list( CHAR_DATA *ch, char *argument, OBJ_DATA *list )
     return NULL;
 }
 
-
-
 /*
  * Find an obj in player's inventory.
  */
@@ -2089,12 +1970,11 @@ OBJ_DATA *get_obj_carry( CHAR_DATA *ch, char *argument, CHAR_DATA *viewer )
     int count;
 
     number = number_argument( argument, arg );
-    count  = 0;
+    count = 0;
     for ( obj = ch->carrying; obj != NULL; obj = obj->next_content )
     {
-	if ( obj->wear_loc == WEAR_NONE
-	&&   (can_see_obj( viewer, obj ) ) 
-	&&   is_name( arg, obj->name ) )
+	if ( obj->wear_loc == WEAR_NONE && ( can_see_obj( viewer, obj ) )
+	     && is_name( arg, obj->name ) )
 	{
 	    if ( ++count == number )
 		return obj;
@@ -2103,8 +1983,6 @@ OBJ_DATA *get_obj_carry( CHAR_DATA *ch, char *argument, CHAR_DATA *viewer )
 
     return NULL;
 }
-
-
 
 /*
  * Find an obj in player's equipment.
@@ -2117,12 +1995,11 @@ OBJ_DATA *get_obj_wear( CHAR_DATA *ch, char *argument )
     int count;
 
     number = number_argument( argument, arg );
-    count  = 0;
+    count = 0;
     for ( obj = ch->carrying; obj != NULL; obj = obj->next_content )
     {
-	if ( obj->wear_loc != WEAR_NONE
-	&&   can_see_obj( ch, obj )
-	&&   is_name( arg, obj->name ) )
+	if ( obj->wear_loc != WEAR_NONE && can_see_obj( ch, obj )
+	     && is_name( arg, obj->name ) )
 	{
 	    if ( ++count == number )
 		return obj;
@@ -2131,8 +2008,6 @@ OBJ_DATA *get_obj_wear( CHAR_DATA *ch, char *argument )
 
     return NULL;
 }
-
-
 
 /*
  * Find an obj in the room or in inventory.
@@ -2154,8 +2029,6 @@ OBJ_DATA *get_obj_here( CHAR_DATA *ch, char *argument )
     return NULL;
 }
 
-
-
 /*
  * Find an obj in the world.
  */
@@ -2170,7 +2043,7 @@ OBJ_DATA *get_obj_world( CHAR_DATA *ch, char *argument )
 	return obj;
 
     number = number_argument( argument, arg );
-    count  = 0;
+    count = 0;
     for ( obj = object_list; obj != NULL; obj = obj->next )
     {
 	if ( can_see_obj( ch, obj ) && is_name( arg, obj->name ) )
@@ -2185,32 +2058,33 @@ OBJ_DATA *get_obj_world( CHAR_DATA *ch, char *argument )
 
 /* deduct cost from a character */
 
-void deduct_cost(CHAR_DATA *ch, int cost)
+void deduct_cost( CHAR_DATA *ch, int cost )
 {
     int silver = 0, gold = 0;
 
-    silver = UMIN(ch->silver,cost); 
+    silver = UMIN( ch->silver, cost );
 
-    if (silver < cost)
+    if ( silver < cost )
     {
-	gold = ((cost - silver + 99) / 100);
+	gold = ( ( cost - silver + 99 ) / 100 );
 	silver = cost - 100 * gold;
     }
 
     ch->gold -= gold;
     ch->silver -= silver;
 
-    if (ch->gold < 0)
+    if ( ch->gold < 0 )
     {
-	bug("deduct costs: gold %d < 0",ch->gold);
+	bug( "deduct costs: gold %d < 0", ch->gold );
 	ch->gold = 0;
     }
-    if (ch->silver < 0)
+    if ( ch->silver < 0 )
     {
-	bug("deduct costs: silver %d < 0",ch->silver);
+	bug( "deduct costs: silver %d < 0", ch->silver );
 	ch->silver = 0;
     }
-}   
+}
+
 /*
  * Create a 'money' obj.
  */
@@ -2219,58 +2093,56 @@ OBJ_DATA *create_money( int gold, int silver )
     char buf[MAX_STRING_LENGTH];
     OBJ_DATA *obj;
 
-    if ( gold < 0 || silver < 0 || (gold == 0 && silver == 0) )
+    if ( gold < 0 || silver < 0 || ( gold == 0 && silver == 0 ) )
     {
-	bug( "Create_money: zero or negative money.",UMIN(gold,silver));
-	gold = UMAX(1,gold);
-	silver = UMAX(1,silver);
+	bug( "Create_money: zero or negative money.", UMIN( gold, silver ) );
+	gold = UMAX( 1, gold );
+	silver = UMAX( 1, silver );
     }
 
-    if (gold == 0 && silver == 1)
+    if ( gold == 0 && silver == 1 )
     {
 	obj = create_object( get_obj_index( OBJ_VNUM_SILVER_ONE ) );
     }
-    else if (gold == 1 && silver == 0)
+    else if ( gold == 1 && silver == 0 )
     {
-	obj = create_object( get_obj_index( OBJ_VNUM_GOLD_ONE) );
+	obj = create_object( get_obj_index( OBJ_VNUM_GOLD_ONE ) );
     }
-    else if (silver == 0)
+    else if ( silver == 0 )
     {
-        obj = create_object( get_obj_index( OBJ_VNUM_GOLD_SOME ) );
-        sprintf( buf, obj->short_descr, gold );
-        free_string( obj->short_descr );
-        obj->short_descr        = str_dup( buf );
-        obj->value[1]           = gold;
-        obj->cost               = gold;
-	obj->weight		= gold/5;
+	obj = create_object( get_obj_index( OBJ_VNUM_GOLD_SOME ) );
+	sprintf( buf, obj->short_descr, gold );
+	free_string( obj->short_descr );
+	obj->short_descr = str_dup( buf );
+	obj->value[1] = gold;
+	obj->cost = gold;
+	obj->weight = gold / 5;
     }
-    else if (gold == 0)
+    else if ( gold == 0 )
     {
-        obj = create_object( get_obj_index( OBJ_VNUM_SILVER_SOME ) );
-        sprintf( buf, obj->short_descr, silver );
-        free_string( obj->short_descr );
-        obj->short_descr        = str_dup( buf );
-        obj->value[0]           = silver;
-        obj->cost               = silver;
-	obj->weight		= silver/20;
+	obj = create_object( get_obj_index( OBJ_VNUM_SILVER_SOME ) );
+	sprintf( buf, obj->short_descr, silver );
+	free_string( obj->short_descr );
+	obj->short_descr = str_dup( buf );
+	obj->value[0] = silver;
+	obj->cost = silver;
+	obj->weight = silver / 20;
     }
- 
+
     else
     {
 	obj = create_object( get_obj_index( OBJ_VNUM_COINS ) );
 	sprintf( buf, obj->short_descr, silver, gold );
 	free_string( obj->short_descr );
-	obj->short_descr	= str_dup( buf );
-	obj->value[0]		= silver;
-	obj->value[1]		= gold;
-	obj->cost		= 100 * gold + silver;
-	obj->weight		= gold / 5 + silver / 20;
+	obj->short_descr = str_dup( buf );
+	obj->value[0] = silver;
+	obj->value[1] = gold;
+	obj->cost = 100 * gold + silver;
+	obj->weight = gold / 5 + silver / 20;
     }
 
     return obj;
 }
-
-
 
 /*
  * Return # of objects which an object counts as.
@@ -2279,19 +2151,18 @@ OBJ_DATA *create_money( int gold, int silver )
 int get_obj_number( OBJ_DATA *obj )
 {
     int number;
- 
-    if (obj->item_type == ITEM_CONTAINER || obj->item_type == ITEM_MONEY
-    ||  obj->item_type == ITEM_GEM || obj->item_type == ITEM_JEWELRY)
-        number = 0;
+
+    if ( obj->item_type == ITEM_CONTAINER || obj->item_type == ITEM_MONEY
+	 || obj->item_type == ITEM_GEM || obj->item_type == ITEM_JEWELRY )
+	number = 0;
     else
-        number = 1;
- 
+	number = 1;
+
     for ( obj = obj->contains; obj != NULL; obj = obj->next_content )
-        number += get_obj_number( obj );
- 
+	number += get_obj_number( obj );
+
     return number;
 }
-
 
 /*
  * Return weight of an object, including weight of contents.
@@ -2303,19 +2174,19 @@ int get_obj_weight( OBJ_DATA *obj )
 
     weight = obj->weight;
     for ( tobj = obj->contains; tobj != NULL; tobj = tobj->next_content )
-	weight += get_obj_weight( tobj ) * WEIGHT_MULT(obj) / 100;
+	weight += get_obj_weight( tobj ) * WEIGHT_MULT( obj ) / 100;
 
     return weight;
 }
 
-int get_true_weight(OBJ_DATA *obj)
+int get_true_weight( OBJ_DATA *obj )
 {
     int weight;
- 
+
     weight = obj->weight;
     for ( obj = obj->contains; obj != NULL; obj = obj->next_content )
-        weight += get_obj_weight( obj );
- 
+	weight += get_obj_weight( obj );
+
     return weight;
 }
 
@@ -2327,27 +2198,25 @@ bool room_is_dark( ROOM_INDEX_DATA *pRoomIndex )
     if ( pRoomIndex->light > 0 )
 	return false;
 
-    if ( IS_SET(pRoomIndex->room_flags, ROOM_DARK) )
+    if ( IS_SET( pRoomIndex->room_flags, ROOM_DARK ) )
 	return true;
 
     if ( pRoomIndex->sector_type == SECT_INSIDE
-    ||   pRoomIndex->sector_type == SECT_CITY )
+	 || pRoomIndex->sector_type == SECT_CITY )
 	return false;
 
-    if ( weather_info.sunlight == SUN_SET
-    ||   weather_info.sunlight == SUN_DARK )
+    if ( weather_info.sunlight == SUN_SET || weather_info.sunlight == SUN_DARK )
 	return true;
 
     return false;
 }
 
-
-bool is_room_owner(CHAR_DATA *ch, ROOM_INDEX_DATA *room)
+bool is_room_owner( CHAR_DATA *ch, ROOM_INDEX_DATA *room )
 {
-    if (room->owner == NULL || room->owner[0] == '\0')
+    if ( room->owner == NULL || room->owner[0] == '\0' )
 	return false;
 
-    return is_name(ch->name,room->owner);
+    return is_name( ch->name, room->owner );
 }
 
 /*
@@ -2358,21 +2227,20 @@ bool room_is_private( ROOM_INDEX_DATA *pRoomIndex )
     CHAR_DATA *rch;
     int count;
 
-
-    if (pRoomIndex->owner != NULL && pRoomIndex->owner[0] != '\0')
+    if ( pRoomIndex->owner != NULL && pRoomIndex->owner[0] != '\0' )
 	return true;
 
     count = 0;
     for ( rch = pRoomIndex->people; rch != NULL; rch = rch->next_in_room )
 	count++;
 
-    if ( IS_SET(pRoomIndex->room_flags, ROOM_PRIVATE)  && count >= 2 )
+    if ( IS_SET( pRoomIndex->room_flags, ROOM_PRIVATE ) && count >= 2 )
 	return true;
 
-    if ( IS_SET(pRoomIndex->room_flags, ROOM_SOLITARY) && count >= 1 )
+    if ( IS_SET( pRoomIndex->room_flags, ROOM_SOLITARY ) && count >= 1 )
 	return true;
-    
-    if ( IS_SET(pRoomIndex->room_flags, ROOM_IMP_ONLY) )
+
+    if ( IS_SET( pRoomIndex->room_flags, ROOM_IMP_ONLY ) )
 	return true;
 
     return false;
@@ -2381,131 +2249,123 @@ bool room_is_private( ROOM_INDEX_DATA *pRoomIndex )
 /* visibility on a room -- for entering and exits */
 bool can_see_room( CHAR_DATA *ch, ROOM_INDEX_DATA *pRoomIndex )
 {
-    if (IS_SET(pRoomIndex->room_flags, ROOM_IMP_ONLY) 
-    &&  get_trust(ch) < MAX_LEVEL)
+    if ( IS_SET( pRoomIndex->room_flags, ROOM_IMP_ONLY )
+	 && get_trust( ch ) < MAX_LEVEL )
 	return false;
 
-    if (IS_SET(pRoomIndex->room_flags, ROOM_GODS_ONLY)
-    &&  !IS_IMMORTAL(ch))
+    if ( IS_SET( pRoomIndex->room_flags, ROOM_GODS_ONLY )
+	 && !IS_IMMORTAL( ch ) )
 	return false;
 
-    if (IS_SET(pRoomIndex->room_flags, ROOM_HEROES_ONLY)
-    &&  !IS_IMMORTAL(ch))
+    if ( IS_SET( pRoomIndex->room_flags, ROOM_HEROES_ONLY )
+	 && !IS_IMMORTAL( ch ) )
 	return false;
 
-    if (IS_SET(pRoomIndex->room_flags,ROOM_NEWBIES_ONLY)
-    &&  ch->level > 5 && !IS_IMMORTAL(ch))
+    if ( IS_SET( pRoomIndex->room_flags, ROOM_NEWBIES_ONLY ) && ch->level > 5
+	 && !IS_IMMORTAL( ch ) )
 	return false;
 
-    if (!IS_IMMORTAL(ch) && pRoomIndex->clan && ch->clan != pRoomIndex->clan)
+    if ( !IS_IMMORTAL( ch ) && pRoomIndex->clan
+	 && ch->clan != pRoomIndex->clan )
 	return false;
 
     return true;
 }
-
-
 
 /*
  * True if char can see victim.
  */
 bool can_see( CHAR_DATA *ch, CHAR_DATA *victim )
 {
-/* RT changed so that WIZ_INVIS has levels */
+    /* RT changed so that WIZ_INVIS has levels */
     if ( ch == victim )
 	return true;
-    
-    if ( get_trust(ch) < victim->invis_level)
+
+    if ( get_trust( ch ) < victim->invis_level )
 	return false;
 
-
-    if (get_trust(ch) < victim->incog_level && ch->in_room != victim->in_room)
+    if ( get_trust( ch ) < victim->incog_level
+	 && ch->in_room != victim->in_room )
 	return false;
 
-    if ( (!IS_NPC(ch) && IS_SET(ch->act, PLR_HOLYLIGHT)) 
-    ||   (IS_NPC(ch) && IS_IMMORTAL(ch)))
+    if ( ( !IS_NPC( ch ) && IS_SET( ch->act, PLR_HOLYLIGHT ) )
+	 || ( IS_NPC( ch ) && IS_IMMORTAL( ch ) ) )
 	return true;
 
-    if ( IS_AFFECTED(ch, AFF_BLIND) )
+    if ( IS_AFFECTED( ch, AFF_BLIND ) )
 	return false;
 
-    if ( room_is_dark( ch->in_room ) && !IS_AFFECTED(ch, AFF_INFRARED) )
+    if ( room_is_dark( ch->in_room ) && !IS_AFFECTED( ch, AFF_INFRARED ) )
 	return false;
 
-    if ( IS_AFFECTED(victim, AFF_INVISIBLE)
-    &&   !IS_AFFECTED(ch, AFF_DETECT_INVIS) )
+    if ( IS_AFFECTED( victim, AFF_INVISIBLE )
+	 && !IS_AFFECTED( ch, AFF_DETECT_INVIS ) )
 	return false;
 
     /* sneaking */
-    if ( IS_AFFECTED(victim, AFF_SNEAK)
-    &&   !IS_AFFECTED(ch,AFF_DETECT_HIDDEN)
-    &&   victim->fighting == NULL)
+    if ( IS_AFFECTED( victim, AFF_SNEAK )
+	 && !IS_AFFECTED( ch, AFF_DETECT_HIDDEN ) && victim->fighting == NULL )
     {
 	int chance;
-	chance = get_skill(victim,gsn_sneak);
-	chance += get_curr_stat(victim,STAT_DEX) * 3/2;
- 	chance -= get_curr_stat(ch,STAT_INT) * 2;
-	chance -= ch->level - victim->level * 3/2;
+	chance = get_skill( victim, gsn_sneak );
+	chance += get_curr_stat( victim, STAT_DEX ) * 3 / 2;
+	chance -= get_curr_stat( ch, STAT_INT ) * 2;
+	chance -= ch->level - victim->level * 3 / 2;
 
-	if (number_percent() < chance)
+	if ( number_percent() < chance )
 	    return false;
     }
 
-    if ( IS_AFFECTED(victim, AFF_HIDE)
-    &&   !IS_AFFECTED(ch, AFF_DETECT_HIDDEN)
-    &&   victim->fighting == NULL)
+    if ( IS_AFFECTED( victim, AFF_HIDE )
+	 && !IS_AFFECTED( ch, AFF_DETECT_HIDDEN ) && victim->fighting == NULL )
 	return false;
 
     return true;
 }
-
-
 
 /*
  * True if char can see obj.
  */
 bool can_see_obj( CHAR_DATA *ch, OBJ_DATA *obj )
 {
-    if ( !IS_NPC(ch) && IS_SET(ch->act, PLR_HOLYLIGHT) )
+    if ( !IS_NPC( ch ) && IS_SET( ch->act, PLR_HOLYLIGHT ) )
 	return true;
 
-    if ( IS_SET(obj->extra_flags,ITEM_VIS_DEATH))
+    if ( IS_SET( obj->extra_flags, ITEM_VIS_DEATH ) )
 	return false;
 
-    if ( IS_AFFECTED( ch, AFF_BLIND ) && obj->item_type != ITEM_POTION)
+    if ( IS_AFFECTED( ch, AFF_BLIND ) && obj->item_type != ITEM_POTION )
 	return false;
 
     if ( obj->item_type == ITEM_LIGHT && obj->value[2] != 0 )
 	return true;
 
-    if ( IS_SET(obj->extra_flags, ITEM_INVIS)
-    &&   !IS_AFFECTED(ch, AFF_DETECT_INVIS) )
-        return false;
+    if ( IS_SET( obj->extra_flags, ITEM_INVIS )
+	 && !IS_AFFECTED( ch, AFF_DETECT_INVIS ) )
+	return false;
 
-    if ( IS_OBJ_STAT(obj,ITEM_GLOW))
+    if ( IS_OBJ_STAT( obj, ITEM_GLOW ) )
 	return true;
 
-    if ( room_is_dark( ch->in_room ) && !IS_AFFECTED(ch, AFF_DARK_VISION) )
+    if ( room_is_dark( ch->in_room ) && !IS_AFFECTED( ch, AFF_DARK_VISION ) )
 	return false;
 
     return true;
 }
-
-
 
 /*
  * True if char can drop obj.
  */
 bool can_drop_obj( CHAR_DATA *ch, OBJ_DATA *obj )
 {
-    if ( !IS_SET(obj->extra_flags, ITEM_NODROP) )
+    if ( !IS_SET( obj->extra_flags, ITEM_NODROP ) )
 	return true;
 
-    if ( !IS_NPC(ch) && ch->level >= LEVEL_IMMORTAL )
+    if ( !IS_NPC( ch ) && ch->level >= LEVEL_IMMORTAL )
 	return true;
 
     return false;
 }
-
 
 /*
  * Return ascii name of an affect location.
@@ -2514,37 +2374,35 @@ char *affect_loc_name( int location )
 {
     switch ( location )
     {
-    case APPLY_NONE:		return "none";
-    case APPLY_STR:		return "strength";
-    case APPLY_DEX:		return "dexterity";
-    case APPLY_INT:		return "intelligence";
-    case APPLY_WIS:		return "wisdom";
-    case APPLY_CON:		return "constitution";
-    case APPLY_SEX:		return "sex";
-    case APPLY_CLASS:		return "class";
-    case APPLY_LEVEL:		return "level";
-    case APPLY_AGE:		return "age";
-    case APPLY_MANA:		return "mana";
-    case APPLY_HIT:		return "hp";
-    case APPLY_MOVE:		return "moves";
-    case APPLY_GOLD:		return "gold";
-    case APPLY_EXP:		return "experience";
-    case APPLY_AC:		return "armor class";
-    case APPLY_HITROLL:		return "hit roll";
-    case APPLY_DAMROLL:		return "damage roll";
-    case APPLY_SAVES:		return "saves";
-    case APPLY_SAVING_ROD:	return "save vs rod";
-    case APPLY_SAVING_PETRI:	return "save vs petrification";
-    case APPLY_SAVING_BREATH:	return "save vs breath";
-    case APPLY_SAVING_SPELL:	return "save vs spell";
-    case APPLY_SPELL_AFFECT:	return "none";
+    case APPLY_NONE:	      return "none";
+    case APPLY_STR:	      return "strength";
+    case APPLY_DEX:	      return "dexterity";
+    case APPLY_INT:	      return "intelligence";
+    case APPLY_WIS:	      return "wisdom";
+    case APPLY_CON:	      return "constitution";
+    case APPLY_SEX:	      return "sex";
+    case APPLY_CLASS:	      return "class";
+    case APPLY_LEVEL:	      return "level";
+    case APPLY_AGE:	      return "age";
+    case APPLY_MANA:	      return "mana";
+    case APPLY_HIT:	      return "hp";
+    case APPLY_MOVE:	      return "moves";
+    case APPLY_GOLD:	      return "gold";
+    case APPLY_EXP:	      return "experience";
+    case APPLY_AC:	      return "armor class";
+    case APPLY_HITROLL:	      return "hit roll";
+    case APPLY_DAMROLL:	      return "damage roll";
+    case APPLY_SAVES:	      return "saves";
+    case APPLY_SAVING_ROD:    return "save vs rod";
+    case APPLY_SAVING_PETRI:  return "save vs petrification";
+    case APPLY_SAVING_BREATH: return "save vs breath";
+    case APPLY_SAVING_SPELL:  return "save vs spell";
+    case APPLY_SPELL_AFFECT:  return "none";
     }
 
     bug( "Affect_location_name: unknown location %d.", location );
     return "(unknown)";
 }
-
-
 
 /*
  * Return ascii name of an affect bit vector.
@@ -2582,10 +2440,8 @@ char *affect_bit_name( int vector )
     if ( vector & AFF_PLAGUE	    ) strcat( buf, " plague" 	    );
     if ( vector & AFF_DARK_VISION   ) strcat( buf, " dark_vision"   );
     /* clang-format on */
-    return ( buf[0] != '\0' ) ? buf+1 : "none";
+    return ( buf[0] != '\0' ) ? buf + 1 : "none";
 }
-
-
 
 /*
  * Return ascii name of extra flags vector.
@@ -2618,7 +2474,7 @@ char *extra_bit_name( int extra_flags )
     if ( extra_flags & ITEM_BURN_PROOF	 ) strcat( buf, " burn_proof"	);
     if ( extra_flags & ITEM_NOUNCURSE	 ) strcat( buf, " no_uncurse"	);
     /* clang-format on */
-    return ( buf[0] != '\0' ) ? buf+1 : "none";
+    return ( buf[0] != '\0' ) ? buf + 1 : "none";
 }
 
 /* return ascii name of an act vector */
@@ -2628,10 +2484,10 @@ char *act_bit_name( int act_flags )
 
     buf[0] = '\0';
 
-    if (IS_SET(act_flags,ACT_IS_NPC))
-    { 
- 	strcat(buf," npc");
-    	/* clang-format off */
+    if ( IS_SET( act_flags, ACT_IS_NPC ) )
+    {
+	strcat( buf, " npc" );
+	/* clang-format off */
     	if (act_flags & ACT_SENTINEL 	) strcat(buf, " sentinel");
     	if (act_flags & ACT_SCAVENGER	) strcat(buf, " scavenger");
 	if (act_flags & ACT_AGGRESSIVE	) strcat(buf, " aggressive");
@@ -2651,11 +2507,11 @@ char *act_bit_name( int act_flags )
 	if (act_flags & ACT_IS_CHANGER  ) strcat(buf, " changer");
 	if (act_flags & ACT_GAIN	) strcat(buf, " skill_train");
 	if (act_flags & ACT_UPDATE_ALWAYS) strcat(buf," update_always");
-    	/* clang-format on */
+	/* clang-format on */
     }
     else
     {
-	strcat(buf," player");
+	strcat( buf, " player" );
 	/* clang-format off */
 	if (act_flags & PLR_AUTOASSIST	) strcat(buf, " autoassist");
 	if (act_flags & PLR_AUTOEXIT	) strcat(buf, " autoexit");
@@ -2672,10 +2528,10 @@ char *act_bit_name( int act_flags )
 	if (act_flags & PLR_KILLER	) strcat(buf, " killer");
 	/* clang-format on */
     }
-    return ( buf[0] != '\0' ) ? buf+1 : "none";
+    return ( buf[0] != '\0' ) ? buf + 1 : "none";
 }
 
-char *comm_bit_name(int comm_flags)
+char *comm_bit_name( int comm_flags )
 {
     static char buf[512];
 
@@ -2699,12 +2555,11 @@ char *comm_bit_name(int comm_flags)
     if (comm_flags & COMM_NOTELL	) strcat(buf, " no_tell");
     if (comm_flags & COMM_NOCHANNELS	) strcat(buf, " no_channels");
     /* clang-format on */
-    
 
-    return ( buf[0] != '\0' ) ? buf+1 : "none";
+    return ( buf[0] != '\0' ) ? buf + 1 : "none";
 }
 
-char *imm_bit_name(int imm_flags)
+char *imm_bit_name( int imm_flags )
 {
     static char buf[512];
 
@@ -2735,14 +2590,14 @@ char *imm_bit_name(int imm_flags)
     if (imm_flags & VULN_SILVER	) strcat(buf, " silver");
     /* clang-format on */
 
-    return ( buf[0] != '\0' ) ? buf+1 : "none";
+    return ( buf[0] != '\0' ) ? buf + 1 : "none";
 }
 
-char *wear_bit_name(int wear_flags)
+char *wear_bit_name( int wear_flags )
 {
     static char buf[512];
 
-    buf [0] = '\0';
+    buf[0] = '\0';
     /* clang-format off */
     if (wear_flags & ITEM_TAKE		) strcat(buf, " take");
     if (wear_flags & ITEM_WEAR_FINGER	) strcat(buf, " finger");
@@ -2763,16 +2618,18 @@ char *wear_bit_name(int wear_flags)
     if (wear_flags & ITEM_WEAR_FLOAT	) strcat(buf, " float");
     /* clang-format on */
 
-    return ( buf[0] != '\0' ) ? buf+1 : "none";
+    return ( buf[0] != '\0' ) ? buf + 1 : "none";
 }
 
-char *form_bit_name(int form_flags)
+char *form_bit_name( int form_flags )
 {
     static char buf[512];
 
     buf[0] = '\0';
-    if (form_flags & FORM_POISON	) strcat(buf, " poison");
-    else if (form_flags & FORM_EDIBLE	) strcat(buf, " edible");
+    if ( form_flags & FORM_POISON )
+	strcat( buf, " poison" );
+    else if ( form_flags & FORM_EDIBLE )
+	strcat( buf, " edible" );
     /* clang-format off */
     if (form_flags & FORM_MAGICAL	) strcat(buf, " magical");
     if (form_flags & FORM_INSTANT_DECAY	) strcat(buf, " instant_rot");
@@ -2800,10 +2657,10 @@ char *form_bit_name(int form_flags)
     if (form_flags & FORM_COLD_BLOOD 	) strcat(buf, " cold_blooded");
     /* clang-format on */
 
-    return ( buf[0] != '\0' ) ? buf+1 : "none";
+    return ( buf[0] != '\0' ) ? buf + 1 : "none";
 }
 
-char *part_bit_name(int part_flags)
+char *part_bit_name( int part_flags )
 {
     static char buf[512];
 
@@ -2832,10 +2689,10 @@ char *part_bit_name(int part_flags)
     if (part_flags & PART_SCALES	) strcat(buf, " scales");
     /* clang-format on */
 
-    return ( buf[0] != '\0' ) ? buf+1 : "none";
+    return ( buf[0] != '\0' ) ? buf + 1 : "none";
 }
 
-char *weapon_bit_name(int weapon_flags)
+char *weapon_bit_name( int weapon_flags )
 {
     static char buf[512];
 
@@ -2851,10 +2708,10 @@ char *weapon_bit_name(int weapon_flags)
     if (weapon_flags & WEAPON_POISON	) strcat(buf, " poison");
     /* clang-format on */
 
-    return ( buf[0] != '\0' ) ? buf+1 : "none";
+    return ( buf[0] != '\0' ) ? buf + 1 : "none";
 }
 
-char *cont_bit_name( int cont_flags)
+char *cont_bit_name( int cont_flags )
 {
     static char buf[512];
 
@@ -2867,11 +2724,10 @@ char *cont_bit_name( int cont_flags)
     if (cont_flags & CONT_LOCKED	) strcat(buf, " locked");
     /* clang-format on */
 
-    return (buf[0] != '\0' ) ? buf+1 : "none";
+    return ( buf[0] != '\0' ) ? buf + 1 : "none";
 }
 
-
-char *off_bit_name(int off_flags)
+char *off_bit_name( int off_flags )
 {
     static char buf[512];
 
@@ -2901,497 +2757,469 @@ char *off_bit_name(int off_flags)
     if (off_flags & ASSIST_VNUM		) strcat(buf, " assist_vnum");
     /* clang-format on */
 
-    return ( buf[0] != '\0' ) ? buf+1 : "none";
+    return ( buf[0] != '\0' ) ? buf + 1 : "none";
 }
 
-
-
-void acid_effect(void *vo, int level, int dam, int target)
+void acid_effect( void *vo, int level, int dam, int target )
 {
-    if (target == TARGET_ROOM) /* nail objects on the floor */
-     {
+    if ( target == TARGET_ROOM ) /* nail objects on the floor */
+    {
 	ROOM_INDEX_DATA *room = (ROOM_INDEX_DATA *) vo;
 	OBJ_DATA *obj, *obj_next;
 
-	for (obj = room->contents; obj != NULL; obj = obj_next)
+	for ( obj = room->contents; obj != NULL; obj = obj_next )
 	{
 	    obj_next = obj->next_content;
-	    acid_effect(obj,level,dam,TARGET_OBJ);
+	    acid_effect( obj, level, dam, TARGET_OBJ );
 	}
 	return;
     }
 
-    if (target == TARGET_CHAR)  /* do the effect on a victim */
+    if ( target == TARGET_CHAR ) /* do the effect on a victim */
     {
 	CHAR_DATA *victim = (CHAR_DATA *) vo;
 	OBJ_DATA *obj, *obj_next;
-	
+
 	/* let's toast some gear */
-	for (obj = victim->carrying; obj != NULL; obj = obj_next)
+	for ( obj = victim->carrying; obj != NULL; obj = obj_next )
 	{
 	    obj_next = obj->next_content;
-	    acid_effect(obj,level,dam,TARGET_OBJ);
+	    acid_effect( obj, level, dam, TARGET_OBJ );
 	}
 	return;
     }
 
-    if (target == TARGET_OBJ) /* toast an object */
+    if ( target == TARGET_OBJ ) /* toast an object */
     {
 	OBJ_DATA *obj = (OBJ_DATA *) vo;
-	OBJ_DATA *t_obj,*n_obj;
+	OBJ_DATA *t_obj, *n_obj;
 	int chance;
 	char *msg;
 
-	if (IS_OBJ_STAT(obj,ITEM_BURN_PROOF)
-	||  IS_OBJ_STAT(obj,ITEM_NOPURGE)
-	||  number_range(0,4) == 0)
+	if ( IS_OBJ_STAT( obj, ITEM_BURN_PROOF )
+	     || IS_OBJ_STAT( obj, ITEM_NOPURGE ) || number_range( 0, 4 ) == 0 )
 	    return;
 
 	chance = level / 4 + dam / 10;
 
-	if (chance > 25)
-	    chance = (chance - 25) / 2 + 25;
-	 if (chance > 50)
-	    chance = (chance - 50) / 2 + 50;
+	if ( chance > 25 )
+	    chance = ( chance - 25 ) / 2 + 25;
+	if ( chance > 50 )
+	    chance = ( chance - 50 ) / 2 + 50;
 
-	if (IS_OBJ_STAT(obj,ITEM_BLESS))
+	if ( IS_OBJ_STAT( obj, ITEM_BLESS ) )
 	    chance -= 5;
 
 	chance -= obj->level * 2;
 
-	switch (obj->item_type)
+	switch ( obj->item_type )
 	{
-	    default:
-		return;
-	    case ITEM_CONTAINER:
-	    case ITEM_CORPSE_PC:
-	    case ITEM_CORPSE_NPC:
-		msg = "$p fumes and dissolves.";
-		break;
-	    case ITEM_ARMOR:
-		msg = "$p is pitted and etched.";
-		break;
-	    case ITEM_CLOTHING:
-		msg = "$p is corroded into scrap.";
-	 	break;
-	    case ITEM_STAFF:
-	    case ITEM_WAND:
-		chance -= 10;
-		msg = "$p corrodes and breaks.";
-		break;
-	    case ITEM_SCROLL:
-		chance += 10;
-		msg = "$p is burned into waste.";
-		break; 
+	default:	      return;
+	case ITEM_CONTAINER:
+	case ITEM_CORPSE_PC:
+	case ITEM_CORPSE_NPC: msg = "$p fumes and dissolves."; break;
+	case ITEM_ARMOR:      msg = "$p is pitted and etched."; break;
+	case ITEM_CLOTHING:   msg = "$p is corroded into scrap."; break;
+	case ITEM_STAFF:
+	case ITEM_WAND:
+	    chance -= 10;
+	    msg = "$p corrodes and breaks.";
+	    break;
+	case ITEM_SCROLL:
+	    chance += 10;
+	    msg = "$p is burned into waste.";
+	    break;
 	}
 
-	chance = URANGE(5,chance,95);
+	chance = URANGE( 5, chance, 95 );
 
-	if (number_percent() > chance)
+	if ( number_percent() > chance )
 	    return;
 
-	if (obj->carried_by != NULL)
-	    act(msg,obj->carried_by,obj,NULL,TO_ALL);
-	else if (obj->in_room != NULL && obj->in_room->people != NULL)
-	    act(msg,obj->in_room->people,obj,NULL,TO_ALL);
+	if ( obj->carried_by != NULL )
+	    act( msg, obj->carried_by, obj, NULL, TO_ALL );
+	else if ( obj->in_room != NULL && obj->in_room->people != NULL )
+	    act( msg, obj->in_room->people, obj, NULL, TO_ALL );
 
-	if (obj->item_type == ITEM_ARMOR)  /* etch it */
+	if ( obj->item_type == ITEM_ARMOR ) /* etch it */
 	{
 	    AFFECT_DATA *paf;
 	    bool af_found = false;
 	    int i;
 
- 	    affect_enchant(obj);
+	    affect_enchant( obj );
 
-	    for ( paf = obj->affected; paf != NULL; paf = paf->next)
-            {
-                if ( paf->location == APPLY_AC)
-                {
-                    af_found = true;
-                    paf->type = -1;
-                    paf->modifier += 1;
-                    paf->level = UMAX(paf->level,level);
+	    for ( paf = obj->affected; paf != NULL; paf = paf->next )
+	    {
+		if ( paf->location == APPLY_AC )
+		{
+		    af_found = true;
+		    paf->type = -1;
+		    paf->modifier += 1;
+		    paf->level = UMAX( paf->level, level );
 		    break;
-                }
-            }
- 
-            if (!af_found)
-            /* needs a new affect */
-            {
+		}
+	    }
+
+	    if ( !af_found )
+	    /* needs a new affect */
+	    {
 		paf = new_affect();
- 
-                paf->type       = -1;
-                paf->level      = level;
-                paf->duration   = -1;
-                paf->location   = APPLY_AC;
-                paf->modifier   =  1;
-                paf->bitvector  = 0;
-                paf->next       = obj->affected;
-                obj->affected   = paf;
-            }
- 
-            if (obj->carried_by != NULL && obj->wear_loc != WEAR_NONE)
-                for (i = 0; i < 4; i++)
-                    obj->carried_by->armor[i] += 1;
-            return;
+
+		paf->type = -1;
+		paf->level = level;
+		paf->duration = -1;
+		paf->location = APPLY_AC;
+		paf->modifier = 1;
+		paf->bitvector = 0;
+		paf->next = obj->affected;
+		obj->affected = paf;
+	    }
+
+	    if ( obj->carried_by != NULL && obj->wear_loc != WEAR_NONE )
+		for ( i = 0; i < 4; i++ )
+		    obj->carried_by->armor[i] += 1;
+	    return;
 	}
 
 	/* get rid of the object */
-	if (obj->contains)  /* dump contents */
+	if ( obj->contains ) /* dump contents */
 	{
-	    for (t_obj = obj->contains; t_obj != NULL; t_obj = n_obj)
+	    for ( t_obj = obj->contains; t_obj != NULL; t_obj = n_obj )
 	    {
 		n_obj = t_obj->next_content;
-		obj_from_obj(t_obj);
-		if (obj->in_room != NULL)
-		    obj_to_room(t_obj,obj->in_room);
-		else if (obj->carried_by != NULL)
-		    obj_to_room(t_obj,obj->carried_by->in_room);
+		obj_from_obj( t_obj );
+		if ( obj->in_room != NULL )
+		    obj_to_room( t_obj, obj->in_room );
+		else if ( obj->carried_by != NULL )
+		    obj_to_room( t_obj, obj->carried_by->in_room );
 		else
 		{
-		    extract_obj(t_obj);
+		    extract_obj( t_obj );
 		    continue;
 		}
 
-		acid_effect(t_obj,level/2,dam/2,TARGET_OBJ);
+		acid_effect( t_obj, level / 2, dam / 2, TARGET_OBJ );
 	    }
- 	}
+	}
 
-	extract_obj(obj);
+	extract_obj( obj );
 	return;
     }
 }
 
-
-void cold_effect(void *vo, int level, int dam, int target)
+void cold_effect( void *vo, int level, int dam, int target )
 {
-    if (target == TARGET_ROOM) /* nail objects on the floor */
-    {
-        ROOM_INDEX_DATA *room = (ROOM_INDEX_DATA *) vo;
-        OBJ_DATA *obj, *obj_next;
- 
-        for (obj = room->contents; obj != NULL; obj = obj_next)
-        {
-            obj_next = obj->next_content;
-            cold_effect(obj,level,dam,TARGET_OBJ);
-        }
-        return;
-    }
-
-    if (target == TARGET_CHAR) /* whack a character */
-    {
-	CHAR_DATA *victim = (CHAR_DATA *) vo;
-	OBJ_DATA *obj, *obj_next;
-	
-	/* chill touch effect */
-	if (!saves_spell(level/4 + dam / 20, victim, DAM_COLD))
-	{
-	    AFFECT_DATA af;
-
-            act("$n turns blue and shivers.",victim,NULL,NULL,TO_ROOM);
-	    act("A chill sinks deep into your bones.",victim,NULL,NULL,TO_CHAR);
-            af.where     = TO_AFFECTS;
-            af.type      = skill_lookup("chill touch");
-            af.level     = level;
-            af.duration  = 6;
-            af.location  = APPLY_STR;
-            af.modifier  = -1;
-            af.bitvector = 0;
-            affect_join( victim, &af );
-	}
-
-	/* hunger! (warmth sucked out */
-	if (!IS_NPC(victim))
-	    gain_condition(victim,COND_HUNGER,dam/20);
-
-	/* let's toast some gear */
-	for (obj = victim->carrying; obj != NULL; obj = obj_next)
-	{
-	    obj_next = obj->next_content;
-	    cold_effect(obj,level,dam,TARGET_OBJ);
-	}
-	return;
-   }
-
-   if (target == TARGET_OBJ) /* toast an object */
-   {
-	OBJ_DATA *obj = (OBJ_DATA *) vo;
-	int chance;
-	char *msg;
-
-	if (IS_OBJ_STAT(obj,ITEM_BURN_PROOF)
-	||  IS_OBJ_STAT(obj,ITEM_NOPURGE)
-	||  number_range(0,4) == 0)
-	    return;
-
-	chance = level / 4 + dam / 10;
-
-	if (chance > 25)
-	    chance = (chance - 25) / 2 + 25;
-	if (chance > 50)
-	    chance = (chance - 50) / 2 + 50;
-
-	if (IS_OBJ_STAT(obj,ITEM_BLESS))
-	    chance -= 5;
-
- 	chance -= obj->level * 2;
-
-	switch(obj->item_type)
-	{
-	    default:
-		return;
-	    case ITEM_POTION:
-		msg = "$p freezes and shatters!";
-		chance += 25;
-		break;
-	    case ITEM_DRINK_CON:
-		msg = "$p freezes and shatters!";
-		chance += 5;
-		break;
-	}
-
-	chance = URANGE(5,chance,95);
-
-	if (number_percent() > chance)
-	    return;
-
-	if (obj->carried_by != NULL)
-	    act(msg,obj->carried_by,obj,NULL,TO_ALL);
-	else if (obj->in_room != NULL && obj->in_room->people != NULL)
-	    act(msg,obj->in_room->people,obj,NULL,TO_ALL);
-
-	extract_obj(obj);
-	return;
-    }
-}
-   
-
-
-void fire_effect(void *vo, int level, int dam, int target)
-{
-    if (target == TARGET_ROOM)  /* nail objects on the floor */
+    if ( target == TARGET_ROOM ) /* nail objects on the floor */
     {
 	ROOM_INDEX_DATA *room = (ROOM_INDEX_DATA *) vo;
 	OBJ_DATA *obj, *obj_next;
 
-	for (obj = room->contents; obj != NULL; obj = obj_next)
+	for ( obj = room->contents; obj != NULL; obj = obj_next )
 	{
 	    obj_next = obj->next_content;
-	    fire_effect(obj,level,dam,TARGET_OBJ);
+	    cold_effect( obj, level, dam, TARGET_OBJ );
 	}
 	return;
     }
- 
-    if (target == TARGET_CHAR)   /* do the effect on a victim */
+
+    if ( target == TARGET_CHAR ) /* whack a character */
+    {
+	CHAR_DATA *victim = (CHAR_DATA *) vo;
+	OBJ_DATA *obj, *obj_next;
+
+	/* chill touch effect */
+	if ( !saves_spell( level / 4 + dam / 20, victim, DAM_COLD ) )
+	{
+	    AFFECT_DATA af;
+
+	    act( "$n turns blue and shivers.", victim, NULL, NULL, TO_ROOM );
+	    act( "A chill sinks deep into your bones.", victim, NULL, NULL,
+		 TO_CHAR );
+	    af.where = TO_AFFECTS;
+	    af.type = skill_lookup( "chill touch" );
+	    af.level = level;
+	    af.duration = 6;
+	    af.location = APPLY_STR;
+	    af.modifier = -1;
+	    af.bitvector = 0;
+	    affect_join( victim, &af );
+	}
+
+	/* hunger! (warmth sucked out */
+	if ( !IS_NPC( victim ) )
+	    gain_condition( victim, COND_HUNGER, dam / 20 );
+
+	/* let's toast some gear */
+	for ( obj = victim->carrying; obj != NULL; obj = obj_next )
+	{
+	    obj_next = obj->next_content;
+	    cold_effect( obj, level, dam, TARGET_OBJ );
+	}
+	return;
+    }
+
+    if ( target == TARGET_OBJ ) /* toast an object */
+    {
+	OBJ_DATA *obj = (OBJ_DATA *) vo;
+	int chance;
+	char *msg;
+
+	if ( IS_OBJ_STAT( obj, ITEM_BURN_PROOF )
+	     || IS_OBJ_STAT( obj, ITEM_NOPURGE ) || number_range( 0, 4 ) == 0 )
+	    return;
+
+	chance = level / 4 + dam / 10;
+
+	if ( chance > 25 )
+	    chance = ( chance - 25 ) / 2 + 25;
+	if ( chance > 50 )
+	    chance = ( chance - 50 ) / 2 + 50;
+
+	if ( IS_OBJ_STAT( obj, ITEM_BLESS ) )
+	    chance -= 5;
+
+	chance -= obj->level * 2;
+
+	switch ( obj->item_type )
+	{
+	default: return;
+	case ITEM_POTION:
+	    msg = "$p freezes and shatters!";
+	    chance += 25;
+	    break;
+	case ITEM_DRINK_CON:
+	    msg = "$p freezes and shatters!";
+	    chance += 5;
+	    break;
+	}
+
+	chance = URANGE( 5, chance, 95 );
+
+	if ( number_percent() > chance )
+	    return;
+
+	if ( obj->carried_by != NULL )
+	    act( msg, obj->carried_by, obj, NULL, TO_ALL );
+	else if ( obj->in_room != NULL && obj->in_room->people != NULL )
+	    act( msg, obj->in_room->people, obj, NULL, TO_ALL );
+
+	extract_obj( obj );
+	return;
+    }
+}
+
+void fire_effect( void *vo, int level, int dam, int target )
+{
+    if ( target == TARGET_ROOM ) /* nail objects on the floor */
+    {
+	ROOM_INDEX_DATA *room = (ROOM_INDEX_DATA *) vo;
+	OBJ_DATA *obj, *obj_next;
+
+	for ( obj = room->contents; obj != NULL; obj = obj_next )
+	{
+	    obj_next = obj->next_content;
+	    fire_effect( obj, level, dam, TARGET_OBJ );
+	}
+	return;
+    }
+
+    if ( target == TARGET_CHAR ) /* do the effect on a victim */
     {
 	CHAR_DATA *victim = (CHAR_DATA *) vo;
 	OBJ_DATA *obj, *obj_next;
 
 	/* chance of blindness */
-	if (!IS_AFFECTED(victim,AFF_BLIND)
-	&&  !saves_spell(level / 4 + dam / 20, victim,DAM_FIRE))
+	if ( !IS_AFFECTED( victim, AFF_BLIND )
+	     && !saves_spell( level / 4 + dam / 20, victim, DAM_FIRE ) )
 	{
-            AFFECT_DATA af;
-            act("$n is blinded by smoke!",victim,NULL,NULL,TO_ROOM);
-            act("Your eyes tear up from smoke...you can't see a thing!",
-		victim,NULL,NULL,TO_CHAR);
-	 
-            af.where        = TO_AFFECTS;
-            af.type         = skill_lookup("fire breath");
-            af.level        = level;
-            af.duration     = number_range(0,level/10);
-            af.location     = APPLY_HITROLL;
-            af.modifier     = -4;
-            af.bitvector    = AFF_BLIND;
- 
-            affect_to_char(victim,&af);
+	    AFFECT_DATA af;
+	    act( "$n is blinded by smoke!", victim, NULL, NULL, TO_ROOM );
+	    act( "Your eyes tear up from smoke...you can't see a thing!",
+		 victim, NULL, NULL, TO_CHAR );
+
+	    af.where = TO_AFFECTS;
+	    af.type = skill_lookup( "fire breath" );
+	    af.level = level;
+	    af.duration = number_range( 0, level / 10 );
+	    af.location = APPLY_HITROLL;
+	    af.modifier = -4;
+	    af.bitvector = AFF_BLIND;
+
+	    affect_to_char( victim, &af );
 	}
 
 	/* getting thirsty */
-	if (!IS_NPC(victim))
-	    gain_condition(victim,COND_THIRST,dam/20);
+	if ( !IS_NPC( victim ) )
+	    gain_condition( victim, COND_THIRST, dam / 20 );
 
 	/* let's toast some gear! */
-	for (obj = victim->carrying; obj != NULL; obj = obj_next)
+	for ( obj = victim->carrying; obj != NULL; obj = obj_next )
 	{
 	    obj_next = obj->next_content;
 
-	    fire_effect(obj,level,dam,TARGET_OBJ);
-        }
+	    fire_effect( obj, level, dam, TARGET_OBJ );
+	}
 	return;
     }
 
-    if (target == TARGET_OBJ)  /* toast an object */
+    if ( target == TARGET_OBJ ) /* toast an object */
     {
 	OBJ_DATA *obj = (OBJ_DATA *) vo;
-	OBJ_DATA *t_obj,*n_obj;
+	OBJ_DATA *t_obj, *n_obj;
 	int chance;
 	char *msg;
 
-    	if (IS_OBJ_STAT(obj,ITEM_BURN_PROOF)
-        ||  IS_OBJ_STAT(obj,ITEM_NOPURGE)
-	||  number_range(0,4) == 0)
-            return;
- 
-        chance = level / 4 + dam / 10;
- 
-        if (chance > 25)
-            chance = (chance - 25) / 2 + 25;
-        if (chance > 50)
-            chance = (chance - 50) / 2 + 50;
-
-        if (IS_OBJ_STAT(obj,ITEM_BLESS))
-            chance -= 5;
-        chance -= obj->level * 2;
-
-        switch ( obj->item_type )
-        {
-        default:             
+	if ( IS_OBJ_STAT( obj, ITEM_BURN_PROOF )
+	     || IS_OBJ_STAT( obj, ITEM_NOPURGE ) || number_range( 0, 4 ) == 0 )
 	    return;
-        case ITEM_CONTAINER:
-            msg = "$p ignites and burns!";
-            break;
-        case ITEM_POTION:
-            chance += 25;
-            msg = "$p bubbles and boils!";
-            break;
-        case ITEM_SCROLL:
-            chance += 50;
-            msg = "$p crackles and burns!";
-            break;
-        case ITEM_STAFF:
-            chance += 10;
-            msg = "$p smokes and chars!";
-            break;
-        case ITEM_WAND:
-            msg = "$p sparks and sputters!";
-            break;
-        case ITEM_FOOD:
-            msg = "$p blackens and crisps!";
-            break;
-        case ITEM_PILL:
-            msg = "$p melts and drips!";
-            break;
-        }
 
-        chance = URANGE(5,chance,95);
+	chance = level / 4 + dam / 10;
 
-        if (number_percent() > chance)
-            return;
- 
-	if (obj->carried_by != NULL)
-            act( msg, obj->carried_by, obj, NULL, TO_ALL );
-	else if (obj->in_room != NULL && obj->in_room->people != NULL)
-	    act(msg,obj->in_room->people,obj,NULL,TO_ALL);
+	if ( chance > 25 )
+	    chance = ( chance - 25 ) / 2 + 25;
+	if ( chance > 50 )
+	    chance = ( chance - 50 ) / 2 + 50;
 
-        if (obj->contains)
-        {
-            /* dump the contents */
- 
-            for (t_obj = obj->contains; t_obj != NULL; t_obj = n_obj)
-            {
-                n_obj = t_obj->next_content;
-                obj_from_obj(t_obj);
-		if (obj->in_room != NULL)
-                    obj_to_room(t_obj,obj->in_room);
-		else if (obj->carried_by != NULL)
-		    obj_to_room(t_obj,obj->carried_by->in_room);
+	if ( IS_OBJ_STAT( obj, ITEM_BLESS ) )
+	    chance -= 5;
+	chance -= obj->level * 2;
+
+	switch ( obj->item_type )
+	{
+	default:	     return;
+	case ITEM_CONTAINER: msg = "$p ignites and burns!"; break;
+	case ITEM_POTION:
+	    chance += 25;
+	    msg = "$p bubbles and boils!";
+	    break;
+	case ITEM_SCROLL:
+	    chance += 50;
+	    msg = "$p crackles and burns!";
+	    break;
+	case ITEM_STAFF:
+	    chance += 10;
+	    msg = "$p smokes and chars!";
+	    break;
+	case ITEM_WAND: msg = "$p sparks and sputters!"; break;
+	case ITEM_FOOD: msg = "$p blackens and crisps!"; break;
+	case ITEM_PILL: msg = "$p melts and drips!"; break;
+	}
+
+	chance = URANGE( 5, chance, 95 );
+
+	if ( number_percent() > chance )
+	    return;
+
+	if ( obj->carried_by != NULL )
+	    act( msg, obj->carried_by, obj, NULL, TO_ALL );
+	else if ( obj->in_room != NULL && obj->in_room->people != NULL )
+	    act( msg, obj->in_room->people, obj, NULL, TO_ALL );
+
+	if ( obj->contains )
+	{
+	    /* dump the contents */
+
+	    for ( t_obj = obj->contains; t_obj != NULL; t_obj = n_obj )
+	    {
+		n_obj = t_obj->next_content;
+		obj_from_obj( t_obj );
+		if ( obj->in_room != NULL )
+		    obj_to_room( t_obj, obj->in_room );
+		else if ( obj->carried_by != NULL )
+		    obj_to_room( t_obj, obj->carried_by->in_room );
 		else
 		{
-		    extract_obj(t_obj);
+		    extract_obj( t_obj );
 		    continue;
 		}
-		fire_effect(t_obj,level/2,dam/2,TARGET_OBJ);
-            }
-        }
- 
-        extract_obj( obj );
+		fire_effect( t_obj, level / 2, dam / 2, TARGET_OBJ );
+	    }
+	}
+
+	extract_obj( obj );
 	return;
     }
 }
 
-void poison_effect(void *vo,int level, int dam, int target)
+void poison_effect( void *vo, int level, int dam, int target )
 {
-    if (target == TARGET_ROOM)  /* nail objects on the floor */
+    if ( target == TARGET_ROOM ) /* nail objects on the floor */
     {
-        ROOM_INDEX_DATA *room = (ROOM_INDEX_DATA *) vo;
-        OBJ_DATA *obj, *obj_next;
- 
-        for (obj = room->contents; obj != NULL; obj = obj_next)
-        {
-            obj_next = obj->next_content;
-            poison_effect(obj,level,dam,TARGET_OBJ);
-        }
-        return;
-    }
- 
-    if (target == TARGET_CHAR)   /* do the effect on a victim */
-    {
-        CHAR_DATA *victim = (CHAR_DATA *) vo;
-        OBJ_DATA *obj, *obj_next;
+	ROOM_INDEX_DATA *room = (ROOM_INDEX_DATA *) vo;
+	OBJ_DATA *obj, *obj_next;
 
-	/* chance of poisoning */
-        if (!saves_spell(level / 4 + dam / 20,victim,DAM_POISON))
-        {
-	    AFFECT_DATA af;
-
-            send_to_char("You feel poison coursing through your veins.\n\r",
-                victim);
-            act("$n looks very ill.",victim,NULL,NULL,TO_ROOM);
-
-            af.where     = TO_AFFECTS;
-            af.type      = gsn_poison;
-            af.level     = level;
-            af.duration  = level / 2;
-            af.location  = APPLY_STR;
-            af.modifier  = -1;
-            af.bitvector = AFF_POISON;
-            affect_join( victim, &af );
-        }
-
-	/* equipment */
-	for (obj = victim->carrying; obj != NULL; obj = obj_next)
+	for ( obj = room->contents; obj != NULL; obj = obj_next )
 	{
 	    obj_next = obj->next_content;
-	    poison_effect(obj,level,dam,TARGET_OBJ);
+	    poison_effect( obj, level, dam, TARGET_OBJ );
 	}
 	return;
     }
 
-    if (target == TARGET_OBJ)  /* do some poisoning */
+    if ( target == TARGET_CHAR ) /* do the effect on a victim */
+    {
+	CHAR_DATA *victim = (CHAR_DATA *) vo;
+	OBJ_DATA *obj, *obj_next;
+
+	/* chance of poisoning */
+	if ( !saves_spell( level / 4 + dam / 20, victim, DAM_POISON ) )
+	{
+	    AFFECT_DATA af;
+
+	    send_to_char( "You feel poison coursing through your veins.\n\r",
+			  victim );
+	    act( "$n looks very ill.", victim, NULL, NULL, TO_ROOM );
+
+	    af.where = TO_AFFECTS;
+	    af.type = gsn_poison;
+	    af.level = level;
+	    af.duration = level / 2;
+	    af.location = APPLY_STR;
+	    af.modifier = -1;
+	    af.bitvector = AFF_POISON;
+	    affect_join( victim, &af );
+	}
+
+	/* equipment */
+	for ( obj = victim->carrying; obj != NULL; obj = obj_next )
+	{
+	    obj_next = obj->next_content;
+	    poison_effect( obj, level, dam, TARGET_OBJ );
+	}
+	return;
+    }
+
+    if ( target == TARGET_OBJ ) /* do some poisoning */
     {
 	OBJ_DATA *obj = (OBJ_DATA *) vo;
 	int chance;
-	
 
-	if (IS_OBJ_STAT(obj,ITEM_BURN_PROOF)
-  	||  IS_OBJ_STAT(obj,ITEM_BLESS)
-	||  number_range(0,4) == 0)
+	if ( IS_OBJ_STAT( obj, ITEM_BURN_PROOF )
+	     || IS_OBJ_STAT( obj, ITEM_BLESS ) || number_range( 0, 4 ) == 0 )
 	    return;
 
 	chance = level / 4 + dam / 10;
-	if (chance > 25)
-	    chance = (chance - 25) / 2 + 25;
-	if (chance > 50)
-	    chance = (chance - 50) / 2 + 50;
+	if ( chance > 25 )
+	    chance = ( chance - 25 ) / 2 + 25;
+	if ( chance > 50 )
+	    chance = ( chance - 50 ) / 2 + 50;
 
 	chance -= obj->level * 2;
 
-	switch (obj->item_type)
+	switch ( obj->item_type )
 	{
-	    default:
+	default:	return;
+	case ITEM_FOOD: break;
+	case ITEM_DRINK_CON:
+	    if ( obj->value[0] == obj->value[1] )
 		return;
-	    case ITEM_FOOD:
-		break;
-	    case ITEM_DRINK_CON:
-		if (obj->value[0] == obj->value[1])
-		    return;
-		break;
+	    break;
 	}
 
-	chance = URANGE(5,chance,95);
+	chance = URANGE( 5, chance, 95 );
 
-	if (number_percent() > chance)
+	if ( number_percent() > chance )
 	    return;
 
 	obj->value[3] = 1;
@@ -3399,93 +3227,91 @@ void poison_effect(void *vo,int level, int dam, int target)
     }
 }
 
-
-void shock_effect(void *vo,int level, int dam, int target)
+void shock_effect( void *vo, int level, int dam, int target )
 {
-    if (target == TARGET_ROOM)
+    if ( target == TARGET_ROOM )
     {
 	ROOM_INDEX_DATA *room = (ROOM_INDEX_DATA *) vo;
 	OBJ_DATA *obj, *obj_next;
 
-	for (obj = room->contents; obj != NULL; obj = obj_next)
+	for ( obj = room->contents; obj != NULL; obj = obj_next )
 	{
 	    obj_next = obj->next_content;
-	    shock_effect(obj,level,dam,TARGET_OBJ);
+	    shock_effect( obj, level, dam, TARGET_OBJ );
 	}
 	return;
     }
 
-    if (target == TARGET_CHAR)
+    if ( target == TARGET_CHAR )
     {
 	CHAR_DATA *victim = (CHAR_DATA *) vo;
 	OBJ_DATA *obj, *obj_next;
 
 	/* daze and confused? */
-	if (!saves_spell(level/4 + dam/20,victim,DAM_LIGHTNING))
+	if ( !saves_spell( level / 4 + dam / 20, victim, DAM_LIGHTNING ) )
 	{
-	    send_to_char("Your muscles stop responding.\n\r",victim);
-	    DAZE_STATE(victim,UMAX(12,level/4 + dam/20));
+	    send_to_char( "Your muscles stop responding.\n\r", victim );
+	    DAZE_STATE( victim, UMAX( 12, level / 4 + dam / 20 ) );
 	}
 
 	/* toast some gear */
-	for (obj = victim->carrying; obj != NULL; obj = obj_next)
+	for ( obj = victim->carrying; obj != NULL; obj = obj_next )
 	{
 	    obj_next = obj->next_content;
-	    shock_effect(obj,level,dam,TARGET_OBJ);
+	    shock_effect( obj, level, dam, TARGET_OBJ );
 	}
 	return;
     }
 
-    if (target == TARGET_OBJ)
+    if ( target == TARGET_OBJ )
     {
 	OBJ_DATA *obj = (OBJ_DATA *) vo;
 	int chance;
 	char *msg;
 
-	if (IS_OBJ_STAT(obj,ITEM_BURN_PROOF)
-	||  IS_OBJ_STAT(obj,ITEM_NOPURGE)
-	||  number_range(0,4) == 0)
+	if ( IS_OBJ_STAT( obj, ITEM_BURN_PROOF )
+	     || IS_OBJ_STAT( obj, ITEM_NOPURGE ) || number_range( 0, 4 ) == 0 )
 	    return;
 
 	chance = level / 4 + dam / 10;
 
-	if (chance > 25)
-	    chance = (chance - 25) / 2 + 25;
-	if (chance > 50)
-	    chance = (chance - 50) /2 + 50;
+	if ( chance > 25 )
+	    chance = ( chance - 25 ) / 2 + 25;
+	if ( chance > 50 )
+	    chance = ( chance - 50 ) / 2 + 50;
 
-	if (IS_OBJ_STAT(obj,ITEM_BLESS))
+	if ( IS_OBJ_STAT( obj, ITEM_BLESS ) )
 	    chance -= 5;
 
- 	chance -= obj->level * 2;
+	chance -= obj->level * 2;
 
-	switch(obj->item_type)
+	switch ( obj->item_type )
 	{
 	    /* clang-format off */
 	default:
 	    return;
 	    /* clang-format on */
-	   case ITEM_WAND:
-	   case ITEM_STAFF:
-		chance += 10;
-		msg = "$p overloads and explodes!";
-		break;
-	   case ITEM_JEWELRY:
-		chance -= 10;
-		msg = "$p is fused into a worthless lump.";
+	case ITEM_WAND:
+	case ITEM_STAFF:
+	    chance += 10;
+	    msg = "$p overloads and explodes!";
+	    break;
+	case ITEM_JEWELRY:
+	    chance -= 10;
+	    msg = "$p is fused into a worthless lump.";
 	}
-	
-	chance = URANGE(5,chance,95);
 
-	if (number_percent() > chance)
+	chance = URANGE( 5, chance, 95 );
+
+	if ( number_percent() > chance )
 	    return;
 
-	if (obj->carried_by != NULL)
-	    act(msg,obj->carried_by,obj,NULL,TO_ALL);
-	else if (obj->in_room != NULL && obj->in_room->people != NULL)
-	    act(msg,obj->in_room->people,obj,NULL,TO_ALL);
+	if ( obj->carried_by != NULL )
+	    act( msg, obj->carried_by, obj, NULL, TO_ALL );
+	else if ( obj->in_room != NULL && obj->in_room->people != NULL )
+	    act( msg, obj->in_room->people, obj, NULL, TO_ALL );
 
-	extract_obj(obj);
+	extract_obj( obj );
 	return;
     }
 }

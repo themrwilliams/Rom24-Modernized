@@ -20,7 +20,6 @@
 
 #include "merc.h"
 
- 
 /***************************************************************************
 *	ROM 2.4 is copyright 1993-1998 Russ Taylor			   *
 *	ROM has been brought to you by the ROM consortium		   *
@@ -33,14 +32,14 @@
 
 /* vals from db.c */
 extern bool fBootDb;
-extern GHashTable *	mob_index_hash;
-extern GHashTable *	obj_index_hash;
-extern int		top_mob_index;
-extern int		top_obj_index;
-extern int  		top_affect;
-extern int		top_ed; 
-extern AREA_DATA 	* area_first;
+extern GHashTable *mob_index_hash;
+extern GHashTable *obj_index_hash;
+extern int top_mob_index;
+extern int top_obj_index;
+extern int top_affect;
+extern int top_ed;
+extern AREA_DATA *area_first;
 
-extern int	social_count;
+extern int social_count;
 
 #endif /* DB_H */

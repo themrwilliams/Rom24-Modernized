@@ -18,8 +18,6 @@
 #ifndef MUSIC_H
 #define MUSIC_H
 
-
- 
 /***************************************************************************
 *	ROM 2.4 is copyright 1993-1998 Russ Taylor			   *
 *	ROM has been brought to you by the ROM consortium		   *
@@ -30,9 +28,9 @@
 *	ROM license, in the file Rom24/doc/rom.license			   *
 ***************************************************************************/
 
-#define MAX_SONGS	20
-#define MAX_LINES	100 /* this boils down to about 1k per song */
-#define MAX_GLOBAL	10  /* max songs the global jukebox can hold */
+#define MAX_SONGS  20
+#define MAX_LINES  100 /* this boils down to about 1k per song */
+#define MAX_GLOBAL 10  /* max songs the global jukebox can hold */
 
 struct song_data
 {
@@ -44,7 +42,7 @@ struct song_data
 
 extern struct song_data song_table[MAX_SONGS];
 
-void song_update (void);
-void load_songs	(void);
+void song_update( void );
+void load_songs( void );
 
 #endif /* MUSIC_H */

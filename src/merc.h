@@ -28,51 +28,43 @@
 *	ROM license, in the file Rom24/doc/rom.license			   *
 ***************************************************************************/
 
-
-
 #include <glib.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 #include <unistd.h>
 
-
-
 /*
  * Structure types.
  */
-typedef struct	affect_data		AFFECT_DATA;
-typedef struct	area_data		AREA_DATA;
-typedef struct	ban_data		BAN_DATA;
-typedef struct	char_data		CHAR_DATA;
-typedef struct	descriptor_data		DESCRIPTOR_DATA;
-typedef struct	exit_data		EXIT_DATA;
-typedef struct	extra_descr_data	EXTRA_DESCR_DATA;
-typedef struct	help_data		HELP_DATA;
-typedef struct	kill_data		KILL_DATA;
-typedef struct	mob_index_data		MOB_INDEX_DATA;
-typedef struct	note_data		NOTE_DATA;
-typedef struct	obj_data		OBJ_DATA;
-typedef struct	obj_index_data		OBJ_INDEX_DATA;
-typedef struct	pc_data			PC_DATA;
-typedef struct  gen_data		GEN_DATA;
-typedef struct	reset_data		RESET_DATA;
-typedef struct	room_index_data		ROOM_INDEX_DATA;
-typedef struct	shop_data		SHOP_DATA;
-typedef struct	time_info_data		TIME_INFO_DATA;
-typedef struct	weather_data		WEATHER_DATA;
-
-
+typedef struct affect_data AFFECT_DATA;
+typedef struct area_data AREA_DATA;
+typedef struct ban_data BAN_DATA;
+typedef struct char_data CHAR_DATA;
+typedef struct descriptor_data DESCRIPTOR_DATA;
+typedef struct exit_data EXIT_DATA;
+typedef struct extra_descr_data EXTRA_DESCR_DATA;
+typedef struct help_data HELP_DATA;
+typedef struct kill_data KILL_DATA;
+typedef struct mob_index_data MOB_INDEX_DATA;
+typedef struct note_data NOTE_DATA;
+typedef struct obj_data OBJ_DATA;
+typedef struct obj_index_data OBJ_INDEX_DATA;
+typedef struct pc_data PC_DATA;
+typedef struct gen_data GEN_DATA;
+typedef struct reset_data RESET_DATA;
+typedef struct room_index_data ROOM_INDEX_DATA;
+typedef struct shop_data SHOP_DATA;
+typedef struct time_info_data TIME_INFO_DATA;
+typedef struct weather_data WEATHER_DATA;
 
 /*
  * Function types.
  */
-typedef	void DO_FUN	( CHAR_DATA *ch, char *argument );
-typedef bool SPEC_FUN	( CHAR_DATA *ch );
-typedef void SPELL_FUN	( int sn, int level, CHAR_DATA *ch, void *vo,
-				int target );
-
-
+typedef void DO_FUN( CHAR_DATA *ch, char *argument );
+typedef bool SPEC_FUN( CHAR_DATA *ch );
+typedef void SPELL_FUN( int sn, int level, CHAR_DATA *ch, void *vo,
+			int target );
 
 /*
  * String and memory management parameters.
@@ -131,330 +123,306 @@ typedef void SPELL_FUN	( int sn, int level, CHAR_DATA *ch, void *vo,
 #define BAN_SUFFIX		A
 #define BAN_PREFIX		B
 #define BAN_NEWBIES		C
-#define BAN_ALL			D	
+#define BAN_ALL			D
 #define BAN_PERMIT		E
 #define BAN_PERMANENT		F
 /* clang-format on */
 
-struct	ban_data
+struct ban_data
 {
-    BAN_DATA *	next;
-    bool	valid;
-    short	ban_flags;
-    short	level;
-    char *	name;
+    BAN_DATA *next;
+    bool valid;
+    short ban_flags;
+    short level;
+    char *name;
 };
-
-
 
 /*
  * Time and weather stuff.
  */
-#define SUN_DARK		    0
-#define SUN_RISE		    1
-#define SUN_LIGHT		    2
-#define SUN_SET			    3
+#define SUN_DARK  0
+#define SUN_RISE  1
+#define SUN_LIGHT 2
+#define SUN_SET	  3
 
-#define SKY_CLOUDLESS		    0
-#define SKY_CLOUDY		    1
-#define SKY_RAINING		    2
-#define SKY_LIGHTNING		    3
+#define SKY_CLOUDLESS 0
+#define SKY_CLOUDY    1
+#define SKY_RAINING   2
+#define SKY_LIGHTNING 3
 
-struct	time_info_data
+struct time_info_data
 {
-    int		hour;
-    int		day;
-    int		month;
-    int		year;
+    int hour;
+    int day;
+    int month;
+    int year;
 };
 
-struct	weather_data
+struct weather_data
 {
-    int		mmhg;
-    int		change;
-    int		sky;
-    int		sunlight;
+    int mmhg;
+    int change;
+    int sky;
+    int sunlight;
 };
-
-
 
 /*
  * Connected state for a channel.
  */
-#define CON_PLAYING			 0
-#define CON_GET_NAME			 1
-#define CON_GET_OLD_PASSWORD		 2
-#define CON_CONFIRM_NEW_NAME		 3
-#define CON_GET_NEW_PASSWORD		 4
-#define CON_CONFIRM_NEW_PASSWORD	 5
-#define CON_GET_NEW_RACE		 6
-#define CON_GET_NEW_SEX			 7
-#define CON_GET_NEW_CLASS		 8
-#define CON_GET_ALIGNMENT		 9
-#define CON_DEFAULT_CHOICE		10 
-#define CON_GEN_GROUPS			11 
-#define CON_PICK_WEAPON			12
-#define CON_READ_IMOTD			13
-#define CON_READ_MOTD			14
-#define CON_BREAK_CONNECT		15
-
-
+#define CON_PLAYING		 0
+#define CON_GET_NAME		 1
+#define CON_GET_OLD_PASSWORD	 2
+#define CON_CONFIRM_NEW_NAME	 3
+#define CON_GET_NEW_PASSWORD	 4
+#define CON_CONFIRM_NEW_PASSWORD 5
+#define CON_GET_NEW_RACE	 6
+#define CON_GET_NEW_SEX		 7
+#define CON_GET_NEW_CLASS	 8
+#define CON_GET_ALIGNMENT	 9
+#define CON_DEFAULT_CHOICE	 10
+#define CON_GEN_GROUPS		 11
+#define CON_PICK_WEAPON		 12
+#define CON_READ_IMOTD		 13
+#define CON_READ_MOTD		 14
+#define CON_BREAK_CONNECT	 15
 
 /*
  * Descriptor (channel) structure.
  */
-struct	descriptor_data
+struct descriptor_data
 {
-    DESCRIPTOR_DATA *	next;
-    DESCRIPTOR_DATA *	snoop_by;
-    CHAR_DATA *		character;
-    CHAR_DATA *		original;
-    bool		valid;
-    char *		host;
-    short		descriptor;
-    short		connected;
-    bool		fcommand;
-    char		inbuf		[4 * MAX_INPUT_LENGTH];
-    char		incomm		[MAX_INPUT_LENGTH];
-    char		inlast		[MAX_INPUT_LENGTH];
-    int			repeat;
-    char *		outbuf;
-    int			outsize;
-    int			outtop;
-    char *		showstr_head;
-    char *		showstr_point;
+    DESCRIPTOR_DATA *next;
+    DESCRIPTOR_DATA *snoop_by;
+    CHAR_DATA *character;
+    CHAR_DATA *original;
+    bool valid;
+    char *host;
+    short descriptor;
+    short connected;
+    bool fcommand;
+    char inbuf[4 * MAX_INPUT_LENGTH];
+    char incomm[MAX_INPUT_LENGTH];
+    char inlast[MAX_INPUT_LENGTH];
+    int repeat;
+    char *outbuf;
+    int outsize;
+    int outtop;
+    char *showstr_head;
+    char *showstr_point;
 };
-
-
 
 /*
  * Attribute bonus structures.
  */
-struct	str_app_type
+struct str_app_type
 {
-    short	tohit;
-    short	todam;
-    short	carry;
-    short	wield;
+    short tohit;
+    short todam;
+    short carry;
+    short wield;
 };
 
-struct	int_app_type
+struct int_app_type
 {
-    short	learn;
+    short learn;
 };
 
-struct	wis_app_type
+struct wis_app_type
 {
-    short	practice;
+    short practice;
 };
 
-struct	dex_app_type
+struct dex_app_type
 {
-    short	defensive;
+    short defensive;
 };
 
-struct	con_app_type
+struct con_app_type
 {
-    short	hitp;
-    short	shock;
+    short hitp;
+    short shock;
 };
-
-
 
 /*
  * TO types for act.
  */
-#define TO_ROOM		    0
-#define TO_NOTVICT	    1
-#define TO_VICT		    2
-#define TO_CHAR		    3
-#define TO_ALL		    4
-
-
+#define TO_ROOM	   0
+#define TO_NOTVICT 1
+#define TO_VICT	   2
+#define TO_CHAR	   3
+#define TO_ALL	   4
 
 /*
  * Help table types.
  */
-struct	help_data
+struct help_data
 {
-    HELP_DATA *	next;
-    short	level;
-    char *	keyword;
-    char *	text;
+    HELP_DATA *next;
+    short level;
+    char *keyword;
+    char *text;
 };
-
-
 
 /*
  * Shop types.
  */
-#define MAX_TRADE	 5
+#define MAX_TRADE 5
 
-struct	shop_data
+struct shop_data
 {
-    SHOP_DATA *	next;			/* Next shop in list		*/
-    short	keeper;			/* Vnum of shop keeper mob	*/
-    short	buy_type [MAX_TRADE];	/* Item types shop will buy	*/
-    short	profit_buy;		/* Cost multiplier for buying	*/
-    short	profit_sell;		/* Cost multiplier for selling	*/
-    short	open_hour;		/* First opening hour		*/
-    short	close_hour;		/* First closing hour		*/
+    SHOP_DATA *next;	       /* Next shop in list		*/
+    short keeper;	       /* Vnum of shop keeper mob	*/
+    short buy_type[MAX_TRADE]; /* Item types shop will buy	*/
+    short profit_buy;	       /* Cost multiplier for buying	*/
+    short profit_sell;	       /* Cost multiplier for selling	*/
+    short open_hour;	       /* First opening hour		*/
+    short close_hour;	       /* First closing hour		*/
 };
-
-
 
 /*
  * Per-class stuff.
  */
 
-#define MAX_GUILD 	2
-#define MAX_STATS 	5
-#define STAT_STR 	0
-#define STAT_INT	1
-#define STAT_WIS	2
-#define STAT_DEX	3
-#define STAT_CON	4
+#define MAX_GUILD 2
+#define MAX_STATS 5
+#define STAT_STR  0
+#define STAT_INT  1
+#define STAT_WIS  2
+#define STAT_DEX  3
+#define STAT_CON  4
 
-struct	class_type
+struct class_type
 {
-    char *	name;			/* the full name of the class */
-    char 	who_name	[4];	/* Three-letter name for 'who'	*/
-    short	attr_prime;		/* Prime attribute		*/
-    short	weapon;			/* First weapon			*/
-    short	guild[MAX_GUILD];	/* Vnum of guild rooms		*/
-    short	skill_adept;		/* Maximum skill level		*/
-    short	thac0_00;		/* Thac0 for level  0		*/
-    short	thac0_32;		/* Thac0 for level 32		*/
-    short	hp_min;			/* Min hp gained on leveling	*/
-    short	hp_max;			/* Max hp gained on leveling	*/
-    bool	fMana;			/* Class gains mana on level	*/
-    char *	base_group;		/* base skills gained		*/
-    char *	default_group;		/* default skills gained	*/
+    char *name;		    /* the full name of the class */
+    char who_name[4];	    /* Three-letter name for 'who'	*/
+    short attr_prime;	    /* Prime attribute		*/
+    short weapon;	    /* First weapon			*/
+    short guild[MAX_GUILD]; /* Vnum of guild rooms		*/
+    short skill_adept;	    /* Maximum skill level		*/
+    short thac0_00;	    /* Thac0 for level  0		*/
+    short thac0_32;	    /* Thac0 for level 32		*/
+    short hp_min;	    /* Min hp gained on leveling	*/
+    short hp_max;	    /* Max hp gained on leveling	*/
+    bool fMana;		    /* Class gains mana on level	*/
+    char *base_group;	    /* base skills gained		*/
+    char *default_group;    /* default skills gained	*/
 };
 
 struct item_type
 {
-    int		type;
-    char *	name;
+    int type;
+    char *name;
 };
 
 struct weapon_type
 {
-    char *	name;
-    short	vnum;
-    short	type;
-    short	*gsn;
+    char *name;
+    short vnum;
+    short type;
+    short *gsn;
 };
 
 struct wiznet_type
 {
-    char *	name;
-    long 	flag;
-    int		level;
+    char *name;
+    long flag;
+    int level;
 };
 
 struct attack_type
 {
-    char *	name;			/* name */
-    char *	noun;			/* message */
-    int   	damage;			/* damage class */
+    char *name; /* name */
+    char *noun; /* message */
+    int damage; /* damage class */
 };
 
 struct race_type
 {
-    char *	name;			/* call name of the race */
-    bool	pc_race;		/* can be chosen by pcs */
-    long	act;			/* act bits for the race */
-    long	aff;			/* aff bits for the race */
-    long	off;			/* off bits for the race */
-    long	imm;			/* imm bits for the race */
-    long        res;			/* res bits for the race */
-    long	vuln;			/* vuln bits for the race */
-    long	form;			/* default form flag for the race */
-    long	parts;			/* default parts for the race */
+    char *name;	  /* call name of the race */
+    bool pc_race; /* can be chosen by pcs */
+    long act;	  /* act bits for the race */
+    long aff;	  /* aff bits for the race */
+    long off;	  /* off bits for the race */
+    long imm;	  /* imm bits for the race */
+    long res;	  /* res bits for the race */
+    long vuln;	  /* vuln bits for the race */
+    long form;	  /* default form flag for the race */
+    long parts;	  /* default parts for the race */
 };
 
-
-struct pc_race_type  /* additional data for pc races */
+struct pc_race_type /* additional data for pc races */
 {
-    char *	name;			/* MUST be in race_type */
-    char 	who_name[6];
-    short	points;			/* cost in points of the race */
-    short	class_mult[MAX_CLASS];	/* exp multiplier for class, * 100 */
-    char *	skills[5];		/* bonus skills for the race */
-    short 	stats[MAX_STATS];	/* starting stats */
-    short	max_stats[MAX_STATS];	/* maximum stats */
-    short	size;			/* aff bits for the race */
+    char *name; /* MUST be in race_type */
+    char who_name[6];
+    short points;		 /* cost in points of the race */
+    short class_mult[MAX_CLASS]; /* exp multiplier for class, * 100 */
+    char *skills[5];		 /* bonus skills for the race */
+    short stats[MAX_STATS];	 /* starting stats */
+    short max_stats[MAX_STATS];	 /* maximum stats */
+    short size;			 /* aff bits for the race */
 };
-
 
 struct spec_type
 {
-    char * 	name;			/* special function name */
-    SPEC_FUN *	function;		/* the function */
+    char *name;		/* special function name */
+    SPEC_FUN *function; /* the function */
 };
-
-
 
 /*
  * Data structure for notes.
  */
 
-#define NOTE_NOTE	0
-#define NOTE_IDEA	1
-#define NOTE_PENALTY	2
-#define NOTE_NEWS	3
-#define NOTE_CHANGES	4
-struct	note_data
+#define NOTE_NOTE    0
+#define NOTE_IDEA    1
+#define NOTE_PENALTY 2
+#define NOTE_NEWS    3
+#define NOTE_CHANGES 4
+
+struct note_data
 {
-    NOTE_DATA *	next;
-    bool 	valid;
-    short	type;
-    char *	sender;
-    char *	date;
-    char *	to_list;
-    char *	subject;
-    char *	text;
-    time_t  	date_stamp;
+    NOTE_DATA *next;
+    bool valid;
+    short type;
+    char *sender;
+    char *date;
+    char *to_list;
+    char *subject;
+    char *text;
+    time_t date_stamp;
 };
-
-
 
 /*
  * An affect.
  */
-struct	affect_data
+struct affect_data
 {
-    AFFECT_DATA *	next;
-    bool		valid;
-    short		where;
-    short		type;
-    short		level;
-    short		duration;
-    short		location;
-    short		modifier;
-    int			bitvector;
+    AFFECT_DATA *next;
+    bool valid;
+    short where;
+    short type;
+    short level;
+    short duration;
+    short location;
+    short modifier;
+    int bitvector;
 };
 
 /* where definitions */
-#define TO_AFFECTS	0
-#define TO_OBJECT	1
-#define TO_IMMUNE	2
-#define TO_RESIST	3
-#define TO_VULN		4
-#define TO_WEAPON	5
-
+#define TO_AFFECTS 0
+#define TO_OBJECT  1
+#define TO_IMMUNE  2
+#define TO_RESIST  3
+#define TO_VULN	   4
+#define TO_WEAPON  5
 
 /*
  * A kill structure (indexed by level).
  */
-struct	kill_data
+struct kill_data
 {
-    short		number;
-    short		killed;
+    short number;
+    short killed;
 };
-
-
 
 /***************************************************************************
  *                                                                         *
@@ -510,7 +478,7 @@ struct	kill_data
 #define Z			33554432
 #define aa			67108864 	/* doubled due to conflicts */
 #define bb			134217728
-#define cc			268435456    
+#define cc			268435456
 #define dd			536870912
 #define ee			1073741824
 
@@ -527,7 +495,7 @@ struct	kill_data
 #define ACT_PET			(I)		/* Auto set for pets	*/
 #define ACT_TRAIN		(J)		/* Can train PC's	*/
 #define ACT_PRACTICE		(K)		/* Can practice PC's	*/
-#define ACT_UNDEAD		(O)	
+#define ACT_UNDEAD		(O)
 #define ACT_CLERIC		(Q)
 #define ACT_MAGE		(R)
 #define ACT_THIEF		(S)
@@ -616,7 +584,7 @@ struct	kill_data
 #define IMM_WOOD                (X)
 #define IMM_SILVER              (Y)
 #define IMM_IRON                (Z)
- 
+
 /* RES bits for mobs */
 #define RES_SUMMON		(A)
 #define RES_CHARM		(B)
@@ -641,7 +609,7 @@ struct	kill_data
 #define RES_WOOD                (X)
 #define RES_SILVER              (Y)
 #define RES_IRON                (Z)
- 
+
 /* VULN bits for mobs */
 #define VULN_SUMMON		(A)
 #define VULN_CHARM		(B)
@@ -666,14 +634,14 @@ struct	kill_data
 #define VULN_WOOD               (X)
 #define VULN_SILVER             (Y)
 #define VULN_IRON		(Z)
- 
+
 /* body form */
 #define FORM_EDIBLE             (A)
 #define FORM_POISON             (B)
 #define FORM_MAGICAL            (C)
 #define FORM_INSTANT_DECAY      (D)
 #define FORM_OTHER              (E)  /* defined by material bit */
- 
+
 /* actual form */
 #define FORM_ANIMAL             (G)
 #define FORM_SENTIENT           (H)
@@ -681,7 +649,7 @@ struct	kill_data
 #define FORM_CONSTRUCT          (J)
 #define FORM_MIST               (K)
 #define FORM_INTANGIBLE         (L)
- 
+
 #define FORM_BIPED              (M)
 #define FORM_CENTAUR            (N)
 #define FORM_INSECT             (O)
@@ -689,7 +657,7 @@ struct	kill_data
 #define FORM_CRUSTACEAN         (Q)
 #define FORM_WORM               (R)
 #define FORM_BLOB		(S)
- 
+
 #define FORM_MAMMAL             (V)
 #define FORM_BIRD               (W)
 #define FORM_REPTILE            (X)
@@ -697,8 +665,8 @@ struct	kill_data
 #define FORM_DRAGON             (Z)
 #define FORM_AMPHIBIAN          (aa)
 #define FORM_FISH               (bb)
-#define FORM_COLD_BLOOD		(cc)	
- 
+#define FORM_COLD_BLOOD		(cc)
+
 /* body parts */
 #define PART_HEAD               (A)
 #define PART_ARMS               (B)
@@ -935,7 +903,7 @@ struct	kill_data
 #define WEAPON_MACE		4
 #define WEAPON_AXE		5
 #define WEAPON_FLAIL		6
-#define WEAPON_WHIP		7	
+#define WEAPON_WHIP		7
 #define WEAPON_POLEARM		8
 
 /* weapon types */
@@ -1219,7 +1187,7 @@ struct	kill_data
 #define COMM_NOEMOTE		(T)
 #define COMM_NOSHOUT		(U)
 #define COMM_NOTELL		(V)
-#define COMM_NOCHANNELS		(W) 
+#define COMM_NOCHANNELS		(W)
 #define COMM_SNOOP_PROOF	(Y)
 #define COMM_AFK		(Z)
 
@@ -1250,289 +1218,274 @@ struct	kill_data
  * Prototype for a mob.
  * This is the in-memory version of #MOBILES.
  */
-struct	mob_index_data
+struct mob_index_data
 {
-    SPEC_FUN *		spec_fun;
-    SHOP_DATA *		pShop;
-    short		vnum;
-    short		group;
-    short		count;
-    short		killed;
-    char *		player_name;
-    char *		short_descr;
-    char *		long_descr;
-    char *		description;
-    long		act;
-    long		affected_by;
-    short		alignment;
-    short		level;
-    short		hitroll;
-    short		hit[3];
-    short		mana[3];
-    short		damage[3];
-    short		ac[4];
-    short 		dam_type;
-    long		off_flags;
-    long		imm_flags;
-    long		res_flags;
-    long		vuln_flags;
-    short		start_pos;
-    short		default_pos;
-    short		sex;
-    short		race;
-    long		wealth;
-    long		form;
-    long		parts;
-    short		size;
-    char *		material;
+    SPEC_FUN *spec_fun;
+    SHOP_DATA *pShop;
+    short vnum;
+    short group;
+    short count;
+    short killed;
+    char *player_name;
+    char *short_descr;
+    char *long_descr;
+    char *description;
+    long act;
+    long affected_by;
+    short alignment;
+    short level;
+    short hitroll;
+    short hit[3];
+    short mana[3];
+    short damage[3];
+    short ac[4];
+    short dam_type;
+    long off_flags;
+    long imm_flags;
+    long res_flags;
+    long vuln_flags;
+    short start_pos;
+    short default_pos;
+    short sex;
+    short race;
+    long wealth;
+    long form;
+    long parts;
+    short size;
+    char *material;
 };
-
-
 
 /*
  * One character (PC or NPC).
  */
-struct	char_data
+struct char_data
 {
-    CHAR_DATA *		next_extracted;	/* waiting to be freed */
-    CHAR_DATA *		next;
-    CHAR_DATA *		next_in_room;
-    CHAR_DATA *		master;
-    CHAR_DATA *		leader;
-    CHAR_DATA *		fighting;
-    CHAR_DATA *		reply;
-    CHAR_DATA *		pet;
-    SPEC_FUN *		spec_fun;
-    MOB_INDEX_DATA *	pIndexData;
-    DESCRIPTOR_DATA *	desc;
-    AFFECT_DATA *	affected;
-    NOTE_DATA *		pnote;
-    OBJ_DATA *		carrying;
-    OBJ_DATA *		on;
-    ROOM_INDEX_DATA *	in_room;
-    ROOM_INDEX_DATA *	was_in_room;
-    AREA_DATA *		zone;
-    PC_DATA *		pcdata;
-    GEN_DATA *		gen_data;
-    bool		valid;
-    char *		name;
-    long		id;
-    short		version;
-    char *		short_descr;
-    char *		long_descr;
-    char *		description;
-    char *		prompt;
-    short		group;
-    short		clan;
-    short		sex;
-    short		class;
-    short		race;
-    short		level;
-    short		trust;
-    int			played;
-    int			lines;  /* for the pager */
-    time_t		logon;
-    short		timer;
-    short		wait;
-    short		daze;
-    short		hit;
-    short		max_hit;
-    short		mana;
-    short		max_mana;
-    short		move;
-    short		max_move;
-    long		gold;
-    long		silver;
-    int			exp;
-    long		act;
-    long		comm;   /* RT added to pad the vector */
-    long		wiznet; /* wiz stuff */
-    long		imm_flags;
-    long		res_flags;
-    long		vuln_flags;
-    short		invis_level;
-    short		incog_level;
-    long			affected_by;
-    short		position;
-    short		practice;
-    short		train;
-    short		carry_weight;
-    short		carry_number;
-    short		saving_throw;
-    short		alignment;
-    short		hitroll;
-    short		damroll;
-    short		armor[4];
-    short		wimpy;
+    CHAR_DATA *next_extracted; /* waiting to be freed */
+    CHAR_DATA *next;
+    CHAR_DATA *next_in_room;
+    CHAR_DATA *master;
+    CHAR_DATA *leader;
+    CHAR_DATA *fighting;
+    CHAR_DATA *reply;
+    CHAR_DATA *pet;
+    SPEC_FUN *spec_fun;
+    MOB_INDEX_DATA *pIndexData;
+    DESCRIPTOR_DATA *desc;
+    AFFECT_DATA *affected;
+    NOTE_DATA *pnote;
+    OBJ_DATA *carrying;
+    OBJ_DATA *on;
+    ROOM_INDEX_DATA *in_room;
+    ROOM_INDEX_DATA *was_in_room;
+    AREA_DATA *zone;
+    PC_DATA *pcdata;
+    GEN_DATA *gen_data;
+    bool valid;
+    char *name;
+    long id;
+    short version;
+    char *short_descr;
+    char *long_descr;
+    char *description;
+    char *prompt;
+    short group;
+    short clan;
+    short sex;
+    short class;
+    short race;
+    short level;
+    short trust;
+    int played;
+    int lines; /* for the pager */
+    time_t logon;
+    short timer;
+    short wait;
+    short daze;
+    short hit;
+    short max_hit;
+    short mana;
+    short max_mana;
+    short move;
+    short max_move;
+    long gold;
+    long silver;
+    int exp;
+    long act;
+    long comm;	 /* RT added to pad the vector */
+    long wiznet; /* wiz stuff */
+    long imm_flags;
+    long res_flags;
+    long vuln_flags;
+    short invis_level;
+    short incog_level;
+    long affected_by;
+    short position;
+    short practice;
+    short train;
+    short carry_weight;
+    short carry_number;
+    short saving_throw;
+    short alignment;
+    short hitroll;
+    short damroll;
+    short armor[4];
+    short wimpy;
     /* stats */
-    short		perm_stat[MAX_STATS];
-    short		mod_stat[MAX_STATS];
+    short perm_stat[MAX_STATS];
+    short mod_stat[MAX_STATS];
     /* parts stuff */
-    long		form;
-    long		parts;
-    short		size;
-    char*		material;
+    long form;
+    long parts;
+    short size;
+    char *material;
     /* mobile stuff */
-    long		off_flags;
-    short		damage[3];
-    short		dam_type;
-    short		start_pos;
-    short		default_pos;
+    long off_flags;
+    short damage[3];
+    short dam_type;
+    short start_pos;
+    short default_pos;
 };
-
-
 
 /*
  * Data which only PC's have.
  */
-struct	pc_data
+struct pc_data
 {
-    GString *		buffer;		/* tells to replay */
-    bool		valid;
-    char *		pwd;
-    char *		bamfin;
-    char *		bamfout;
-    char *		title;
-    time_t              last_note;
-    time_t              last_idea;
-    time_t              last_penalty;
-    time_t              last_news;
-    time_t              last_changes;
-    short		perm_hit;
-    short		perm_mana;
-    short		perm_move;
-    short		true_sex;
-    int			last_level;
-    short		condition	[4];
-    short		learned		[MAX_SKILL];
-    bool		group_known	[MAX_GROUP];
-    short		points;
-    bool              	confirm_delete;
+    GString *buffer; /* tells to replay */
+    bool valid;
+    char *pwd;
+    char *bamfin;
+    char *bamfout;
+    char *title;
+    time_t last_note;
+    time_t last_idea;
+    time_t last_penalty;
+    time_t last_news;
+    time_t last_changes;
+    short perm_hit;
+    short perm_mana;
+    short perm_move;
+    short true_sex;
+    int last_level;
+    short condition[4];
+    short learned[MAX_SKILL];
+    bool group_known[MAX_GROUP];
+    short points;
+    bool confirm_delete;
 };
 
 /* Data for generating characters -- only used during generation */
 struct gen_data
 {
-    bool	valid;
-    bool	skill_chosen[MAX_SKILL];
-    bool	group_chosen[MAX_GROUP];
-    int		points_chosen;
+    bool valid;
+    bool skill_chosen[MAX_SKILL];
+    bool group_chosen[MAX_GROUP];
+    int points_chosen;
 };
-
-
 
 /*
  * Liquids.
  */
-#define LIQ_WATER        0
+#define LIQ_WATER 0
 
-struct	liq_type
+struct liq_type
 {
-    char *	liq_name;
-    char *	liq_color;
-    short	liq_affect[5];
+    char *liq_name;
+    char *liq_color;
+    short liq_affect[5];
 };
-
-
 
 /*
  * Extra description data for a room or object.
  */
-struct	extra_descr_data
+struct extra_descr_data
 {
-    EXTRA_DESCR_DATA *next;	/* Next in list                     */
+    EXTRA_DESCR_DATA *next; /* Next in list                     */
     bool valid;
-    char *keyword;              /* Keyword in look/examine          */
-    char *description;          /* What to see                      */
+    char *keyword;     /* Keyword in look/examine          */
+    char *description; /* What to see                      */
 };
-
-
 
 /*
  * Prototype for an object.
  */
-struct	obj_index_data
+struct obj_index_data
 {
-    EXTRA_DESCR_DATA *	extra_descr;
-    AFFECT_DATA *	affected;
-    char *		name;
-    char *		short_descr;
-    char *		description;
-    short		vnum;
-    short		reset_num;
-    char *		material;
-    short		item_type;
-    int			extra_flags;
-    int			wear_flags;
-    short		level;
-    short 		condition;
-    short		count;
-    short		weight;
-    int			cost;
-    int			value[5];
+    EXTRA_DESCR_DATA *extra_descr;
+    AFFECT_DATA *affected;
+    char *name;
+    char *short_descr;
+    char *description;
+    short vnum;
+    short reset_num;
+    char *material;
+    short item_type;
+    int extra_flags;
+    int wear_flags;
+    short level;
+    short condition;
+    short count;
+    short weight;
+    int cost;
+    int value[5];
 };
-
-
 
 /*
  * One object.
  */
-struct	obj_data
+struct obj_data
 {
-    OBJ_DATA *		next_extracted;	/* waiting to be freed */
-    OBJ_DATA *		next;
-    OBJ_DATA *		next_content;
-    OBJ_DATA *		contains;
-    OBJ_DATA *		in_obj;
-    OBJ_DATA *		on;
-    CHAR_DATA *		carried_by;
-    EXTRA_DESCR_DATA *	extra_descr;
-    AFFECT_DATA *	affected;
-    OBJ_INDEX_DATA *	pIndexData;
-    ROOM_INDEX_DATA *	in_room;
-    bool		valid;
-    bool		enchanted;
-    char *	        owner;
-    char *		name;
-    char *		short_descr;
-    char *		description;
-    short		item_type;
-    int			extra_flags;
-    int			wear_flags;
-    short		wear_loc;
-    short		weight;
-    int			cost;
-    short		level;
-    short 		condition;
-    char *		material;
-    short		timer;
-    int			value	[5];
+    OBJ_DATA *next_extracted; /* waiting to be freed */
+    OBJ_DATA *next;
+    OBJ_DATA *next_content;
+    OBJ_DATA *contains;
+    OBJ_DATA *in_obj;
+    OBJ_DATA *on;
+    CHAR_DATA *carried_by;
+    EXTRA_DESCR_DATA *extra_descr;
+    AFFECT_DATA *affected;
+    OBJ_INDEX_DATA *pIndexData;
+    ROOM_INDEX_DATA *in_room;
+    bool valid;
+    bool enchanted;
+    char *owner;
+    char *name;
+    char *short_descr;
+    char *description;
+    short item_type;
+    int extra_flags;
+    int wear_flags;
+    short wear_loc;
+    short weight;
+    int cost;
+    short level;
+    short condition;
+    char *material;
+    short timer;
+    int value[5];
 };
-
-
 
 /*
  * Exit data.
  */
-struct	exit_data
+struct exit_data
 {
     union
     {
-	ROOM_INDEX_DATA *	to_room;
-	short			vnum;
+	ROOM_INDEX_DATA *to_room;
+	short vnum;
     } u1;
-    short		exit_info;
-    short		key;
-    char *		keyword;
-    char *		description;
+
+    short exit_info;
+    short key;
+    char *keyword;
+    char *description;
 };
-
-
 
 /*
  * Reset commands:
  *   '*': comment
- *   'M': read a mobile 
+ *   'M': read a mobile
  *   'O': read an object
  *   'P': put object in object
  *   'G': give object to mobile
@@ -1545,180 +1498,166 @@ struct	exit_data
 /*
  * Area-reset definition.
  */
-struct	reset_data
+struct reset_data
 {
-    RESET_DATA *	next;
-    char		command;
-    short		arg1;
-    short		arg2;
-    short		arg3;
-    short		arg4;
+    RESET_DATA *next;
+    char command;
+    short arg1;
+    short arg2;
+    short arg3;
+    short arg4;
 };
-
-
 
 /*
  * Area definition.
  */
-struct	area_data
+struct area_data
 {
-    AREA_DATA *		next;
-    RESET_DATA *	reset_first;
-    RESET_DATA *	reset_last;
-    char *		file_name;
-    char *		name;
-    char *		credits;
-    short		age;
-    short		nplayer;
-    short		low_range;
-    short		high_range;
-    short 		min_vnum;
-    short		max_vnum;
-    bool		empty;
+    AREA_DATA *next;
+    RESET_DATA *reset_first;
+    RESET_DATA *reset_last;
+    char *file_name;
+    char *name;
+    char *credits;
+    short age;
+    short nplayer;
+    short low_range;
+    short high_range;
+    short min_vnum;
+    short max_vnum;
+    bool empty;
 };
-
-
 
 /*
  * Room type.
  */
-struct	room_index_data
+struct room_index_data
 {
-    CHAR_DATA *		people;
-    OBJ_DATA *		contents;
-    EXTRA_DESCR_DATA *	extra_descr;
-    AREA_DATA *		area;
-    EXIT_DATA *		exit	[6];
-    EXIT_DATA * 	old_exit[6];
-    char *		name;
-    char *		description;
-    char *		owner;
-    short		vnum;
-    int			room_flags;
-    short		light;
-    short		sector_type;
-    short		heal_rate;
-    short 		mana_rate;
-    short		clan;
+    CHAR_DATA *people;
+    OBJ_DATA *contents;
+    EXTRA_DESCR_DATA *extra_descr;
+    AREA_DATA *area;
+    EXIT_DATA *exit[6];
+    EXIT_DATA *old_exit[6];
+    char *name;
+    char *description;
+    char *owner;
+    short vnum;
+    int room_flags;
+    short light;
+    short sector_type;
+    short heal_rate;
+    short mana_rate;
+    short clan;
 };
-
-
 
 /*
  * Types of attacks.
  * Must be non-overlapping with spell/skill types,
  * but may be arbitrary beyond that.
  */
-#define TYPE_UNDEFINED               -1
-#define TYPE_HIT                     1000
-
-
+#define TYPE_UNDEFINED -1
+#define TYPE_HIT       1000
 
 /*
  *  Target types.
  */
-#define TAR_IGNORE		    0
-#define TAR_CHAR_OFFENSIVE	    1
-#define TAR_CHAR_DEFENSIVE	    2
-#define TAR_CHAR_SELF		    3
-#define TAR_OBJ_INV		    4
-#define TAR_OBJ_CHAR_DEF	    5
-#define TAR_OBJ_CHAR_OFF	    6
+#define TAR_IGNORE	   0
+#define TAR_CHAR_OFFENSIVE 1
+#define TAR_CHAR_DEFENSIVE 2
+#define TAR_CHAR_SELF	   3
+#define TAR_OBJ_INV	   4
+#define TAR_OBJ_CHAR_DEF   5
+#define TAR_OBJ_CHAR_OFF   6
 
-#define TARGET_CHAR		    0
-#define TARGET_OBJ		    1
-#define TARGET_ROOM		    2
-#define TARGET_NONE		    3
-
-
+#define TARGET_CHAR 0
+#define TARGET_OBJ  1
+#define TARGET_ROOM 2
+#define TARGET_NONE 3
 
 /*
  * Skills include spells as a particular case.
  */
-struct	skill_type
+struct skill_type
 {
-    char *	name;			/* Name of skill		*/
-    short	skill_level[MAX_CLASS];	/* Level needed by class	*/
-    short	rating[MAX_CLASS];	/* How hard it is to learn	*/	
-    SPELL_FUN *	spell_fun;		/* Spell pointer (for spells)	*/
-    short	target;			/* Legal targets		*/
-    short	minimum_position;	/* Position for caster / user	*/
-    short *	pgsn;			/* Pointer to associated gsn	*/
-    short	slot;			/* Slot for #OBJECT loading	*/
-    short	min_mana;		/* Minimum mana used		*/
-    short	beats;			/* Waiting time after use	*/
-    char *	noun_damage;		/* Damage message		*/
-    char *	msg_off;		/* Wear off message		*/
-    char *	msg_obj;		/* Wear off message for obects	*/
+    char *name;			  /* Name of skill		*/
+    short skill_level[MAX_CLASS]; /* Level needed by class	*/
+    short rating[MAX_CLASS];	  /* How hard it is to learn	*/
+    SPELL_FUN *spell_fun;	  /* Spell pointer (for spells)	*/
+    short target;		  /* Legal targets		*/
+    short minimum_position;	  /* Position for caster / user	*/
+    short *pgsn;		  /* Pointer to associated gsn	*/
+    short slot;			  /* Slot for #OBJECT loading	*/
+    short min_mana;		  /* Minimum mana used		*/
+    short beats;		  /* Waiting time after use	*/
+    char *noun_damage;		  /* Damage message		*/
+    char *msg_off;		  /* Wear off message		*/
+    char *msg_obj;		  /* Wear off message for obects	*/
 };
 
-struct  group_type
+struct group_type
 {
-    char *	name;
-    short	rating[MAX_CLASS];
-    char *	spells[MAX_IN_GROUP];
+    char *name;
+    short rating[MAX_CLASS];
+    char *spells[MAX_IN_GROUP];
 };
-
-
 
 /*
  * These are skill_lookup return values for common skills and spells.
  */
-extern	short	gsn_backstab;
-extern	short	gsn_dodge;
-extern  short  gsn_envenom;
-extern	short	gsn_hide;
-extern	short	gsn_peek;
-extern	short	gsn_pick_lock;
-extern	short	gsn_sneak;
-extern	short	gsn_steal;
+extern short gsn_backstab;
+extern short gsn_dodge;
+extern short gsn_envenom;
+extern short gsn_hide;
+extern short gsn_peek;
+extern short gsn_pick_lock;
+extern short gsn_sneak;
+extern short gsn_steal;
 
-extern	short	gsn_disarm;
-extern	short	gsn_enhanced_damage;
-extern	short	gsn_kick;
-extern	short	gsn_parry;
-extern	short	gsn_rescue;
-extern	short	gsn_second_attack;
-extern	short	gsn_third_attack;
+extern short gsn_disarm;
+extern short gsn_enhanced_damage;
+extern short gsn_kick;
+extern short gsn_parry;
+extern short gsn_rescue;
+extern short gsn_second_attack;
+extern short gsn_third_attack;
 
-extern	short	gsn_blindness;
-extern	short	gsn_charm_person;
-extern	short	gsn_curse;
-extern	short	gsn_invis;
-extern	short	gsn_mass_invis;
-extern  short  gsn_plague;
-extern	short	gsn_poison;
-extern	short	gsn_sleep;
-extern  short  gsn_sanctuary;
+extern short gsn_blindness;
+extern short gsn_charm_person;
+extern short gsn_curse;
+extern short gsn_invis;
+extern short gsn_mass_invis;
+extern short gsn_plague;
+extern short gsn_poison;
+extern short gsn_sleep;
+extern short gsn_sanctuary;
 
 /* new gsns */
-extern short  gsn_axe;
-extern short  gsn_dagger;
-extern short  gsn_flail;
-extern short  gsn_mace;
-extern short  gsn_polearm;
-extern short  gsn_shield_block;
-extern short  gsn_spear;
-extern short  gsn_sword;
-extern short  gsn_whip;
- 
-extern short  gsn_bash;
-extern short  gsn_berserk;
-extern short  gsn_dirt;
-extern short  gsn_hand_to_hand;
-extern short  gsn_trip;
- 
-extern short  gsn_fast_healing;
-extern short  gsn_haggle;
-extern short  gsn_lore;
-extern short  gsn_meditation;
- 
-extern short  gsn_scrolls;
-extern short  gsn_staves;
-extern short  gsn_wands;
-extern short  gsn_recall;
+extern short gsn_axe;
+extern short gsn_dagger;
+extern short gsn_flail;
+extern short gsn_mace;
+extern short gsn_polearm;
+extern short gsn_shield_block;
+extern short gsn_spear;
+extern short gsn_sword;
+extern short gsn_whip;
 
+extern short gsn_bash;
+extern short gsn_berserk;
+extern short gsn_dirt;
+extern short gsn_hand_to_hand;
+extern short gsn_trip;
 
+extern short gsn_fast_healing;
+extern short gsn_haggle;
+extern short gsn_lore;
+extern short gsn_meditation;
+
+extern short gsn_scrolls;
+extern short gsn_staves;
+extern short gsn_wands;
+extern short gsn_recall;
 
 /*
  * Utility macros.
@@ -1757,7 +1696,7 @@ extern short  gsn_recall;
 #define IS_AWAKE(ch)		(ch->position > POS_SLEEPING)
 #define GET_AC(ch,type)		((ch)->armor[type]			    \
 		        + ( IS_AWAKE(ch)			    \
-			? dex_app[get_curr_stat(ch,STAT_DEX)].defensive : 0 ))  
+			? dex_app[get_curr_stat(ch,STAT_DEX)].defensive : 0 ))
 #define GET_HITROLL(ch)	\
 		((ch)->hitroll+str_app[get_curr_stat(ch,STAT_STR)].tohit)
 #define GET_DAMROLL(ch) \
@@ -1797,65 +1736,57 @@ extern short  gsn_recall;
 /*
  * Structure for a social in the socials table.
  */
-struct	social_type
+struct social_type
 {
-    char      name[20];
-    char *    char_no_arg;
-    char *    others_no_arg;
-    char *    char_found;
-    char *    others_found;
-    char *    vict_found;
-    char *    char_not_found;
-    char *      char_auto;
-    char *      others_auto;
+    char name[20];
+    char *char_no_arg;
+    char *others_no_arg;
+    char *char_found;
+    char *others_found;
+    char *vict_found;
+    char *char_not_found;
+    char *char_auto;
+    char *others_auto;
 };
-
-
 
 /*
  * Global constants.
  */
-extern	const	struct	str_app_type	str_app		[26];
-extern	const	struct	int_app_type	int_app		[26];
-extern	const	struct	wis_app_type	wis_app		[26];
-extern	const	struct	dex_app_type	dex_app		[26];
-extern	const	struct	con_app_type	con_app		[26];
+extern const struct str_app_type str_app[26];
+extern const struct int_app_type int_app[26];
+extern const struct wis_app_type wis_app[26];
+extern const struct dex_app_type dex_app[26];
+extern const struct con_app_type con_app[26];
 
-extern	const	struct	class_type	class_table	[MAX_CLASS];
-extern	const	struct	weapon_type	weapon_table	[];
-extern  const   struct  item_type	item_table	[];
-extern	const	struct	wiznet_type	wiznet_table	[];
-extern	const	struct	attack_type	attack_table	[];
-extern  const	struct  race_type	race_table	[];
-extern	const	struct	pc_race_type	pc_race_table	[];
-extern  const	struct	spec_type	spec_table	[];
-extern	const	struct	liq_type	liq_table	[];
-extern	const	struct	skill_type	skill_table	[MAX_SKILL];
-extern  const   struct  group_type      group_table	[MAX_GROUP];
-extern          struct social_type      social_table	[MAX_SOCIALS];
-extern	char *	const			title_table	[MAX_CLASS]
-							[MAX_LEVEL+1]
-							[2];
-
-
+extern const struct class_type class_table[MAX_CLASS];
+extern const struct weapon_type weapon_table[];
+extern const struct item_type item_table[];
+extern const struct wiznet_type wiznet_table[];
+extern const struct attack_type attack_table[];
+extern const struct race_type race_table[];
+extern const struct pc_race_type pc_race_table[];
+extern const struct spec_type spec_table[];
+extern const struct liq_type liq_table[];
+extern const struct skill_type skill_table[MAX_SKILL];
+extern const struct group_type group_table[MAX_GROUP];
+extern struct social_type social_table[MAX_SOCIALS];
+extern char *const title_table[MAX_CLASS][MAX_LEVEL + 1][2];
 
 /*
  * Global variables.
  */
-extern		HELP_DATA	  *	help_first;
-extern		SHOP_DATA	  *	shop_first;
+extern HELP_DATA *help_first;
+extern SHOP_DATA *shop_first;
 
-extern		CHAR_DATA	  *	char_list;
-extern		DESCRIPTOR_DATA   *	descriptor_list;
-extern		OBJ_DATA	  *	object_list;
+extern CHAR_DATA *char_list;
+extern DESCRIPTOR_DATA *descriptor_list;
+extern OBJ_DATA *object_list;
 
-extern		time_t			current_time;
-extern		bool			fLogAll;
-extern		KILL_DATA		kill_table	[];
-extern		TIME_INFO_DATA		time_info;
-extern		WEATHER_DATA		weather_info;
-
-
+extern time_t current_time;
+extern bool fLogAll;
+extern KILL_DATA kill_table[];
+extern TIME_INFO_DATA time_info;
+extern WEATHER_DATA weather_info;
 
 /*
  * Files used by the server, which runs in var/.
@@ -1863,22 +1794,20 @@ extern		WEATHER_DATA		weather_info;
  * data/ holds what people write: the server only reads it, once at startup.
  * var/ holds what the server writes.
  */
-#define AREA_DIR	"../data/area/"
-#define AREA_LIST	AREA_DIR "area.lst"	/* The areas to load */
-#define MUSIC_FILE	"../data/music.txt"
+#define AREA_DIR   "../data/area/"
+#define AREA_LIST  AREA_DIR "area.lst" /* The areas to load */
+#define MUSIC_FILE "../data/music.txt"
 
-#define PLAYER_DIR	"player/"
-#define NOTE_FILE	"notes/notes.not"
-#define IDEA_FILE	"notes/ideas.not"
-#define PENALTY_FILE	"notes/penal.not"
-#define NEWS_FILE	"notes/news.not"
-#define CHANGES_FILE	"notes/chang.not"
-#define BAN_FILE	"ban.txt"
-#define BUG_FILE	"bugs.txt"		/* From the 'bug' command */
-#define TYPO_FILE	"typos.txt"		/* From the 'typo' command */
-#define SHUTDOWN_FILE	"shutdown.txt"		/* Stops tools/startup */
-
-
+#define PLAYER_DIR    "player/"
+#define NOTE_FILE     "notes/notes.not"
+#define IDEA_FILE     "notes/ideas.not"
+#define PENALTY_FILE  "notes/penal.not"
+#define NEWS_FILE     "notes/news.not"
+#define CHANGES_FILE  "notes/chang.not"
+#define BAN_FILE      "ban.txt"
+#define BUG_FILE      "bugs.txt"     /* From the 'bug' command */
+#define TYPO_FILE     "typos.txt"    /* From the 'typo' command */
+#define SHUTDOWN_FILE "shutdown.txt" /* Stops tools/startup */
 
 /*
  * Our function prototypes.
@@ -1886,237 +1815,229 @@ extern		WEATHER_DATA		weather_info;
  */
 
 /* act_comm.c */
-void	add_follower	( CHAR_DATA *ch, CHAR_DATA *master );
-void	stop_follower	( CHAR_DATA *ch );
-void 	nuke_pets	( CHAR_DATA *ch );
-void	die_follower	( CHAR_DATA *ch );
-bool	is_same_group	( CHAR_DATA *ach, CHAR_DATA *bch );
+void add_follower( CHAR_DATA *ch, CHAR_DATA *master );
+void stop_follower( CHAR_DATA *ch );
+void nuke_pets( CHAR_DATA *ch );
+void die_follower( CHAR_DATA *ch );
+bool is_same_group( CHAR_DATA *ach, CHAR_DATA *bch );
 
 /* act_enter.c */
-ROOM_INDEX_DATA *get_random_room (CHAR_DATA *ch);
+ROOM_INDEX_DATA *get_random_room( CHAR_DATA *ch );
 
 /* act_info.c */
-void	set_title	( CHAR_DATA *ch, char *title );
+void set_title( CHAR_DATA *ch, char *title );
 
 /* act_move.c */
-void	move_char	( CHAR_DATA *ch, int door, bool follow );
+void move_char( CHAR_DATA *ch, int door, bool follow );
 
 /* act_obj.c */
-bool can_loot		(CHAR_DATA *ch, OBJ_DATA *obj);
-void    get_obj         ( CHAR_DATA *ch, OBJ_DATA *obj,
-                            OBJ_DATA *container );
+bool can_loot( CHAR_DATA *ch, OBJ_DATA *obj );
+void get_obj( CHAR_DATA *ch, OBJ_DATA *obj, OBJ_DATA *container );
 
 /* act_wiz.c */
-void wiznet		(char *string, CHAR_DATA *ch, const void *arg1,
-			       long flag, long flag_skip, int min_level );
-bool	check_ban	( char *site, int type);
+void wiznet( char *string, CHAR_DATA *ch, const void *arg1, long flag,
+	     long flag_skip, int min_level );
+bool check_ban( char *site, int type );
 
 /* comm.c */
-void	show_string	( struct descriptor_data *d, char *input);
-void	close_socket	( DESCRIPTOR_DATA *dclose );
-void	write_to_buffer	( DESCRIPTOR_DATA *d, const char *txt,
-			    int length );
-void	send_to_char	( const char *txt, CHAR_DATA *ch );
-void	printf_to_char	( CHAR_DATA *ch, const char *format, ... )
-			    G_GNUC_PRINTF( 2, 3 );
-void	page_to_char	( const char *txt, CHAR_DATA *ch );
-void	act_new		( const char *format, CHAR_DATA *ch, 
-			    const void *arg1, const void *arg2, int type,
-			    int min_pos);
-const char *hash_password ( const char *password );
-bool	check_password	( const char *password, const char *hash );
+void show_string( struct descriptor_data *d, char *input );
+void close_socket( DESCRIPTOR_DATA *dclose );
+void write_to_buffer( DESCRIPTOR_DATA *d, const char *txt, int length );
+void send_to_char( const char *txt, CHAR_DATA *ch );
+void printf_to_char( CHAR_DATA *ch, const char *format, ... )
+    G_GNUC_PRINTF( 2, 3 );
+void page_to_char( const char *txt, CHAR_DATA *ch );
+void act_new( const char *format, CHAR_DATA *ch, const void *arg1,
+	      const void *arg2, int type, int min_pos );
+const char *hash_password( const char *password );
+bool check_password( const char *password, const char *hash );
 
 /* db.c */
-char *	print_flags	( int flag );
-void	boot_db		( void );
-void	area_update	( void );
-CHAR_DATA *create_mobile	( MOB_INDEX_DATA *pMobIndex );
-void	clone_mobile	( CHAR_DATA *parent, CHAR_DATA *clone);
-OBJ_DATA *create_object	( OBJ_INDEX_DATA *pObjIndex );
-void	clone_object	( OBJ_DATA *parent, OBJ_DATA *clone );
-char *	get_extra_descr	( const char *name, EXTRA_DESCR_DATA *ed );
-MOB_INDEX_DATA *get_mob_index	( int vnum );
-OBJ_INDEX_DATA *get_obj_index	( int vnum );
-ROOM_INDEX_DATA *get_room_index	( int vnum );
-char	fread_letter	( FILE *fp );
-int	fread_number	( FILE *fp );
-long 	fread_flag	( FILE *fp );
-char *	fread_string	( FILE *fp );
-char *  fread_string_eol ( FILE *fp );
-void	fread_to_eol	( FILE *fp );
-char *	fread_word	( FILE *fp );
-long	flag_convert	( char letter);
-void *	alloc_mem	( size_t size );
-char *	str_dup		( const char *str );
-void	free_string	( char *pstr );
-int	number_fuzzy	( int number );
-int	number_range	( int from, int to );
-int	number_percent	( void );
-int	number_door	( void );
-int	number_bits	( int width );
-long     number_mm       ( void );
-int	dice		( int number, int size );
-int	interpolate	( int level, int value_00, int value_32 );
-void	smash_tilde	( char *str );
-void	smash_dollar	( char *str );
-bool	str_cmp		( const char *astr, const char *bstr );
-bool	str_prefix	( const char *astr, const char *bstr );
-bool	str_suffix	( const char *astr, const char *bstr );
-char *	capitalize	( const char *str );
-bool	save_file	( const char *file, GString *text );
-void	append_file	( CHAR_DATA *ch, char *file, char *str );
-void	bug		( const char *str, int param );
-void	bug_string	( const char *str );
-void	log_string	( const char *str );
-void	log_printf	( const char *format, ... ) G_GNUC_PRINTF( 1, 2 );
-
+char *print_flags( int flag );
+void boot_db( void );
+void area_update( void );
+CHAR_DATA *create_mobile( MOB_INDEX_DATA *pMobIndex );
+void clone_mobile( CHAR_DATA *parent, CHAR_DATA *clone );
+OBJ_DATA *create_object( OBJ_INDEX_DATA *pObjIndex );
+void clone_object( OBJ_DATA *parent, OBJ_DATA *clone );
+char *get_extra_descr( const char *name, EXTRA_DESCR_DATA *ed );
+MOB_INDEX_DATA *get_mob_index( int vnum );
+OBJ_INDEX_DATA *get_obj_index( int vnum );
+ROOM_INDEX_DATA *get_room_index( int vnum );
+char fread_letter( FILE *fp );
+int fread_number( FILE *fp );
+long fread_flag( FILE *fp );
+char *fread_string( FILE *fp );
+char *fread_string_eol( FILE *fp );
+void fread_to_eol( FILE *fp );
+char *fread_word( FILE *fp );
+long flag_convert( char letter );
+void *alloc_mem( size_t size );
+char *str_dup( const char *str );
+void free_string( char *pstr );
+int number_fuzzy( int number );
+int number_range( int from, int to );
+int number_percent( void );
+int number_door( void );
+int number_bits( int width );
+long number_mm( void );
+int dice( int number, int size );
+int interpolate( int level, int value_00, int value_32 );
+void smash_tilde( char *str );
+void smash_dollar( char *str );
+bool str_cmp( const char *astr, const char *bstr );
+bool str_prefix( const char *astr, const char *bstr );
+bool str_suffix( const char *astr, const char *bstr );
+char *capitalize( const char *str );
+bool save_file( const char *file, GString *text );
+void append_file( CHAR_DATA *ch, char *file, char *str );
+void bug( const char *str, int param );
+void bug_string( const char *str );
+void log_string( const char *str );
+void log_printf( const char *format, ... ) G_GNUC_PRINTF( 1, 2 );
 
 /* fight.c */
-bool 	is_safe		(CHAR_DATA *ch, CHAR_DATA *victim );
-bool 	is_safe_spell	(CHAR_DATA *ch, CHAR_DATA *victim, bool area );
-void	violence_update	( void );
-void	multi_hit	( CHAR_DATA *ch, CHAR_DATA *victim, int dt );
-bool	damage		( CHAR_DATA *ch, CHAR_DATA *victim, int dam,
-			        int dt, int class, bool show );
-void	update_pos	( CHAR_DATA *victim );
-void	stop_fighting	( CHAR_DATA *ch, bool fBoth );
-void	check_killer	( CHAR_DATA *ch, CHAR_DATA *victim);
+bool is_safe( CHAR_DATA *ch, CHAR_DATA *victim );
+bool is_safe_spell( CHAR_DATA *ch, CHAR_DATA *victim, bool area );
+void violence_update( void );
+void multi_hit( CHAR_DATA *ch, CHAR_DATA *victim, int dt );
+bool damage( CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int class,
+	     bool show );
+void update_pos( CHAR_DATA *victim );
+void stop_fighting( CHAR_DATA *ch, bool fBoth );
+void check_killer( CHAR_DATA *ch, CHAR_DATA *victim );
 
 /* handler.c */
-AFFECT_DATA *affect_find (AFFECT_DATA *paf, int sn);
-void	affect_check	(CHAR_DATA *ch, int where, int vector);
-int	count_users	(OBJ_DATA *obj);
-void 	deduct_cost	(CHAR_DATA *ch, int cost);
-void	affect_enchant	(OBJ_DATA *obj);
-int 	check_immune	(CHAR_DATA *ch, int dam_type);
-int	liq_lookup	( const char *name);
-int	weapon_lookup	( const char *name);
-int	weapon_type	( const char *name);
-int	item_lookup	( const char *name);
-char	*item_name	( int item_type); 
-int	attack_lookup	( const char *name);
-int	race_lookup	( const char *name);
-long	wiznet_lookup	( const char *name);
-int	class_lookup	( const char *name);
-bool	is_clan		(CHAR_DATA *ch);
-bool	is_same_clan	(CHAR_DATA *ch, CHAR_DATA *victim);
-int	get_skill	( CHAR_DATA *ch, int sn );
-int	get_weapon_sn	( CHAR_DATA *ch );
-int	get_weapon_skill ( CHAR_DATA *ch, int sn );
-int     get_age         ( CHAR_DATA *ch );
-void	reset_char	( CHAR_DATA *ch );
-int	get_trust	( CHAR_DATA *ch );
-int	get_curr_stat	( CHAR_DATA *ch, int stat );
-int 	get_max_train	( CHAR_DATA *ch, int stat );
-int	can_carry_n	( CHAR_DATA *ch );
-int	can_carry_w	( CHAR_DATA *ch );
-bool	is_name		( char *str, char *namelist );
-bool	is_exact_name	( char *str, char *namelist );
-void	affect_to_char	( CHAR_DATA *ch, AFFECT_DATA *paf );
-void	affect_to_obj	( OBJ_DATA *obj, AFFECT_DATA *paf );
-void	affect_remove	( CHAR_DATA *ch, AFFECT_DATA *paf );
-void	affect_remove_obj (OBJ_DATA *obj, AFFECT_DATA *paf );
-void	affect_strip	( CHAR_DATA *ch, int sn );
-bool	is_affected	( CHAR_DATA *ch, int sn );
-void	affect_join	( CHAR_DATA *ch, AFFECT_DATA *paf );
-void	char_from_room	( CHAR_DATA *ch );
-void	char_to_room	( CHAR_DATA *ch, ROOM_INDEX_DATA *pRoomIndex );
-void	obj_to_char	( OBJ_DATA *obj, CHAR_DATA *ch );
-void	obj_from_char	( OBJ_DATA *obj );
-int	apply_ac	( OBJ_DATA *obj, int iWear, int type );
-OBJ_DATA *get_eq_char	( CHAR_DATA *ch, int iWear );
-void	equip_char	( CHAR_DATA *ch, OBJ_DATA *obj, int iWear );
-void	unequip_char	( CHAR_DATA *ch, OBJ_DATA *obj );
-int	count_obj_list	( OBJ_INDEX_DATA *obj, OBJ_DATA *list );
-void	obj_from_room	( OBJ_DATA *obj );
-void	obj_to_room	( OBJ_DATA *obj, ROOM_INDEX_DATA *pRoomIndex );
-void	obj_to_obj	( OBJ_DATA *obj, OBJ_DATA *obj_to );
-void	obj_from_obj	( OBJ_DATA *obj );
-void	extract_obj	( OBJ_DATA *obj );
-void	extract_char	( CHAR_DATA *ch, bool fPull );
-void	free_extracted	( void );
-CHAR_DATA *get_char_room	( CHAR_DATA *ch, char *argument );
-CHAR_DATA *get_char_world	( CHAR_DATA *ch, char *argument );
-OBJ_DATA *get_obj_type	( OBJ_INDEX_DATA *pObjIndexData );
-OBJ_DATA *get_obj_list	( CHAR_DATA *ch, char *argument,
-			    OBJ_DATA *list );
-OBJ_DATA *get_obj_carry	( CHAR_DATA *ch, char *argument, 
-			    CHAR_DATA *viewer );
-OBJ_DATA *get_obj_wear	( CHAR_DATA *ch, char *argument );
-OBJ_DATA *get_obj_here	( CHAR_DATA *ch, char *argument );
-OBJ_DATA *get_obj_world	( CHAR_DATA *ch, char *argument );
-OBJ_DATA *create_money	( int gold, int silver );
-int	get_obj_number	( OBJ_DATA *obj );
-int	get_obj_weight	( OBJ_DATA *obj );
-int	get_true_weight	( OBJ_DATA *obj );
-bool	room_is_dark	( ROOM_INDEX_DATA *pRoomIndex );
-bool	is_room_owner	( CHAR_DATA *ch, ROOM_INDEX_DATA *room);
-bool	room_is_private	( ROOM_INDEX_DATA *pRoomIndex );
-bool	can_see		( CHAR_DATA *ch, CHAR_DATA *victim );
-bool	can_see_obj	( CHAR_DATA *ch, OBJ_DATA *obj );
-bool	can_see_room	( CHAR_DATA *ch, ROOM_INDEX_DATA *pRoomIndex);
-bool	can_drop_obj	( CHAR_DATA *ch, OBJ_DATA *obj );
-char *	affect_loc_name	( int location );
-char *	affect_bit_name	( int vector );
-char *	extra_bit_name	( int extra_flags );
-char * 	wear_bit_name	( int wear_flags );
-char *	act_bit_name	( int act_flags );
-char *	off_bit_name	( int off_flags );
-char *  imm_bit_name	( int imm_flags );
-char * 	form_bit_name	( int form_flags );
-char *	part_bit_name	( int part_flags );
-char *	weapon_bit_name	( int weapon_flags );
-char *  comm_bit_name	( int comm_flags );
-char *	cont_bit_name	( int cont_flags);
-void	acid_effect	(void *vo, int level, int dam, int target);
-void	cold_effect	(void *vo, int level, int dam, int target);
-void	fire_effect	(void *vo, int level, int dam, int target);
-void	poison_effect	(void *vo, int level, int dam, int target);
-void	shock_effect	(void *vo, int level, int dam, int target);
-
+AFFECT_DATA *affect_find( AFFECT_DATA *paf, int sn );
+void affect_check( CHAR_DATA *ch, int where, int vector );
+int count_users( OBJ_DATA *obj );
+void deduct_cost( CHAR_DATA *ch, int cost );
+void affect_enchant( OBJ_DATA *obj );
+int check_immune( CHAR_DATA *ch, int dam_type );
+int liq_lookup( const char *name );
+int weapon_lookup( const char *name );
+int weapon_type( const char *name );
+int item_lookup( const char *name );
+char *item_name( int item_type );
+int attack_lookup( const char *name );
+int race_lookup( const char *name );
+long wiznet_lookup( const char *name );
+int class_lookup( const char *name );
+bool is_clan( CHAR_DATA *ch );
+bool is_same_clan( CHAR_DATA *ch, CHAR_DATA *victim );
+int get_skill( CHAR_DATA *ch, int sn );
+int get_weapon_sn( CHAR_DATA *ch );
+int get_weapon_skill( CHAR_DATA *ch, int sn );
+int get_age( CHAR_DATA *ch );
+void reset_char( CHAR_DATA *ch );
+int get_trust( CHAR_DATA *ch );
+int get_curr_stat( CHAR_DATA *ch, int stat );
+int get_max_train( CHAR_DATA *ch, int stat );
+int can_carry_n( CHAR_DATA *ch );
+int can_carry_w( CHAR_DATA *ch );
+bool is_name( char *str, char *namelist );
+bool is_exact_name( char *str, char *namelist );
+void affect_to_char( CHAR_DATA *ch, AFFECT_DATA *paf );
+void affect_to_obj( OBJ_DATA *obj, AFFECT_DATA *paf );
+void affect_remove( CHAR_DATA *ch, AFFECT_DATA *paf );
+void affect_remove_obj( OBJ_DATA *obj, AFFECT_DATA *paf );
+void affect_strip( CHAR_DATA *ch, int sn );
+bool is_affected( CHAR_DATA *ch, int sn );
+void affect_join( CHAR_DATA *ch, AFFECT_DATA *paf );
+void char_from_room( CHAR_DATA *ch );
+void char_to_room( CHAR_DATA *ch, ROOM_INDEX_DATA *pRoomIndex );
+void obj_to_char( OBJ_DATA *obj, CHAR_DATA *ch );
+void obj_from_char( OBJ_DATA *obj );
+int apply_ac( OBJ_DATA *obj, int iWear, int type );
+OBJ_DATA *get_eq_char( CHAR_DATA *ch, int iWear );
+void equip_char( CHAR_DATA *ch, OBJ_DATA *obj, int iWear );
+void unequip_char( CHAR_DATA *ch, OBJ_DATA *obj );
+int count_obj_list( OBJ_INDEX_DATA *obj, OBJ_DATA *list );
+void obj_from_room( OBJ_DATA *obj );
+void obj_to_room( OBJ_DATA *obj, ROOM_INDEX_DATA *pRoomIndex );
+void obj_to_obj( OBJ_DATA *obj, OBJ_DATA *obj_to );
+void obj_from_obj( OBJ_DATA *obj );
+void extract_obj( OBJ_DATA *obj );
+void extract_char( CHAR_DATA *ch, bool fPull );
+void free_extracted( void );
+CHAR_DATA *get_char_room( CHAR_DATA *ch, char *argument );
+CHAR_DATA *get_char_world( CHAR_DATA *ch, char *argument );
+OBJ_DATA *get_obj_type( OBJ_INDEX_DATA *pObjIndexData );
+OBJ_DATA *get_obj_list( CHAR_DATA *ch, char *argument, OBJ_DATA *list );
+OBJ_DATA *get_obj_carry( CHAR_DATA *ch, char *argument, CHAR_DATA *viewer );
+OBJ_DATA *get_obj_wear( CHAR_DATA *ch, char *argument );
+OBJ_DATA *get_obj_here( CHAR_DATA *ch, char *argument );
+OBJ_DATA *get_obj_world( CHAR_DATA *ch, char *argument );
+OBJ_DATA *create_money( int gold, int silver );
+int get_obj_number( OBJ_DATA *obj );
+int get_obj_weight( OBJ_DATA *obj );
+int get_true_weight( OBJ_DATA *obj );
+bool room_is_dark( ROOM_INDEX_DATA *pRoomIndex );
+bool is_room_owner( CHAR_DATA *ch, ROOM_INDEX_DATA *room );
+bool room_is_private( ROOM_INDEX_DATA *pRoomIndex );
+bool can_see( CHAR_DATA *ch, CHAR_DATA *victim );
+bool can_see_obj( CHAR_DATA *ch, OBJ_DATA *obj );
+bool can_see_room( CHAR_DATA *ch, ROOM_INDEX_DATA *pRoomIndex );
+bool can_drop_obj( CHAR_DATA *ch, OBJ_DATA *obj );
+char *affect_loc_name( int location );
+char *affect_bit_name( int vector );
+char *extra_bit_name( int extra_flags );
+char *wear_bit_name( int wear_flags );
+char *act_bit_name( int act_flags );
+char *off_bit_name( int off_flags );
+char *imm_bit_name( int imm_flags );
+char *form_bit_name( int form_flags );
+char *part_bit_name( int part_flags );
+char *weapon_bit_name( int weapon_flags );
+char *comm_bit_name( int comm_flags );
+char *cont_bit_name( int cont_flags );
+void acid_effect( void *vo, int level, int dam, int target );
+void cold_effect( void *vo, int level, int dam, int target );
+void fire_effect( void *vo, int level, int dam, int target );
+void poison_effect( void *vo, int level, int dam, int target );
+void shock_effect( void *vo, int level, int dam, int target );
 
 /* interp.c */
-void	interpret	( CHAR_DATA *ch, char *argument );
-bool	is_number	( char *arg );
-int	number_argument	( char *argument, char *arg );
-int	mult_argument	( char *argument, char *arg);
-char *	one_argument	( char *argument, char *arg_first );
+void interpret( CHAR_DATA *ch, char *argument );
+bool is_number( char *arg );
+int number_argument( char *argument, char *arg );
+int mult_argument( char *argument, char *arg );
+char *one_argument( char *argument, char *arg_first );
 
 /* magic.c */
-int	find_spell	( CHAR_DATA *ch, const char *name);
-int	skill_lookup	( const char *name );
-bool	saves_spell	( int level, CHAR_DATA *victim, int dam_type );
-bool	saves_dispel	( int dis_level, int spell_level, int duration );
-bool	check_dispel	( int dis_level, CHAR_DATA *victim, int sn );
-void	obj_cast_spell	( int sn, int level, CHAR_DATA *ch,
-				    CHAR_DATA *victim, OBJ_DATA *obj );
+int find_spell( CHAR_DATA *ch, const char *name );
+int skill_lookup( const char *name );
+bool saves_spell( int level, CHAR_DATA *victim, int dam_type );
+bool saves_dispel( int dis_level, int spell_level, int duration );
+bool check_dispel( int dis_level, CHAR_DATA *victim, int sn );
+void obj_cast_spell( int sn, int level, CHAR_DATA *ch, CHAR_DATA *victim,
+		     OBJ_DATA *obj );
 
 /* save.c */
-bool	save_char_obj	( CHAR_DATA *ch );
-bool	load_char_obj	( DESCRIPTOR_DATA *d, char *name );
+bool save_char_obj( CHAR_DATA *ch );
+bool load_char_obj( DESCRIPTOR_DATA *d, char *name );
 
 /* skills.c */
-bool 	parse_gen_groups ( CHAR_DATA *ch,char *argument );
-void 	list_group_costs ( CHAR_DATA *ch );
-int 	exp_per_level	( CHAR_DATA *ch, int points );
-void 	check_improve	( CHAR_DATA *ch, int sn, bool success, 
-				    int multiplier );
-int 	group_lookup	(const char *name);
-void	gn_add		( CHAR_DATA *ch, int gn);
-void 	gn_remove	( CHAR_DATA *ch, int gn);
-void 	group_add	( CHAR_DATA *ch, const char *name, bool deduct);
-void	group_remove	( CHAR_DATA *ch, const char *name);
+bool parse_gen_groups( CHAR_DATA *ch, char *argument );
+void list_group_costs( CHAR_DATA *ch );
+int exp_per_level( CHAR_DATA *ch, int points );
+void check_improve( CHAR_DATA *ch, int sn, bool success, int multiplier );
+int group_lookup( const char *name );
+void gn_add( CHAR_DATA *ch, int gn );
+void gn_remove( CHAR_DATA *ch, int gn );
+void group_add( CHAR_DATA *ch, const char *name, bool deduct );
+void group_remove( CHAR_DATA *ch, const char *name );
 
 /* special.c */
-SPEC_FUN *spec_lookup	( const char *name );
-char *	spec_name	( SPEC_FUN *function );
+SPEC_FUN *spec_lookup( const char *name );
+char *spec_name( SPEC_FUN *function );
 
 /* teleport.c */
 
 /* update.c */
-void	advance_level	( CHAR_DATA *ch, bool hide );
-void	gain_exp	( CHAR_DATA *ch, int gain );
-void	gain_condition	( CHAR_DATA *ch, int iCond, int value );
-void	update_handler	( void );
+void advance_level( CHAR_DATA *ch, bool hide );
+void gain_exp( CHAR_DATA *ch, int gain );
+void gain_condition( CHAR_DATA *ch, int iCond, int value );
+void update_handler( void );
 
 #endif /* MERC_H */

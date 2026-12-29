@@ -14,7 +14,7 @@
  *  benefitting.  We hope that you share your changes too.  What goes      *
  *  around, comes around.                                                  *
  ***************************************************************************/
- 
+
 /***************************************************************************
 *	ROM 2.4 is copyright 1993-1998 Russ Taylor			   *
 *	ROM has been brought to you by the ROM consortium		   *
@@ -36,13 +36,13 @@
 #include "tables.h"
 
 /* globals from db.c for load_notes */
-extern FILE *                  fpArea;
-extern char                    strArea[MAX_INPUT_LENGTH];
+extern FILE *fpArea;
+extern char strArea[MAX_INPUT_LENGTH];
 
 /* local procedures */
-void load_thread(char *name, NOTE_DATA **list, int type, time_t free_time);
-void parse_note(CHAR_DATA *ch, char *argument, int type);
-bool hide_note(CHAR_DATA *ch, NOTE_DATA *pnote);
+void load_thread( char *name, NOTE_DATA **list, int type, time_t free_time );
+void parse_note( CHAR_DATA *ch, char *argument, int type );
+bool hide_note( CHAR_DATA *ch, NOTE_DATA *pnote );
 
 NOTE_DATA *note_list;
 NOTE_DATA *idea_list;
@@ -50,84 +50,85 @@ NOTE_DATA *penalty_list;
 NOTE_DATA *news_list;
 NOTE_DATA *changes_list;
 
-int count_spool(CHAR_DATA *ch, NOTE_DATA *spool)
+int count_spool( CHAR_DATA *ch, NOTE_DATA *spool )
 {
     int count = 0;
     NOTE_DATA *pnote;
 
-    for (pnote = spool; pnote != NULL; pnote = pnote->next)
-	if (!hide_note(ch,pnote))
+    for ( pnote = spool; pnote != NULL; pnote = pnote->next )
+	if ( !hide_note( ch, pnote ) )
 	    count++;
 
     return count;
 }
 
-void do_unread(CHAR_DATA *ch)
+void do_unread( CHAR_DATA *ch )
 {
     int count;
     bool found = false;
 
-    if (IS_NPC(ch))
-	return; 
+    if ( IS_NPC( ch ) )
+	return;
 
-    if ((count = count_spool(ch,news_list)) > 0)
+    if ( ( count = count_spool( ch, news_list ) ) > 0 )
     {
 	found = true;
 	printf_to_char( ch, "There %s %d new news article%s waiting.\n\r",
-	    count > 1 ? "are" : "is",count, count > 1 ? "s" : "" );
+			count > 1 ? "are" : "is", count, count > 1 ? "s" : "" );
     }
-    if ((count = count_spool(ch,changes_list)) > 0)
+    if ( ( count = count_spool( ch, changes_list ) ) > 0 )
     {
 	found = true;
 	printf_to_char( ch, "There %s %d change%s waiting to be read.\n\r",
-	    count > 1 ? "are" : "is", count, count > 1 ? "s" : "" );
+			count > 1 ? "are" : "is", count, count > 1 ? "s" : "" );
     }
-    if ((count = count_spool(ch,note_list)) > 0)
+    if ( ( count = count_spool( ch, note_list ) ) > 0 )
     {
 	found = true;
-	printf_to_char( ch, "You have %d new note%s waiting.\n\r",
-	    count, count > 1 ? "s" : "" );
+	printf_to_char( ch, "You have %d new note%s waiting.\n\r", count,
+			count > 1 ? "s" : "" );
     }
-    if ((count = count_spool(ch,idea_list)) > 0)
+    if ( ( count = count_spool( ch, idea_list ) ) > 0 )
     {
 	found = true;
-	printf_to_char( ch, "You have %d unread idea%s to peruse.\n\r",
-	    count, count > 1 ? "s" : "" );
+	printf_to_char( ch, "You have %d unread idea%s to peruse.\n\r", count,
+			count > 1 ? "s" : "" );
     }
-    if (IS_TRUSTED(ch,ANGEL) && (count = count_spool(ch,penalty_list)) > 0)
+    if ( IS_TRUSTED( ch, ANGEL )
+	 && ( count = count_spool( ch, penalty_list ) ) > 0 )
     {
 	found = true;
-	printf_to_char( ch, "%d %s been added.\n\r",
-	    count, count > 1 ? "penalties have" : "penalty has" );
+	printf_to_char( ch, "%d %s been added.\n\r", count,
+			count > 1 ? "penalties have" : "penalty has" );
     }
 
-    if (!found)
-	send_to_char("You have no unread notes.\n\r",ch);
+    if ( !found )
+	send_to_char( "You have no unread notes.\n\r", ch );
 }
 
-void do_note(CHAR_DATA *ch,char *argument)
+void do_note( CHAR_DATA *ch, char *argument )
 {
-    parse_note(ch,argument,NOTE_NOTE);
+    parse_note( ch, argument, NOTE_NOTE );
 }
 
-void do_idea(CHAR_DATA *ch,char *argument)
+void do_idea( CHAR_DATA *ch, char *argument )
 {
-    parse_note(ch,argument,NOTE_IDEA);
+    parse_note( ch, argument, NOTE_IDEA );
 }
 
-void do_penalty(CHAR_DATA *ch,char *argument)
+void do_penalty( CHAR_DATA *ch, char *argument )
 {
-    parse_note(ch,argument,NOTE_PENALTY);
+    parse_note( ch, argument, NOTE_PENALTY );
 }
 
-void do_news(CHAR_DATA *ch,char *argument)
+void do_news( CHAR_DATA *ch, char *argument )
 {
-    parse_note(ch,argument,NOTE_NEWS);
+    parse_note( ch, argument, NOTE_NEWS );
 }
 
-void do_changes(CHAR_DATA *ch,char *argument)
+void do_changes( CHAR_DATA *ch, char *argument )
 {
-    parse_note(ch,argument,NOTE_CHANGES);
+    parse_note( ch, argument, NOTE_CHANGES );
 }
 
 /*
@@ -139,125 +140,124 @@ static void save_notes( CHAR_DATA *ch, int type )
     char *name;
     NOTE_DATA *pnote;
 
-    switch (type)
+    switch ( type )
     {
-	default:
-	    return;
-	case NOTE_NOTE:
-	    name = NOTE_FILE;
-	    pnote = note_list;
-	    break;
-	case NOTE_IDEA:
-	    name = IDEA_FILE;
-	    pnote = idea_list;
-	    break;
-	case NOTE_PENALTY:
-	    name = PENALTY_FILE;
-	    pnote = penalty_list;
-	    break;
-	case NOTE_NEWS:
-	    name = NEWS_FILE;
-	    pnote = news_list;
-	    break;
-	case NOTE_CHANGES:
-	    name = CHANGES_FILE;
-	    pnote = changes_list;
-	    break;
+    default: return;
+    case NOTE_NOTE:
+	name = NOTE_FILE;
+	pnote = note_list;
+	break;
+    case NOTE_IDEA:
+	name = IDEA_FILE;
+	pnote = idea_list;
+	break;
+    case NOTE_PENALTY:
+	name = PENALTY_FILE;
+	pnote = penalty_list;
+	break;
+    case NOTE_NEWS:
+	name = NEWS_FILE;
+	pnote = news_list;
+	break;
+    case NOTE_CHANGES:
+	name = CHANGES_FILE;
+	pnote = changes_list;
+	break;
     }
 
     out = g_string_new( NULL );
     for ( ; pnote != NULL; pnote = pnote->next )
     {
-	g_string_append_printf( out, "Sender  %s~\n", pnote->sender);
-	g_string_append_printf( out, "Date    %s~\n", pnote->date);
-	g_string_append_printf( out, "Stamp   %ld\n", pnote->date_stamp);
-	g_string_append_printf( out, "To      %s~\n", pnote->to_list);
-	g_string_append_printf( out, "Subject %s~\n", pnote->subject);
-	g_string_append_printf( out, "Text\n%s~\n",   pnote->text);
+	g_string_append_printf( out, "Sender  %s~\n", pnote->sender );
+	g_string_append_printf( out, "Date    %s~\n", pnote->date );
+	g_string_append_printf( out, "Stamp   %ld\n", pnote->date_stamp );
+	g_string_append_printf( out, "To      %s~\n", pnote->to_list );
+	g_string_append_printf( out, "Subject %s~\n", pnote->subject );
+	g_string_append_printf( out, "Text\n%s~\n", pnote->text );
     }
 
     if ( !save_file( name, out ) )
 	send_to_char( "The notes could not be saved!  Tell an immortal.\n\r",
-	    ch );
-}
-void load_notes(void)
-{
-    load_thread(NOTE_FILE,&note_list, NOTE_NOTE, 14*24*60*60);
-    load_thread(IDEA_FILE,&idea_list, NOTE_IDEA, 28*24*60*60);
-    load_thread(PENALTY_FILE,&penalty_list, NOTE_PENALTY, 0);
-    load_thread(NEWS_FILE,&news_list, NOTE_NEWS, 0);
-    load_thread(CHANGES_FILE,&changes_list,NOTE_CHANGES, 0);
+		      ch );
 }
 
-void load_thread(char *name, NOTE_DATA **list, int type, time_t free_time)
+void load_notes( void )
+{
+    load_thread( NOTE_FILE, &note_list, NOTE_NOTE, 14 * 24 * 60 * 60 );
+    load_thread( IDEA_FILE, &idea_list, NOTE_IDEA, 28 * 24 * 60 * 60 );
+    load_thread( PENALTY_FILE, &penalty_list, NOTE_PENALTY, 0 );
+    load_thread( NEWS_FILE, &news_list, NOTE_NEWS, 0 );
+    load_thread( CHANGES_FILE, &changes_list, NOTE_CHANGES, 0 );
+}
+
+void load_thread( char *name, NOTE_DATA **list, int type, time_t free_time )
 {
     FILE *fp;
     NOTE_DATA *pnotelast;
- 
+
     if ( ( fp = fopen( name, "r" ) ) == NULL )
 	return;
-	 
+
     pnotelast = NULL;
-    for ( ; ; )
+    for ( ;; )
     {
 	NOTE_DATA *pnote;
 	char letter;
-	 
+
 	do
 	{
 	    letter = getc( fp );
-            if ( feof(fp) )
-            {
-                fclose( fp );
-                return;
-            }
-        }
-        while ( isspace( (unsigned char) letter ) );
-        ungetc( letter, fp );
- 
-        pnote           = new_note( );
- 
-        if ( str_cmp( fread_word( fp ), "sender" ) )
-            break;
-        pnote->sender   = fread_string( fp );
- 
-        if ( str_cmp( fread_word( fp ), "date" ) )
-            break;
-        pnote->date     = fread_string( fp );
- 
-        if ( str_cmp( fread_word( fp ), "stamp" ) )
-            break;
-        pnote->date_stamp = fread_number(fp);
- 
-        if ( str_cmp( fread_word( fp ), "to" ) )
-            break;
-        pnote->to_list  = fread_string( fp );
- 
-        if ( str_cmp( fread_word( fp ), "subject" ) )
-            break;
-        pnote->subject  = fread_string( fp );
- 
-        if ( str_cmp( fread_word( fp ), "text" ) )
-            break;
-        pnote->text     = fread_string( fp );
- 
-        if (free_time && pnote->date_stamp < current_time - free_time)
-        {
-	    free_note(pnote);
-            continue;
-        }
+	    if ( feof( fp ) )
+	    {
+		fclose( fp );
+		return;
+	    }
+	} while ( isspace( (unsigned char) letter ) );
+	ungetc( letter, fp );
+
+	pnote = new_note();
+
+	if ( str_cmp( fread_word( fp ), "sender" ) )
+	    break;
+	pnote->sender = fread_string( fp );
+
+	if ( str_cmp( fread_word( fp ), "date" ) )
+	    break;
+	pnote->date = fread_string( fp );
+
+	if ( str_cmp( fread_word( fp ), "stamp" ) )
+	    break;
+	pnote->date_stamp = fread_number( fp );
+
+	if ( str_cmp( fread_word( fp ), "to" ) )
+	    break;
+	pnote->to_list = fread_string( fp );
+
+	if ( str_cmp( fread_word( fp ), "subject" ) )
+	    break;
+	pnote->subject = fread_string( fp );
+
+	if ( str_cmp( fread_word( fp ), "text" ) )
+	    break;
+	pnote->text = fread_string( fp );
+
+	if ( free_time && pnote->date_stamp < current_time - free_time )
+	{
+	    free_note( pnote );
+	    continue;
+	}
 
 	pnote->type = type;
- 
-        if (*list == NULL)
-            *list           = pnote;
-        else
-            /* NOLINTNEXTLINE(clang-analyzer-core.NullDereference) */
-            pnotelast->next     = pnote;
- 
-        pnotelast       = pnote;
+
+	if ( *list == NULL )
+	    *list = pnote;
+	else
+	    /* NOLINTNEXTLINE(clang-analyzer-core.NullDereference) */
+	    pnotelast->next = pnote;
+
+	pnotelast = pnote;
     }
- 
+
     strcpy( strArea, NOTE_FILE );
     fpArea = fp;
     bug( "Load_notes: bad key word.", 0 );
@@ -270,32 +270,22 @@ static void append_note( CHAR_DATA *ch, NOTE_DATA *pnote )
     NOTE_DATA **list;
     NOTE_DATA *last;
 
-    switch(pnote->type)
+    switch ( pnote->type )
     {
-	default:
-	    return;
-	case NOTE_NOTE:
-	    list = &note_list;
-	    break;
-	case NOTE_IDEA:
-	    list = &idea_list;
-	    break;
-	case NOTE_PENALTY:
-	    list = &penalty_list;
-	    break;
-	case NOTE_NEWS:
-	     list = &news_list;
-	     break;
-	case NOTE_CHANGES:
-	     list = &changes_list;
-	     break;
+    default:	       return;
+    case NOTE_NOTE:    list = &note_list; break;
+    case NOTE_IDEA:    list = &idea_list; break;
+    case NOTE_PENALTY: list = &penalty_list; break;
+    case NOTE_NEWS:    list = &news_list; break;
+    case NOTE_CHANGES: list = &changes_list; break;
     }
 
-    if (*list == NULL)
+    if ( *list == NULL )
 	*list = pnote;
     else
     {
-	for ( last = *list; last->next != NULL; last = last->next);
+	for ( last = *list; last->next != NULL; last = last->next )
+	    ;
 	last->next = pnote;
     }
 
@@ -310,19 +300,18 @@ bool is_note_to( CHAR_DATA *ch, NOTE_DATA *pnote )
     if ( is_exact_name( "all", pnote->to_list ) )
 	return true;
 
-    if ( IS_IMMORTAL(ch) && is_exact_name( "immortal", pnote->to_list ) )
+    if ( IS_IMMORTAL( ch ) && is_exact_name( "immortal", pnote->to_list ) )
 	return true;
 
-    if (ch->clan && is_exact_name(clan_table[ch->clan].name,pnote->to_list))
+    if ( ch->clan
+	 && is_exact_name( clan_table[ch->clan].name, pnote->to_list ) )
 	return true;
 
-    if (is_exact_name( ch->name, pnote->to_list ) )
+    if ( is_exact_name( ch->name, pnote->to_list ) )
 	return true;
 
     return false;
 }
-
-
 
 void note_attach( CHAR_DATA *ch, int type )
 {
@@ -333,20 +322,18 @@ void note_attach( CHAR_DATA *ch, int type )
 
     pnote = new_note();
 
-    pnote->next		= NULL;
-    pnote->sender	= str_dup( ch->name );
-    pnote->date		= str_dup( "" );
-    pnote->to_list	= str_dup( "" );
-    pnote->subject	= str_dup( "" );
-    pnote->text		= str_dup( "" );
-    pnote->type		= type;
-    ch->pnote		= pnote;
+    pnote->next = NULL;
+    pnote->sender = str_dup( ch->name );
+    pnote->date = str_dup( "" );
+    pnote->to_list = str_dup( "" );
+    pnote->subject = str_dup( "" );
+    pnote->text = str_dup( "" );
+    pnote->type = type;
+    ch->pnote = pnote;
     return;
 }
 
-
-
-void note_remove( CHAR_DATA *ch, NOTE_DATA *pnote, bool delete)
+void note_remove( CHAR_DATA *ch, NOTE_DATA *pnote, bool delete )
 {
     char to_new[MAX_INPUT_LENGTH];
     char to_one[MAX_INPUT_LENGTH];
@@ -354,49 +341,38 @@ void note_remove( CHAR_DATA *ch, NOTE_DATA *pnote, bool delete)
     NOTE_DATA **list;
     char *to_list;
 
-    if (!delete)
+    if ( !delete )
     {
 	/* make a new list */
-        to_new[0]	= '\0';
-        to_list	= pnote->to_list;
-        while ( *to_list != '\0' )
-        {
-    	    to_list	= one_argument( to_list, to_one );
-    	    if ( to_one[0] != '\0' && str_cmp( ch->name, to_one ) )
+	to_new[0] = '\0';
+	to_list = pnote->to_list;
+	while ( *to_list != '\0' )
+	{
+	    to_list = one_argument( to_list, to_one );
+	    if ( to_one[0] != '\0' && str_cmp( ch->name, to_one ) )
 	    {
-	        strcat( to_new, " " );
-	        strcat( to_new, to_one );
+		strcat( to_new, " " );
+		strcat( to_new, to_one );
 	    }
-        }
-        /* Just a simple recipient removal? */
-       if ( str_cmp( ch->name, pnote->sender ) && to_new[0] != '\0' )
-       {
-	   free_string( pnote->to_list );
-	   pnote->to_list = str_dup( to_new + 1 );
-	   return;
-       }
+	}
+	/* Just a simple recipient removal? */
+	if ( str_cmp( ch->name, pnote->sender ) && to_new[0] != '\0' )
+	{
+	    free_string( pnote->to_list );
+	    pnote->to_list = str_dup( to_new + 1 );
+	    return;
+	}
     }
     /* nuke the whole note */
 
-    switch(pnote->type)
+    switch ( pnote->type )
     {
-	default:
-	    return;
-	case NOTE_NOTE:
-	    list = &note_list;
-	    break;
-	case NOTE_IDEA:
-	    list = &idea_list;
-	    break;
-	case NOTE_PENALTY:
-	    list = &penalty_list;
-	    break;
-	case NOTE_NEWS:
-	    list = &news_list;
-	    break;
-	case NOTE_CHANGES:
-	    list = &changes_list;
-	    break;
+    default:	       return;
+    case NOTE_NOTE:    list = &note_list; break;
+    case NOTE_IDEA:    list = &idea_list; break;
+    case NOTE_PENALTY: list = &penalty_list; break;
+    case NOTE_NEWS:    list = &news_list; break;
+    case NOTE_CHANGES: list = &changes_list; break;
     }
 
     /*
@@ -424,78 +400,66 @@ void note_remove( CHAR_DATA *ch, NOTE_DATA *pnote, bool delete)
     }
 
     save_notes( ch, pnote->type );
-    free_note(pnote);
+    free_note( pnote );
     return;
 }
 
-bool hide_note (CHAR_DATA *ch, NOTE_DATA *pnote)
+bool hide_note( CHAR_DATA *ch, NOTE_DATA *pnote )
 {
     time_t last_read;
 
-    if (IS_NPC(ch))
+    if ( IS_NPC( ch ) )
 	return true;
 
-    switch (pnote->type)
+    switch ( pnote->type )
     {
-	default:
-	    return true;
-	case NOTE_NOTE:
-	    last_read = ch->pcdata->last_note;
-	    break;
-	case NOTE_IDEA:
-	    last_read = ch->pcdata->last_idea;
-	    break;
-	case NOTE_PENALTY:
-	    last_read = ch->pcdata->last_penalty;
-	    break;
-	case NOTE_NEWS:
-	    last_read = ch->pcdata->last_news;
-	    break;
-	case NOTE_CHANGES:
-	    last_read = ch->pcdata->last_changes;
-	    break;
+    default:	       return true;
+    case NOTE_NOTE:    last_read = ch->pcdata->last_note; break;
+    case NOTE_IDEA:    last_read = ch->pcdata->last_idea; break;
+    case NOTE_PENALTY: last_read = ch->pcdata->last_penalty; break;
+    case NOTE_NEWS:    last_read = ch->pcdata->last_news; break;
+    case NOTE_CHANGES: last_read = ch->pcdata->last_changes; break;
     }
-    
-    if (pnote->date_stamp <= last_read)
+
+    if ( pnote->date_stamp <= last_read )
 	return true;
 
-    if (!str_cmp(ch->name,pnote->sender))
+    if ( !str_cmp( ch->name, pnote->sender ) )
 	return true;
 
-    if (!is_note_to(ch,pnote))
+    if ( !is_note_to( ch, pnote ) )
 	return true;
 
     return false;
 }
 
-void update_read(CHAR_DATA *ch, NOTE_DATA *pnote)
+void update_read( CHAR_DATA *ch, NOTE_DATA *pnote )
 {
     time_t stamp;
 
-    if (IS_NPC(ch))
+    if ( IS_NPC( ch ) )
 	return;
 
     stamp = pnote->date_stamp;
 
-    switch (pnote->type)
+    switch ( pnote->type )
     {
-        default:
-            return;
-        case NOTE_NOTE:
-	    ch->pcdata->last_note = UMAX(ch->pcdata->last_note,stamp);
-            break;
-        case NOTE_IDEA:
-	    ch->pcdata->last_idea = UMAX(ch->pcdata->last_idea,stamp);
-            break;
-        case NOTE_PENALTY:
-	    ch->pcdata->last_penalty = UMAX(ch->pcdata->last_penalty,stamp);
-            break;
-        case NOTE_NEWS:
-	    ch->pcdata->last_news = UMAX(ch->pcdata->last_news,stamp);
-            break;
-        case NOTE_CHANGES:
-	    ch->pcdata->last_changes = UMAX(ch->pcdata->last_changes,stamp);
-            break;
+    default: return;
+    case NOTE_NOTE:
+	ch->pcdata->last_note = UMAX( ch->pcdata->last_note, stamp );
+	break;
+    case NOTE_IDEA:
+	ch->pcdata->last_idea = UMAX( ch->pcdata->last_idea, stamp );
+	break;
+    case NOTE_PENALTY:
+	ch->pcdata->last_penalty = UMAX( ch->pcdata->last_penalty, stamp );
+	break;
+    case NOTE_NEWS:
+	ch->pcdata->last_news = UMAX( ch->pcdata->last_news, stamp );
+	break;
+    case NOTE_CHANGES:
+	ch->pcdata->last_changes = UMAX( ch->pcdata->last_changes, stamp );
+	break;
     }
 }
 
@@ -510,33 +474,32 @@ void parse_note( CHAR_DATA *ch, char *argument, int type )
     int vnum;
     int anum;
 
-    if ( IS_NPC(ch) )
+    if ( IS_NPC( ch ) )
 	return;
 
-    switch(type)
+    switch ( type )
     {
-	default:
-	    return;
-        case NOTE_NOTE:
-            list = &note_list;
-	    list_name = "notes";
-            break;
-        case NOTE_IDEA:
-            list = &idea_list;
-	    list_name = "ideas";
-            break;
-        case NOTE_PENALTY:
-            list = &penalty_list;
-	    list_name = "penalties";
-            break;
-        case NOTE_NEWS:
-            list = &news_list;
-	    list_name = "news";
-            break;
-        case NOTE_CHANGES:
-            list = &changes_list;
-	    list_name = "changes";
-            break;
+    default: return;
+    case NOTE_NOTE:
+	list = &note_list;
+	list_name = "notes";
+	break;
+    case NOTE_IDEA:
+	list = &idea_list;
+	list_name = "ideas";
+	break;
+    case NOTE_PENALTY:
+	list = &penalty_list;
+	list_name = "penalties";
+	break;
+    case NOTE_NEWS:
+	list = &news_list;
+	list_name = "news";
+	break;
+    case NOTE_CHANGES:
+	list = &changes_list;
+	list_name = "changes";
+	break;
     }
 
     argument = one_argument( argument, arg );
@@ -544,69 +507,63 @@ void parse_note( CHAR_DATA *ch, char *argument, int type )
 
     if ( arg[0] == '\0' || !str_prefix( arg, "read" ) )
     {
-        bool fAll;
- 
-        if ( !str_cmp( argument, "all" ) )
-        {
-            fAll = true;
-            anum = 0;
-        }
- 
-        else if ( argument[0] == '\0' || !str_prefix(argument, "next"))
-        /* read next unread note */
-        {
-            vnum = 0;
-            for ( pnote = *list; pnote != NULL; pnote = pnote->next)
-            {
-                if (!hide_note(ch,pnote))
-                {
-                    printf_to_char( ch, "[%3d] %s: %s\n\r%s\n\rTo: %s\n\r",
-                        vnum,
-                        pnote->sender,
-                        pnote->subject,
-                        pnote->date,
-                        pnote->to_list );
-                    page_to_char( pnote->text, ch );
-                    update_read(ch,pnote);
-                    return;
-                }
-                else if (is_note_to(ch,pnote))
-                    vnum++;
-            }
-	    printf_to_char( ch, "You have no unread %s.\n\r",list_name );
-            return;
-        }
- 
-        else if ( is_number( argument ) )
-        {
-            fAll = false;
-            anum = atoi( argument );
-        }
-        else
-        {
-            send_to_char( "Read which number?\n\r", ch );
-            return;
-        }
- 
-        vnum = 0;
-        for ( pnote = *list; pnote != NULL; pnote = pnote->next )
-        {
-            if ( is_note_to( ch, pnote ) && ( vnum++ == anum || fAll ) )
-            {
-                printf_to_char( ch, "[%3d] %s: %s\n\r%s\n\rTo: %s\n\r",
-                    vnum - 1,
-                    pnote->sender,
-                    pnote->subject,
-                    pnote->date,
-                    pnote->to_list );
-                page_to_char( pnote->text, ch );
-		update_read(ch,pnote);
-                return;
-            }
-        }
- 
-	printf_to_char( ch, "There aren't that many %s.\n\r",list_name );
-        return;
+	bool fAll;
+
+	if ( !str_cmp( argument, "all" ) )
+	{
+	    fAll = true;
+	    anum = 0;
+	}
+
+	else if ( argument[0] == '\0' || !str_prefix( argument, "next" ) )
+	/* read next unread note */
+	{
+	    vnum = 0;
+	    for ( pnote = *list; pnote != NULL; pnote = pnote->next )
+	    {
+		if ( !hide_note( ch, pnote ) )
+		{
+		    printf_to_char( ch, "[%3d] %s: %s\n\r%s\n\rTo: %s\n\r",
+				    vnum, pnote->sender, pnote->subject,
+				    pnote->date, pnote->to_list );
+		    page_to_char( pnote->text, ch );
+		    update_read( ch, pnote );
+		    return;
+		}
+		else if ( is_note_to( ch, pnote ) )
+		    vnum++;
+	    }
+	    printf_to_char( ch, "You have no unread %s.\n\r", list_name );
+	    return;
+	}
+
+	else if ( is_number( argument ) )
+	{
+	    fAll = false;
+	    anum = atoi( argument );
+	}
+	else
+	{
+	    send_to_char( "Read which number?\n\r", ch );
+	    return;
+	}
+
+	vnum = 0;
+	for ( pnote = *list; pnote != NULL; pnote = pnote->next )
+	{
+	    if ( is_note_to( ch, pnote ) && ( vnum++ == anum || fAll ) )
+	    {
+		printf_to_char( ch, "[%3d] %s: %s\n\r%s\n\rTo: %s\n\r",
+				vnum - 1, pnote->sender, pnote->subject,
+				pnote->date, pnote->to_list );
+		page_to_char( pnote->text, ch );
+		update_read( ch, pnote );
+		return;
+	    }
+	}
+
+	printf_to_char( ch, "There aren't that many %s.\n\r", list_name );
+	return;
     }
 
     if ( !str_prefix( arg, "list" ) )
@@ -616,31 +573,31 @@ void parse_note( CHAR_DATA *ch, char *argument, int type )
 	{
 	    if ( is_note_to( ch, pnote ) )
 	    {
-		printf_to_char( ch, "[%3d%s] %s: %s\n\r",
-		    vnum, hide_note(ch,pnote) ? " " : "N", 
-		    pnote->sender, pnote->subject );
+		printf_to_char( ch, "[%3d%s] %s: %s\n\r", vnum,
+				hide_note( ch, pnote ) ? " " : "N",
+				pnote->sender, pnote->subject );
 		vnum++;
 	    }
 	}
-	if (!vnum)
+	if ( !vnum )
 	{
-	    switch(type)
+	    switch ( type )
 	    {
-		case NOTE_NOTE:	
-		    send_to_char("There are no notes for you.\n\r",ch);
-		    break;
-		case NOTE_IDEA:
-		    send_to_char("There are no ideas for you.\n\r",ch);
-		    break;
-		case NOTE_PENALTY:
-		    send_to_char("There are no penalties for you.\n\r",ch);
-		    break;
-		case NOTE_NEWS:
-		    send_to_char("There is no news for you.\n\r",ch);
-		    break;
-		case NOTE_CHANGES:
-		    send_to_char("There are no changes for you.\n\r",ch);
-		    break;
+	    case NOTE_NOTE:
+		send_to_char( "There are no notes for you.\n\r", ch );
+		break;
+	    case NOTE_IDEA:
+		send_to_char( "There are no ideas for you.\n\r", ch );
+		break;
+	    case NOTE_PENALTY:
+		send_to_char( "There are no penalties for you.\n\r", ch );
+		break;
+	    case NOTE_NEWS:
+		send_to_char( "There is no news for you.\n\r", ch );
+		break;
+	    case NOTE_CHANGES:
+		send_to_char( "There are no changes for you.\n\r", ch );
+		break;
 	    }
 	}
 	return;
@@ -648,166 +605,157 @@ void parse_note( CHAR_DATA *ch, char *argument, int type )
 
     if ( !str_prefix( arg, "remove" ) )
     {
-        if ( !is_number( argument ) )
-        {
-            send_to_char( "Note remove which number?\n\r", ch );
-            return;
-        }
- 
-        anum = atoi( argument );
-        vnum = 0;
-        for ( pnote = *list; pnote != NULL; pnote = pnote->next )
-        {
-            if ( is_note_to( ch, pnote ) && vnum++ == anum )
-            {
-                note_remove( ch, pnote, false );
-                send_to_char( "Ok.\n\r", ch );
-                return;
-            }
-        }
- 
-	printf_to_char( ch, "There aren't that many %s.",list_name );
-        return;
-    }
- 
-    if ( !str_prefix( arg, "delete" ) && get_trust(ch) >= MAX_LEVEL - 1)
-    {
-        if ( !is_number( argument ) )
-        {
-            send_to_char( "Note delete which number?\n\r", ch );
-            return;
-        }
- 
-        anum = atoi( argument );
-        vnum = 0;
-        for ( pnote = *list; pnote != NULL; pnote = pnote->next )
-        {
-            if ( is_note_to( ch, pnote ) && vnum++ == anum )
-            {
-                note_remove( ch, pnote,true );
-                send_to_char( "Ok.\n\r", ch );
-                return;
-            }
-        }
-
- 	printf_to_char( ch, "There aren't that many %s.",list_name );
-        return;
-    }
-
-    if (!str_prefix(arg,"catchup"))
-    {
-	switch(type)
+	if ( !is_number( argument ) )
 	{
-	    case NOTE_NOTE:	
-		ch->pcdata->last_note = current_time;
-		break;
-	    case NOTE_IDEA:
-		ch->pcdata->last_idea = current_time;
-		break;
-	    case NOTE_PENALTY:
-		ch->pcdata->last_penalty = current_time;
-		break;
-	    case NOTE_NEWS:
-		ch->pcdata->last_news = current_time;
-		break;
-	    case NOTE_CHANGES:
-		ch->pcdata->last_changes = current_time;
-		break;
+	    send_to_char( "Note remove which number?\n\r", ch );
+	    return;
+	}
+
+	anum = atoi( argument );
+	vnum = 0;
+	for ( pnote = *list; pnote != NULL; pnote = pnote->next )
+	{
+	    if ( is_note_to( ch, pnote ) && vnum++ == anum )
+	    {
+		note_remove( ch, pnote, false );
+		send_to_char( "Ok.\n\r", ch );
+		return;
+	    }
+	}
+
+	printf_to_char( ch, "There aren't that many %s.", list_name );
+	return;
+    }
+
+    if ( !str_prefix( arg, "delete" ) && get_trust( ch ) >= MAX_LEVEL - 1 )
+    {
+	if ( !is_number( argument ) )
+	{
+	    send_to_char( "Note delete which number?\n\r", ch );
+	    return;
+	}
+
+	anum = atoi( argument );
+	vnum = 0;
+	for ( pnote = *list; pnote != NULL; pnote = pnote->next )
+	{
+	    if ( is_note_to( ch, pnote ) && vnum++ == anum )
+	    {
+		note_remove( ch, pnote, true );
+		send_to_char( "Ok.\n\r", ch );
+		return;
+	    }
+	}
+
+	printf_to_char( ch, "There aren't that many %s.", list_name );
+	return;
+    }
+
+    if ( !str_prefix( arg, "catchup" ) )
+    {
+	switch ( type )
+	{
+	case NOTE_NOTE:	   ch->pcdata->last_note = current_time; break;
+	case NOTE_IDEA:	   ch->pcdata->last_idea = current_time; break;
+	case NOTE_PENALTY: ch->pcdata->last_penalty = current_time; break;
+	case NOTE_NEWS:	   ch->pcdata->last_news = current_time; break;
+	case NOTE_CHANGES: ch->pcdata->last_changes = current_time; break;
 	}
 	return;
     }
 
     /* below this point only certain people can edit notes */
-    if ((type == NOTE_NEWS && !IS_TRUSTED(ch,ANGEL))
-    ||  (type == NOTE_CHANGES && !IS_TRUSTED(ch,CREATOR)))
+    if ( ( type == NOTE_NEWS && !IS_TRUSTED( ch, ANGEL ) )
+	 || ( type == NOTE_CHANGES && !IS_TRUSTED( ch, CREATOR ) ) )
     {
-	printf_to_char( ch, "You aren't high enough level to write %s.",list_name );
+	printf_to_char( ch, "You aren't high enough level to write %s.",
+			list_name );
 	return;
     }
 
     if ( !str_cmp( arg, "+" ) )
     {
-	note_attach( ch,type );
-	if (ch->pnote->type != type)
+	note_attach( ch, type );
+	if ( ch->pnote->type != type )
 	{
-	    send_to_char(
-		"You already have a different note in progress.\n\r",ch);
+	    send_to_char( "You already have a different note in progress.\n\r",
+			  ch );
 	    return;
 	}
 
-	if (strlen(ch->pnote->text)+strlen(argument) >= 4096)
+	if ( strlen( ch->pnote->text ) + strlen( argument ) >= 4096 )
 	{
 	    send_to_char( "Note too long.\n\r", ch );
 	    return;
 	}
 
- 	buffer = g_string_new(NULL);
+	buffer = g_string_new( NULL );
 
-	g_string_append(buffer,ch->pnote->text);
-	g_string_append(buffer,argument);
-	g_string_append(buffer,"\n\r");
+	g_string_append( buffer, ch->pnote->text );
+	g_string_append( buffer, argument );
+	g_string_append( buffer, "\n\r" );
 	free_string( ch->pnote->text );
 	ch->pnote->text = str_dup( buffer->str );
-	g_string_free(buffer,true);
+	g_string_free( buffer, true );
 	send_to_char( "Ok.\n\r", ch );
 	return;
     }
 
-    if (!str_cmp(arg,"-"))
+    if ( !str_cmp( arg, "-" ) )
     {
- 	int len;
+	int len;
 	bool found = false;
 
-	note_attach(ch,type);
-        if (ch->pnote->type != type)
-        {
-            send_to_char(
-                "You already have a different note in progress.\n\r",ch);
-            return;
-        }
-
-	if (ch->pnote->text == NULL || ch->pnote->text[0] == '\0')
+	note_attach( ch, type );
+	if ( ch->pnote->type != type )
 	{
-	    send_to_char("No lines left to remove.\n\r",ch);
+	    send_to_char( "You already have a different note in progress.\n\r",
+			  ch );
 	    return;
 	}
 
-	strcpy(buf,ch->pnote->text);
+	if ( ch->pnote->text == NULL || ch->pnote->text[0] == '\0' )
+	{
+	    send_to_char( "No lines left to remove.\n\r", ch );
+	    return;
+	}
 
-	for (len = strlen(buf); len > 0; len--)
- 	{
-	    if (buf[len] == '\r')
+	strcpy( buf, ch->pnote->text );
+
+	for ( len = strlen( buf ); len > 0; len-- )
+	{
+	    if ( buf[len] == '\r' )
 	    {
-		if (!found)  /* back it up */
+		if ( !found ) /* back it up */
 		{
-		    if (len > 0)
+		    if ( len > 0 )
 			len--;
 		    found = true;
 		}
 		else /* found the second one */
 		{
 		    buf[len + 1] = '\0';
-		    free_string(ch->pnote->text);
-		    ch->pnote->text = str_dup(buf);
+		    free_string( ch->pnote->text );
+		    ch->pnote->text = str_dup( buf );
 		    return;
 		}
 	    }
 	}
 	buf[0] = '\0';
-	free_string(ch->pnote->text);
-	ch->pnote->text = str_dup(buf);
+	free_string( ch->pnote->text );
+	ch->pnote->text = str_dup( buf );
 	return;
     }
 
     if ( !str_prefix( arg, "subject" ) )
     {
-	note_attach( ch,type );
-        if (ch->pnote->type != type)
-        {
-            send_to_char(
-                "You already have a different note in progress.\n\r",ch);
-            return;
-        }
+	note_attach( ch, type );
+	if ( ch->pnote->type != type )
+	{
+	    send_to_char( "You already have a different note in progress.\n\r",
+			  ch );
+	    return;
+	}
 
 	free_string( ch->pnote->subject );
 	ch->pnote->subject = str_dup( argument );
@@ -817,13 +765,13 @@ void parse_note( CHAR_DATA *ch, char *argument, int type )
 
     if ( !str_prefix( arg, "to" ) )
     {
-	note_attach( ch,type );
-        if (ch->pnote->type != type)
-        {
-            send_to_char(
-                "You already have a different note in progress.\n\r",ch);
-            return;
-        }
+	note_attach( ch, type );
+	if ( ch->pnote->type != type )
+	{
+	    send_to_char( "You already have a different note in progress.\n\r",
+			  ch );
+	    return;
+	}
 	free_string( ch->pnote->to_list );
 	ch->pnote->to_list = str_dup( argument );
 	send_to_char( "Ok.\n\r", ch );
@@ -834,7 +782,7 @@ void parse_note( CHAR_DATA *ch, char *argument, int type )
     {
 	if ( ch->pnote != NULL )
 	{
-	    free_note(ch->pnote);
+	    free_note( ch->pnote );
 	    ch->pnote = NULL;
 	}
 
@@ -850,21 +798,19 @@ void parse_note( CHAR_DATA *ch, char *argument, int type )
 	    return;
 	}
 
-	if (ch->pnote->type != type)
+	if ( ch->pnote->type != type )
 	{
-	    send_to_char("You aren't working on that kind of note.\n\r",ch);
+	    send_to_char( "You aren't working on that kind of note.\n\r", ch );
 	    return;
 	}
 
-	printf_to_char( ch, "%s: %s\n\rTo: %s\n\r",
-	    ch->pnote->sender,
-	    ch->pnote->subject,
-	    ch->pnote->to_list );
+	printf_to_char( ch, "%s: %s\n\rTo: %s\n\r", ch->pnote->sender,
+			ch->pnote->subject, ch->pnote->to_list );
 	send_to_char( ch->pnote->text, ch );
 	return;
     }
 
-    if ( !str_prefix( arg, "post" ) || !str_prefix(arg, "send"))
+    if ( !str_prefix( arg, "post" ) || !str_prefix( arg, "send" ) )
     {
 	char *strtime;
 
@@ -874,31 +820,31 @@ void parse_note( CHAR_DATA *ch, char *argument, int type )
 	    return;
 	}
 
-        if (ch->pnote->type != type)
-        {
-            send_to_char("You aren't working on that kind of note.\n\r",ch);
-            return;
-        }
+	if ( ch->pnote->type != type )
+	{
+	    send_to_char( "You aren't working on that kind of note.\n\r", ch );
+	    return;
+	}
 
-	if (!str_cmp(ch->pnote->to_list,""))
+	if ( !str_cmp( ch->pnote->to_list, "" ) )
 	{
 	    send_to_char(
 		"You need to provide a recipient (name, all, or immortal).\n\r",
-		ch);
+		ch );
 	    return;
 	}
 
-	if (!str_cmp(ch->pnote->subject,""))
+	if ( !str_cmp( ch->pnote->subject, "" ) )
 	{
-	    send_to_char("You need to provide a subject.\n\r",ch);
+	    send_to_char( "You need to provide a subject.\n\r", ch );
 	    return;
 	}
 
-	ch->pnote->next			= NULL;
-	strtime				= ctime( &current_time );
-	strtime[strlen(strtime)-1]	= '\0';
-	ch->pnote->date			= str_dup( strtime );
-	ch->pnote->date_stamp		= current_time;
+	ch->pnote->next = NULL;
+	strtime = ctime( &current_time );
+	strtime[strlen( strtime ) - 1] = '\0';
+	ch->pnote->date = str_dup( strtime );
+	ch->pnote->date_stamp = current_time;
 
 	append_note( ch, ch->pnote );
 	ch->pnote = NULL;
@@ -908,4 +854,3 @@ void parse_note( CHAR_DATA *ch, char *argument, int type )
     send_to_char( "You can't do that.\n\r", ch );
     return;
 }
-

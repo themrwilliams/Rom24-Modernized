@@ -20,7 +20,6 @@
 
 #include "merc.h"
 
- 
 /***************************************************************************
 *	ROM 2.4 is copyright 1993-1998 Russ Taylor			   *
 *	ROM has been brought to you by the ROM consortium		   *
@@ -36,42 +35,41 @@ extern char str_empty[1];
 extern int mobile_count;
 
 /* note recycling */
-NOTE_DATA *new_note (void);
-void	free_note (NOTE_DATA *note);
+NOTE_DATA *new_note( void );
+void free_note( NOTE_DATA *note );
 
 /* ban data recycling */
-BAN_DATA *new_ban (void);
-void	free_ban (BAN_DATA *ban);
+BAN_DATA *new_ban( void );
+void free_ban( BAN_DATA *ban );
 
 /* descriptor recycling */
-DESCRIPTOR_DATA *new_descriptor (void);
-void	free_descriptor (DESCRIPTOR_DATA *d);
+DESCRIPTOR_DATA *new_descriptor( void );
+void free_descriptor( DESCRIPTOR_DATA *d );
 
 /* char gen data recycling */
-GEN_DATA *new_gen_data (void);
-void	free_gen_data (GEN_DATA * gen);
+GEN_DATA *new_gen_data( void );
+void free_gen_data( GEN_DATA *gen );
 
 /* extra descr recycling */
-EXTRA_DESCR_DATA *new_extra_descr (void);
-void	free_extra_descr (EXTRA_DESCR_DATA *ed);
+EXTRA_DESCR_DATA *new_extra_descr( void );
+void free_extra_descr( EXTRA_DESCR_DATA *ed );
 
 /* affect recycling */
-AFFECT_DATA *new_affect (void);
-void	free_affect (AFFECT_DATA *af);
+AFFECT_DATA *new_affect( void );
+void free_affect( AFFECT_DATA *af );
 
 /* object recycling */
-OBJ_DATA *new_obj (void);
-void	free_obj (OBJ_DATA *obj);
+OBJ_DATA *new_obj( void );
+void free_obj( OBJ_DATA *obj );
 
 /* character recyling */
-CHAR_DATA *new_char (void);
-void	free_char (CHAR_DATA *ch);
-PC_DATA *new_pcdata (void);
-void	free_pcdata (PC_DATA *pcdata);
-
+CHAR_DATA *new_char( void );
+void free_char( CHAR_DATA *ch );
+PC_DATA *new_pcdata( void );
+void free_pcdata( PC_DATA *pcdata );
 
 /* mob id and memory procedures */
-long 	get_pc_id (void);
-long	get_mob_id (void);
+long get_pc_id( void );
+long get_mob_id( void );
 
 #endif /* RECYCLE_H */

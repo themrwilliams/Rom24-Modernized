@@ -31,25 +31,19 @@
 #include "merc.h"
 #include "interp.h"
 
-
-bool	check_social	( CHAR_DATA *ch, char *command,
-			    char *argument );
+bool check_social( CHAR_DATA *ch, char *command, char *argument );
 
 /*
  * Command logging types.
  */
-#define LOG_NORMAL	0
-#define LOG_ALWAYS	1
-#define LOG_NEVER	2
-
-
+#define LOG_NORMAL 0
+#define LOG_ALWAYS 1
+#define LOG_NEVER  2
 
 /*
  * Log-all switch.
  */
-bool				fLogAll		= false;
-
-
+bool fLogAll = false;
 
 /*
  * Command table.
@@ -86,7 +80,7 @@ const	struct	cmd_type	cmd_table	[] =
     { "kill",		do_kill,	POS_FIGHTING,	 0,  LOG_NORMAL, 1 },
     { "look",		do_look,	POS_RESTING,	 0,  LOG_NORMAL, 1 },
     { "clan",		do_clantalk,	POS_SLEEPING,	 0,  LOG_NORMAL, 1 },
-    { "music",          do_music,   	POS_SLEEPING,    0,  LOG_NORMAL, 1 }, 
+    { "music",          do_music,   	POS_SLEEPING,    0,  LOG_NORMAL, 1 },
     { "order",		do_order,	POS_RESTING,	 0,  LOG_NORMAL, 1 },
     { "practice",       do_practice,	POS_SLEEPING,    0,  LOG_NORMAL, 1 },
     { "rest",		do_rest,	POS_SLEEPING,	 0,  LOG_NORMAL, 1 },
@@ -202,7 +196,7 @@ const	struct	cmd_type	cmd_table	[] =
     { "envenom",	do_envenom,	POS_RESTING,	 0,  LOG_NORMAL, 1 },
     { "fill",		do_fill,	POS_RESTING,	 0,  LOG_NORMAL, 1 },
     { "give",		do_give,	POS_RESTING,	 0,  LOG_NORMAL, 1 },
-    { "heal",		do_heal,	POS_RESTING,	 0,  LOG_NORMAL, 1 }, 
+    { "heal",		do_heal,	POS_RESTING,	 0,  LOG_NORMAL, 1 },
     { "hold",		do_wear,	POS_RESTING,	 0,  LOG_NORMAL, 1 },
     { "list",		do_list,	POS_RESTING,	 0,  LOG_NORMAL, 1 },
     { "lock",		do_lock,	POS_RESTING,	 0,  LOG_NORMAL, 1 },
@@ -217,7 +211,7 @@ const	struct	cmd_type	cmd_table	[] =
     { "take",		do_get,		POS_RESTING,	 0,  LOG_NORMAL, 1 },
     { "sacrifice",	do_sacrifice,	POS_RESTING,	 0,  LOG_NORMAL, 1 },
     { "junk",           do_sacrifice,   POS_RESTING,     0,  LOG_NORMAL, 0 },
-    { "tap",      	do_sacrifice,   POS_RESTING,     0,  LOG_NORMAL, 0 },   
+    { "tap",      	do_sacrifice,   POS_RESTING,     0,  LOG_NORMAL, 0 },
 /*  { "unlock",		do_unlock,	POS_RESTING,	 0,  LOG_NORMAL, 1 }, */
     { "value",		do_value,	POS_RESTING,	 0,  LOG_NORMAL, 1 },
     { "wear",		do_wear,	POS_RESTING,	 0,  LOG_NORMAL, 1 },
@@ -298,13 +292,13 @@ const	struct	cmd_type	cmd_table	[] =
     { "noemote",	do_noemote,	POS_DEAD,	L5,  LOG_ALWAYS, 1 },
     { "noshout",	do_noshout,	POS_DEAD,	L5,  LOG_ALWAYS, 1 },
     { "notell",		do_notell,	POS_DEAD,	L5,  LOG_ALWAYS, 1 },
-    { "pecho",		do_pecho,	POS_DEAD,	L4,  LOG_ALWAYS, 1 }, 
+    { "pecho",		do_pecho,	POS_DEAD,	L4,  LOG_ALWAYS, 1 },
     { "pardon",		do_pardon,	POS_DEAD,	L3,  LOG_ALWAYS, 1 },
     { "purge",		do_purge,	POS_DEAD,	L4,  LOG_ALWAYS, 1 },
     { "restore",	do_restore,	POS_DEAD,	L4,  LOG_ALWAYS, 1 },
     { "sla",		do_sla,		POS_DEAD,	L3,  LOG_NORMAL, 0 },
     { "slay",		do_slay,	POS_DEAD,	L3,  LOG_ALWAYS, 1 },
-    { "teleport",	do_transfer,    POS_DEAD,	L5,  LOG_ALWAYS, 1 },	
+    { "teleport",	do_transfer,    POS_DEAD,	L5,  LOG_ALWAYS, 1 },
     { "transfer",	do_transfer,	POS_DEAD,	L5,  LOG_ALWAYS, 1 },
 
 /*  { "at",		do_at,		POS_DEAD,	L6,  LOG_NORMAL, 1 }, */
@@ -346,9 +340,6 @@ const	struct	cmd_type	cmd_table	[] =
 };
 /* clang-format on */
 
-
-
-
 /*
  * The main entry point for executing commands.
  * Can be recursively called from 'at', 'order', 'force'.
@@ -364,7 +355,7 @@ void interpret( CHAR_DATA *ch, char *argument )
     /*
      * Strip leading spaces.
      */
-    while ( isspace(*argument) )
+    while ( isspace( *argument ) )
 	argument++;
     if ( argument[0] == '\0' )
 	return;
@@ -377,7 +368,7 @@ void interpret( CHAR_DATA *ch, char *argument )
     /*
      * Implement freeze command.
      */
-    if ( !IS_NPC(ch) && IS_SET(ch->act, PLR_FREEZE) )
+    if ( !IS_NPC( ch ) && IS_SET( ch->act, PLR_FREEZE ) )
     {
 	send_to_char( "You're totally frozen!\n\r", ch );
 	return;
@@ -389,12 +380,12 @@ void interpret( CHAR_DATA *ch, char *argument )
      *   also no spaces needed after punctuation.
      */
     strcpy( logline, argument );
-    if ( !isalpha(argument[0]) && !isdigit(argument[0]) )
+    if ( !isalpha( argument[0] ) && !isdigit( argument[0] ) )
     {
 	command[0] = argument[0];
 	command[1] = '\0';
 	argument++;
-	while ( isspace(*argument) )
+	while ( isspace( *argument ) )
 	    argument++;
     }
     else
@@ -410,8 +401,8 @@ void interpret( CHAR_DATA *ch, char *argument )
     for ( cmd = 0; cmd_table[cmd].name[0] != '\0'; cmd++ )
     {
 	if ( command[0] == cmd_table[cmd].name[0]
-	&&   !str_prefix( command, cmd_table[cmd].name )
-	&&   cmd_table[cmd].level <= trust )
+	     && !str_prefix( command, cmd_table[cmd].name )
+	     && cmd_table[cmd].level <= trust )
 	{
 	    found = true;
 	    break;
@@ -424,22 +415,21 @@ void interpret( CHAR_DATA *ch, char *argument )
     if ( cmd_table[cmd].log == LOG_NEVER )
 	strcpy( logline, "" );
 
-    if ( ( !IS_NPC(ch) && IS_SET(ch->act, PLR_LOG) )
-    ||   fLogAll
-    ||   cmd_table[cmd].log == LOG_ALWAYS )
+    if ( ( !IS_NPC( ch ) && IS_SET( ch->act, PLR_LOG ) ) || fLogAll
+	 || cmd_table[cmd].log == LOG_ALWAYS )
     {
 	char *entry = g_strdup_printf( "Log %s: %s", ch->name, logline );
 
-	wiznet("$t",ch,entry,WIZ_SECURE,0,get_trust(ch));
+	wiznet( "$t", ch, entry, WIZ_SECURE, 0, get_trust( ch ) );
 	log_string( entry );
 	g_free( entry );
     }
 
     if ( ch->desc != NULL && ch->desc->snoop_by != NULL )
     {
-	write_to_buffer( ch->desc->snoop_by, "% ",    2 );
+	write_to_buffer( ch->desc->snoop_by, "% ", 2 );
 	write_to_buffer( ch->desc->snoop_by, logline, 0 );
-	write_to_buffer( ch->desc->snoop_by, "\n\r",  2 );
+	write_to_buffer( ch->desc->snoop_by, "\n\r", 2 );
     }
 
     if ( !found )
@@ -457,7 +447,7 @@ void interpret( CHAR_DATA *ch, char *argument )
      */
     if ( ch->position < cmd_table[cmd].position )
     {
-	switch( ch->position )
+	switch ( ch->position )
 	{
 	case POS_DEAD:
 	    send_to_char( "Lie still; you are DEAD.\n\r", ch );
@@ -477,17 +467,16 @@ void interpret( CHAR_DATA *ch, char *argument )
 	    break;
 
 	case POS_RESTING:
-	    send_to_char( "Nah... You feel too relaxed...\n\r", ch);
+	    send_to_char( "Nah... You feel too relaxed...\n\r", ch );
 	    break;
 
 	case POS_SITTING:
-	    send_to_char( "Better stand up first.\n\r",ch);
+	    send_to_char( "Better stand up first.\n\r", ch );
 	    break;
 
 	case POS_FIGHTING:
-	    send_to_char( "No way!  You are still fighting!\n\r", ch);
+	    send_to_char( "No way!  You are still fighting!\n\r", ch );
 	    break;
-
 	}
 	return;
     }
@@ -495,26 +484,26 @@ void interpret( CHAR_DATA *ch, char *argument )
     /*
      * Dispatch the command.
      */
-    (*cmd_table[cmd].do_fun) ( ch, argument );
+    ( *cmd_table[cmd].do_fun )( ch, argument );
 
     return;
 }
 
 /* function to keep argument safe in all commands -- no static strings */
-void do_function (CHAR_DATA *ch, DO_FUN *do_fun, char *argument)
+void do_function( CHAR_DATA *ch, DO_FUN *do_fun, char *argument )
 {
     char *command_string;
-    
+
     /* copy the string */
-    command_string = str_dup(argument);
-    
+    command_string = str_dup( argument );
+
     /* dispatch the command */
-    (*do_fun) (ch, command_string);
-    
+    ( *do_fun )( ch, command_string );
+
     /* free the string */
-    free_string(command_string);
+    free_string( command_string );
 }
-    
+
 bool check_social( CHAR_DATA *ch, char *command, char *argument )
 {
     char arg[MAX_INPUT_LENGTH];
@@ -522,11 +511,11 @@ bool check_social( CHAR_DATA *ch, char *command, char *argument )
     int cmd;
     bool found;
 
-    found  = false;
+    found = false;
     for ( cmd = 0; social_table[cmd].name[0] != '\0'; cmd++ )
     {
 	if ( command[0] == social_table[cmd].name[0]
-	&&   !str_prefix( command, social_table[cmd].name ) )
+	     && !str_prefix( command, social_table[cmd].name ) )
 	{
 	    found = true;
 	    break;
@@ -536,7 +525,7 @@ bool check_social( CHAR_DATA *ch, char *command, char *argument )
     if ( !found )
 	return false;
 
-    if ( !IS_NPC(ch) && IS_SET(ch->comm, COMM_NOEMOTE) )
+    if ( !IS_NPC( ch ) && IS_SET( ch->comm, COMM_NOEMOTE ) )
     {
 	send_to_char( "You are anti-social!\n\r", ch );
 	return true;
@@ -566,15 +555,14 @@ bool check_social( CHAR_DATA *ch, char *command, char *argument )
 	    break;
 	send_to_char( "In your dreams, or what?\n\r", ch );
 	return true;
-
     }
 
     one_argument( argument, arg );
     victim = NULL;
     if ( arg[0] == '\0' )
     {
-	act( social_table[cmd].others_no_arg, ch, NULL, victim, TO_ROOM    );
-	act( social_table[cmd].char_no_arg,   ch, NULL, victim, TO_CHAR    );
+	act( social_table[cmd].others_no_arg, ch, NULL, victim, TO_ROOM );
+	act( social_table[cmd].char_no_arg, ch, NULL, victim, TO_CHAR );
     }
     else if ( ( victim = get_char_room( ch, arg ) ) == NULL )
     {
@@ -582,38 +570,44 @@ bool check_social( CHAR_DATA *ch, char *command, char *argument )
     }
     else if ( victim == ch )
     {
-	act( social_table[cmd].others_auto,   ch, NULL, victim, TO_ROOM    );
-	act( social_table[cmd].char_auto,     ch, NULL, victim, TO_CHAR    );
+	act( social_table[cmd].others_auto, ch, NULL, victim, TO_ROOM );
+	act( social_table[cmd].char_auto, ch, NULL, victim, TO_CHAR );
     }
     else
     {
-	act( social_table[cmd].others_found,  ch, NULL, victim, TO_NOTVICT );
-	act( social_table[cmd].char_found,    ch, NULL, victim, TO_CHAR    );
-	act( social_table[cmd].vict_found,    ch, NULL, victim, TO_VICT    );
+	act( social_table[cmd].others_found, ch, NULL, victim, TO_NOTVICT );
+	act( social_table[cmd].char_found, ch, NULL, victim, TO_CHAR );
+	act( social_table[cmd].vict_found, ch, NULL, victim, TO_VICT );
 
-	if ( !IS_NPC(ch) && IS_NPC(victim)
-	&&   !IS_AFFECTED(victim, AFF_CHARM)
-	&&   IS_AWAKE(victim) 
-	&&   victim->desc == NULL)
+	if ( !IS_NPC( ch ) && IS_NPC( victim )
+	     && !IS_AFFECTED( victim, AFF_CHARM ) && IS_AWAKE( victim )
+	     && victim->desc == NULL )
 	{
 	    switch ( number_bits( 4 ) )
 	    {
 	    case 0:
 
-	    case 1: case 2: case 3: case 4:
-	    case 5: case 6: case 7: case 8:
-		act( social_table[cmd].others_found,
-		    victim, NULL, ch, TO_NOTVICT );
-		act( social_table[cmd].char_found,
-		    victim, NULL, ch, TO_CHAR    );
-		act( social_table[cmd].vict_found,
-		    victim, NULL, ch, TO_VICT    );
+	    case 1:
+	    case 2:
+	    case 3:
+	    case 4:
+	    case 5:
+	    case 6:
+	    case 7:
+	    case 8:
+		act( social_table[cmd].others_found, victim, NULL, ch,
+		     TO_NOTVICT );
+		act( social_table[cmd].char_found, victim, NULL, ch, TO_CHAR );
+		act( social_table[cmd].vict_found, victim, NULL, ch, TO_VICT );
 		break;
 
-	    case 9: case 10: case 11: case 12:
-		act( "$n slaps $N.",  victim, NULL, ch, TO_NOTVICT );
-		act( "You slap $N.",  victim, NULL, ch, TO_CHAR    );
-		act( "$n slaps you.", victim, NULL, ch, TO_VICT    );
+	    case 9:
+	    case 10:
+	    case 11:
+	    case 12:
+		act( "$n slaps $N.", victim, NULL, ch, TO_NOTVICT );
+		act( "You slap $N.", victim, NULL, ch, TO_CHAR );
+		act( "$n slaps you.", victim, NULL, ch, TO_VICT );
 		break;
 	    }
 	}
@@ -622,30 +616,26 @@ bool check_social( CHAR_DATA *ch, char *command, char *argument )
     return true;
 }
 
-
-
 /*
  * Return true if an argument is completely numeric.
  */
-bool is_number ( char *arg )
+bool is_number( char *arg )
 {
- 
+
     if ( *arg == '\0' )
-        return false;
- 
+	return false;
+
     if ( *arg == '+' || *arg == '-' )
-        arg++;
- 
+	arg++;
+
     for ( ; *arg != '\0'; arg++ )
     {
-        if ( !isdigit( *arg ) )
-            return false;
+	if ( !isdigit( *arg ) )
+	    return false;
     }
- 
+
     return true;
 }
-
-
 
 /*
  * Given a string like 14.foo, return 14 and 'foo'
@@ -654,7 +644,7 @@ int number_argument( char *argument, char *arg )
 {
     char *pdot;
     int number;
-    
+
     for ( pdot = argument; *pdot != '\0'; pdot++ )
     {
 	if ( *pdot == '.' )
@@ -662,7 +652,7 @@ int number_argument( char *argument, char *arg )
 	    *pdot = '\0';
 	    number = atoi( argument );
 	    *pdot = '.';
-	    strcpy( arg, pdot+1 );
+	    strcpy( arg, pdot + 1 );
 	    return number;
 	}
     }
@@ -671,31 +661,29 @@ int number_argument( char *argument, char *arg )
     return 1;
 }
 
-/* 
+/*
  * Given a string like 14*foo, return 14 and 'foo'
 */
-int mult_argument(char *argument, char *arg)
+int mult_argument( char *argument, char *arg )
 {
     char *pdot;
     int number;
 
     for ( pdot = argument; *pdot != '\0'; pdot++ )
     {
-        if ( *pdot == '*' )
-        {
-            *pdot = '\0';
-            number = atoi( argument );
-            *pdot = '*';
-            strcpy( arg, pdot+1 );
-            return number;
-        }
+	if ( *pdot == '*' )
+	{
+	    *pdot = '\0';
+	    number = atoi( argument );
+	    *pdot = '*';
+	    strcpy( arg, pdot + 1 );
+	    return number;
+	}
     }
- 
+
     strcpy( arg, argument );
     return 1;
 }
-
-
 
 /*
  * Pick off one argument from a string and return the rest.
@@ -705,7 +693,7 @@ char *one_argument( char *argument, char *arg_first )
 {
     char cEnd;
 
-    while ( isspace(*argument) )
+    while ( isspace( *argument ) )
 	argument++;
 
     cEnd = ' ';
@@ -719,13 +707,13 @@ char *one_argument( char *argument, char *arg_first )
 	    argument++;
 	    break;
 	}
-	*arg_first = LOWER(*argument);
+	*arg_first = LOWER( *argument );
 	arg_first++;
 	argument++;
     }
     *arg_first = '\0';
 
-    while ( isspace(*argument) )
+    while ( isspace( *argument ) )
 	argument++;
 
     return argument;
@@ -738,20 +726,19 @@ void do_commands( CHAR_DATA *ch, char *argument )
 {
     int cmd;
     int col;
- 
+
     col = 0;
     for ( cmd = 0; cmd_table[cmd].name[0] != '\0'; cmd++ )
     {
-        if ( cmd_table[cmd].level <  LEVEL_HERO
-        &&   cmd_table[cmd].level <= get_trust( ch ) 
-	&&   cmd_table[cmd].show)
+	if ( cmd_table[cmd].level < LEVEL_HERO
+	     && cmd_table[cmd].level <= get_trust( ch ) && cmd_table[cmd].show )
 	{
 	    printf_to_char( ch, "%-12s", cmd_table[cmd].name );
 	    if ( ++col % 6 == 0 )
 		send_to_char( "\n\r", ch );
 	}
     }
- 
+
     if ( col % 6 != 0 )
 	send_to_char( "\n\r", ch );
     return;
@@ -761,22 +748,20 @@ void do_wizhelp( CHAR_DATA *ch, char *argument )
 {
     int cmd;
     int col;
- 
+
     col = 0;
     for ( cmd = 0; cmd_table[cmd].name[0] != '\0'; cmd++ )
     {
-        if ( cmd_table[cmd].level >= LEVEL_HERO
-        &&   cmd_table[cmd].level <= get_trust( ch ) 
-        &&   cmd_table[cmd].show)
+	if ( cmd_table[cmd].level >= LEVEL_HERO
+	     && cmd_table[cmd].level <= get_trust( ch ) && cmd_table[cmd].show )
 	{
 	    printf_to_char( ch, "%-12s", cmd_table[cmd].name );
 	    if ( ++col % 6 == 0 )
 		send_to_char( "\n\r", ch );
 	}
     }
- 
+
     if ( col % 6 != 0 )
 	send_to_char( "\n\r", ch );
     return;
 }
-

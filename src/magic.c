@@ -34,10 +34,7 @@
 /*
  * Local functions.
  */
-void	say_spell	( CHAR_DATA *ch, int sn );
-
-
-
+void say_spell( CHAR_DATA *ch, int sn );
 
 /*
  * Lookup a skill by name.
@@ -50,8 +47,8 @@ int skill_lookup( const char *name )
     {
 	if ( skill_table[sn].name == NULL )
 	    break;
-	if ( LOWER(name[0]) == LOWER(skill_table[sn].name[0])
-	&&   !str_prefix( name, skill_table[sn].name ) )
+	if ( LOWER( name[0] ) == LOWER( skill_table[sn].name[0] )
+	     && !str_prefix( name, skill_table[sn].name ) )
 	    return sn;
     }
 
@@ -63,35 +60,33 @@ int find_spell( CHAR_DATA *ch, const char *name )
     /* finds a spell the character can cast if possible */
     int sn, found = -1;
 
-    if (IS_NPC(ch))
-	return skill_lookup(name);
+    if ( IS_NPC( ch ) )
+	return skill_lookup( name );
 
     for ( sn = 0; sn < MAX_SKILL; sn++ )
     {
-	if (skill_table[sn].name == NULL)
+	if ( skill_table[sn].name == NULL )
 	    break;
-	if (LOWER(name[0]) == LOWER(skill_table[sn].name[0])
-	&&  !str_prefix(name,skill_table[sn].name))
+	if ( LOWER( name[0] ) == LOWER( skill_table[sn].name[0] )
+	     && !str_prefix( name, skill_table[sn].name ) )
 	{
-	    if ( found == -1)
+	    if ( found == -1 )
 		found = sn;
-	    if (ch->level >= skill_table[sn].skill_level[ch->class]
-	    &&  ch->pcdata->learned[sn] > 0)
-		    return sn;
+	    if ( ch->level >= skill_table[sn].skill_level[ch->class]
+		 && ch->pcdata->learned[sn] > 0 )
+		return sn;
 	}
     }
     return found;
 }
-
-
 
 /*
  * Utter mystical words for an sn.
  */
 void say_spell( CHAR_DATA *ch, int sn )
 {
-    char buf  [MAX_STRING_LENGTH];
-    char buf2 [MAX_STRING_LENGTH + 32];
+    char buf[MAX_STRING_LENGTH];
+    char buf2[MAX_STRING_LENGTH + 32];
     CHAR_DATA *rch;
     char *pName;
     int iSyl;
@@ -99,8 +94,8 @@ void say_spell( CHAR_DATA *ch, int sn )
 
     struct syl_type
     {
-	char *	old;
-	char *	new;
+	char *old;
+	char *new;
     };
 
     /* clang-format off */
@@ -140,10 +135,11 @@ void say_spell( CHAR_DATA *ch, int sn )
     };
     /* clang-format on */
 
-    buf[0]	= '\0';
+    buf[0] = '\0';
     for ( pName = skill_table[sn].name; *pName != '\0'; pName += length )
     {
-	for ( iSyl = 0; (length = strlen(syl_table[iSyl].old)) != 0; iSyl++ )
+	for ( iSyl = 0; ( length = strlen( syl_table[iSyl].old ) ) != 0;
+	      iSyl++ )
 	{
 	    if ( !str_prefix( syl_table[iSyl].old, pName ) )
 	    {
@@ -156,20 +152,19 @@ void say_spell( CHAR_DATA *ch, int sn )
 	    length = 1;
     }
 
-    snprintf( buf2, sizeof(buf2), "$n utters the words, '%s'.", buf );
-    snprintf( buf,  sizeof(buf),  "$n utters the words, '%s'.", skill_table[sn].name );
+    snprintf( buf2, sizeof( buf2 ), "$n utters the words, '%s'.", buf );
+    snprintf( buf, sizeof( buf ), "$n utters the words, '%s'.",
+	      skill_table[sn].name );
 
     for ( rch = ch->in_room->people; rch; rch = rch->next_in_room )
     {
 	if ( rch != ch )
-	    act((!IS_NPC(rch) && ch->class==rch->class) ? buf : buf2,
-	        ch, NULL, rch, TO_VICT );
+	    act( ( !IS_NPC( rch ) && ch->class == rch->class ) ? buf : buf2, ch,
+		 NULL, rch, TO_VICT );
     }
 
     return;
 }
-
-
 
 /*
  * Compute a saving throw.
@@ -179,64 +174,64 @@ bool saves_spell( int level, CHAR_DATA *victim, int dam_type )
 {
     int save;
 
-    save = 50 + ( victim->level - level) * 5 - victim->saving_throw * 2;
-    if (IS_AFFECTED(victim,AFF_BERSERK))
-	save += victim->level/2;
+    save = 50 + ( victim->level - level ) * 5 - victim->saving_throw * 2;
+    if ( IS_AFFECTED( victim, AFF_BERSERK ) )
+	save += victim->level / 2;
 
-    switch(check_immune(victim,dam_type))
+    switch ( check_immune( victim, dam_type ) )
     {
-	case IS_IMMUNE:		return true;
-	case IS_RESISTANT:	save += 2;	break;
-	case IS_VULNERABLE:	save -= 2;	break;
+    case IS_IMMUNE:	return true;
+    case IS_RESISTANT:	save += 2; break;
+    case IS_VULNERABLE: save -= 2; break;
     }
 
-    if (!IS_NPC(victim) && class_table[victim->class].fMana)
+    if ( !IS_NPC( victim ) && class_table[victim->class].fMana )
 	save = 9 * save / 10;
     save = URANGE( 5, save, 95 );
-    return number_percent( ) < save;
+    return number_percent() < save;
 }
 
 /* RT save for dispels */
 
-bool saves_dispel( int dis_level, int spell_level, int duration)
+bool saves_dispel( int dis_level, int spell_level, int duration )
 {
     int save;
-    
-    if (duration == -1)
-      spell_level += 5;  
-      /* very hard to dispel permanent effects */
 
-    save = 50 + (spell_level - dis_level) * 5;
+    if ( duration == -1 )
+	spell_level += 5;
+    /* very hard to dispel permanent effects */
+
+    save = 50 + ( spell_level - dis_level ) * 5;
     save = URANGE( 5, save, 95 );
-    return number_percent( ) < save;
+    return number_percent() < save;
 }
 
 /* co-routine for dispel magic and cancellation */
 
-bool check_dispel( int dis_level, CHAR_DATA *victim, int sn)
+bool check_dispel( int dis_level, CHAR_DATA *victim, int sn )
 {
     AFFECT_DATA *af;
 
-    if (is_affected(victim, sn))
+    if ( is_affected( victim, sn ) )
     {
-        for ( af = victim->affected; af != NULL; af = af->next )
-        {
-            if ( af->type == sn )
-            {
-                if (!saves_dispel(dis_level,af->level,af->duration))
-                {
-                    affect_strip(victim,sn);
-        	    if ( skill_table[sn].msg_off )
-        	    {
-            		send_to_char( skill_table[sn].msg_off, victim );
-            		send_to_char( "\n\r", victim );
-        	    }
+	for ( af = victim->affected; af != NULL; af = af->next )
+	{
+	    if ( af->type == sn )
+	    {
+		if ( !saves_dispel( dis_level, af->level, af->duration ) )
+		{
+		    affect_strip( victim, sn );
+		    if ( skill_table[sn].msg_off )
+		    {
+			send_to_char( skill_table[sn].msg_off, victim );
+			send_to_char( "\n\r", victim );
+		    }
 		    return true;
 		}
 		else
 		    af->level--;
-            }
-        }
+	    }
+	}
     }
     return false;
 }
@@ -260,7 +255,7 @@ void do_cast( CHAR_DATA *ch, char *argument )
     /*
      * Switched NPC's can cast spells, but others can't.
      */
-    if ( IS_NPC(ch) && ch->desc == NULL)
+    if ( IS_NPC( ch ) && ch->desc == NULL )
 	return;
 
     target_name = one_argument( argument, arg1 );
@@ -272,44 +267,42 @@ void do_cast( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if ((sn = find_spell(ch,arg1)) < 1
-    ||  skill_table[sn].spell_fun == spell_null
-    || (!IS_NPC(ch) && (ch->level < skill_table[sn].skill_level[ch->class]
-    ||   		 ch->pcdata->learned[sn] == 0)))
+    if ( ( sn = find_spell( ch, arg1 ) ) < 1
+	 || skill_table[sn].spell_fun == spell_null
+	 || ( !IS_NPC( ch )
+	      && ( ch->level < skill_table[sn].skill_level[ch->class]
+		   || ch->pcdata->learned[sn] == 0 ) ) )
     {
 	send_to_char( "You don't know any spells of that name.\n\r", ch );
 	return;
     }
-  
+
     if ( ch->position < skill_table[sn].minimum_position )
     {
 	send_to_char( "You can't concentrate enough.\n\r", ch );
 	return;
     }
 
-    if (ch->level + 2 == skill_table[sn].skill_level[ch->class])
+    if ( ch->level + 2 == skill_table[sn].skill_level[ch->class] )
 	mana = 50;
     else
-    	mana = UMAX(
+	mana = UMAX(
 	    skill_table[sn].min_mana,
 	    100 / ( 2 + ch->level - skill_table[sn].skill_level[ch->class] ) );
 
     /*
      * Locate targets.
      */
-    victim	= NULL;
-    obj		= NULL;
-    vo		= NULL;
-    target	= TARGET_NONE;
-      
+    victim = NULL;
+    obj = NULL;
+    vo = NULL;
+    target = TARGET_NONE;
+
     switch ( skill_table[sn].target )
     {
-    default:
-	bug( "Do_cast: bad target for sn %d.", sn );
-	return;
+    default: bug( "Do_cast: bad target for sn %d.", sn ); return;
 
-    case TAR_IGNORE:
-	break;
+    case TAR_IGNORE: break;
 
     case TAR_CHAR_OFFENSIVE:
 	if ( arg2[0] == '\0' )
@@ -328,7 +321,7 @@ void do_cast( CHAR_DATA *ch, char *argument )
 		return;
 	    }
 	}
-/*
+	/*
         if ( ch == victim )
         {
             send_to_char( "You can't do that to yourself.\n\r", ch );
@@ -336,22 +329,20 @@ void do_cast( CHAR_DATA *ch, char *argument )
         }
 */
 
-
-	if ( !IS_NPC(ch) )
+	if ( !IS_NPC( ch ) )
 	{
 
-            if (is_safe(ch,victim) && victim != ch)
+	    if ( is_safe( ch, victim ) && victim != ch )
 	    {
-		send_to_char("Not on that target.\n\r",ch);
-		return; 
+		send_to_char( "Not on that target.\n\r", ch );
+		return;
 	    }
-	check_killer(ch,victim);
+	    check_killer( ch, victim );
 	}
 
-        if ( IS_AFFECTED(ch, AFF_CHARM) && ch->master == victim )
+	if ( IS_AFFECTED( ch, AFF_CHARM ) && ch->master == victim )
 	{
-	    send_to_char( "You can't do that on your own follower.\n\r",
-		ch );
+	    send_to_char( "You can't do that on your own follower.\n\r", ch );
 	    return;
 	}
 
@@ -406,109 +397,110 @@ void do_cast( CHAR_DATA *ch, char *argument )
 	break;
 
     case TAR_OBJ_CHAR_OFF:
-	if (arg2[0] == '\0')
+	if ( arg2[0] == '\0' )
 	{
-	    if ((victim = ch->fighting) == NULL)
+	    if ( ( victim = ch->fighting ) == NULL )
 	    {
-		send_to_char("Cast the spell on whom or what?\n\r",ch);
-		return;
-	    }
-	
-	    target = TARGET_CHAR;
-	}
-	else if ((victim = get_char_room(ch,target_name)) != NULL)
-	{
-	    target = TARGET_CHAR;
-	}
-
-	if (target == TARGET_CHAR) /* check the sanity of the attack */
-	{
-	    if(is_safe_spell(ch,victim,false) && victim != ch)
-	    {
-		send_to_char("Not on that target.\n\r",ch);
+		send_to_char( "Cast the spell on whom or what?\n\r", ch );
 		return;
 	    }
 
-            if ( IS_AFFECTED(ch, AFF_CHARM) && ch->master == victim )
-            {
-                send_to_char( "You can't do that on your own follower.\n\r",
-                    ch );
-                return;
-            }
+	    target = TARGET_CHAR;
+	}
+	else if ( ( victim = get_char_room( ch, target_name ) ) != NULL )
+	{
+	    target = TARGET_CHAR;
+	}
 
-	    if (!IS_NPC(ch))
-		check_killer(ch,victim);
+	if ( target == TARGET_CHAR ) /* check the sanity of the attack */
+	{
+	    if ( is_safe_spell( ch, victim, false ) && victim != ch )
+	    {
+		send_to_char( "Not on that target.\n\r", ch );
+		return;
+	    }
+
+	    if ( IS_AFFECTED( ch, AFF_CHARM ) && ch->master == victim )
+	    {
+		send_to_char( "You can't do that on your own follower.\n\r",
+			      ch );
+		return;
+	    }
+
+	    if ( !IS_NPC( ch ) )
+		check_killer( ch, victim );
 
 	    vo = (void *) victim;
- 	}
-	else if ((obj = get_obj_here(ch,target_name)) != NULL)
+	}
+	else if ( ( obj = get_obj_here( ch, target_name ) ) != NULL )
 	{
 	    vo = (void *) obj;
 	    target = TARGET_OBJ;
 	}
 	else
 	{
-	    send_to_char("You don't see that here.\n\r",ch);
+	    send_to_char( "You don't see that here.\n\r", ch );
 	    return;
 	}
-	break; 
+	break;
 
     case TAR_OBJ_CHAR_DEF:
-        if (arg2[0] == '\0')
-        {
-            vo = (void *) ch;
-            target = TARGET_CHAR;                                                 
-        }
-        else if ((victim = get_char_room(ch,target_name)) != NULL)
-        {
-            vo = (void *) victim;
-            target = TARGET_CHAR;
+	if ( arg2[0] == '\0' )
+	{
+	    vo = (void *) ch;
+	    target = TARGET_CHAR;
 	}
-	else if ((obj = get_obj_carry(ch,target_name,ch)) != NULL)
+	else if ( ( victim = get_char_room( ch, target_name ) ) != NULL )
+	{
+	    vo = (void *) victim;
+	    target = TARGET_CHAR;
+	}
+	else if ( ( obj = get_obj_carry( ch, target_name, ch ) ) != NULL )
 	{
 	    vo = (void *) obj;
 	    target = TARGET_OBJ;
 	}
 	else
 	{
-	    send_to_char("You don't see that here.\n\r",ch);
+	    send_to_char( "You don't see that here.\n\r", ch );
 	    return;
 	}
 	break;
     }
-	    
-    if ( !IS_NPC(ch) && ch->mana < mana )
+
+    if ( !IS_NPC( ch ) && ch->mana < mana )
     {
 	send_to_char( "You don't have enough mana.\n\r", ch );
 	return;
     }
-      
+
     if ( str_cmp( skill_table[sn].name, "ventriloquate" ) )
 	say_spell( ch, sn );
-      
+
     WAIT_STATE( ch, skill_table[sn].beats );
-      
-    if ( number_percent( ) > get_skill(ch,sn) )
+
+    if ( number_percent() > get_skill( ch, sn ) )
     {
 	send_to_char( "You lost your concentration.\n\r", ch );
-	check_improve(ch,sn,false,1);
+	check_improve( ch, sn, false, 1 );
 	ch->mana -= mana / 2;
     }
     else
     {
-        ch->mana -= mana;
-        if (IS_NPC(ch) || class_table[ch->class].fMana) 
-	/* class has spells */
-            (*skill_table[sn].spell_fun) ( sn, ch->level, ch, vo,target);
-        else
-            (*skill_table[sn].spell_fun) (sn, 3 * ch->level/4, ch, vo,target);
-        check_improve(ch,sn,true,1);
+	ch->mana -= mana;
+	if ( IS_NPC( ch ) || class_table[ch->class].fMana )
+	    /* class has spells */
+	    ( *skill_table[sn].spell_fun )( sn, ch->level, ch, vo, target );
+	else
+	    ( *skill_table[sn].spell_fun )( sn, 3 * ch->level / 4, ch, vo,
+					    target );
+	check_improve( ch, sn, true, 1 );
     }
 
-    if ((skill_table[sn].target == TAR_CHAR_OFFENSIVE
-    ||   (skill_table[sn].target == TAR_OBJ_CHAR_OFF && target == TARGET_CHAR))
-    &&   victim != ch
-    &&   victim->master != ch)
+    if ( ( skill_table[sn].target == TAR_CHAR_OFFENSIVE
+	   || ( skill_table[sn].target == TAR_OBJ_CHAR_OFF
+		&& target == TARGET_CHAR ) )
+	 && victim != ch && victim->master != ch )
     {
 	CHAR_DATA *vch;
 	CHAR_DATA *vch_next;
@@ -517,7 +509,8 @@ void do_cast( CHAR_DATA *ch, char *argument )
 	{
 	    vch_next = vch->next_in_room;
 	    if ( victim == vch && victim->fighting == NULL )
-	    {	check_killer(victim,ch);
+	    {
+		check_killer( victim, ch );
 		multi_hit( victim, ch, TYPE_UNDEFINED );
 		break;
 	    }
@@ -527,12 +520,11 @@ void do_cast( CHAR_DATA *ch, char *argument )
     return;
 }
 
-
-
 /*
  * Cast spells at targets using a magical object.
  */
-void obj_cast_spell( int sn, int level, CHAR_DATA *ch, CHAR_DATA *victim, OBJ_DATA *obj )
+void obj_cast_spell( int sn, int level, CHAR_DATA *ch, CHAR_DATA *victim,
+		     OBJ_DATA *obj )
 {
     void *vo;
     int target = TARGET_NONE;
@@ -548,13 +540,9 @@ void obj_cast_spell( int sn, int level, CHAR_DATA *ch, CHAR_DATA *victim, OBJ_DA
 
     switch ( skill_table[sn].target )
     {
-    default:
-	bug( "Obj_cast_spell: bad target for sn %d.", sn );
-	return;
+    default: bug( "Obj_cast_spell: bad target for sn %d.", sn ); return;
 
-    case TAR_IGNORE:
-	vo = NULL;
-	break;
+    case TAR_IGNORE: vo = NULL; break;
 
     case TAR_CHAR_OFFENSIVE:
 	if ( victim == NULL )
@@ -564,9 +552,9 @@ void obj_cast_spell( int sn, int level, CHAR_DATA *ch, CHAR_DATA *victim, OBJ_DA
 	    send_to_char( "You can't do that.\n\r", ch );
 	    return;
 	}
-	if (is_safe(ch,victim) && ch != victim)
+	if ( is_safe( ch, victim ) && ch != victim )
 	{
-	    send_to_char("Something isn't right...\n\r",ch);
+	    send_to_char( "Something isn't right...\n\r", ch );
 	    return;
 	}
 	vo = (void *) victim;
@@ -592,22 +580,22 @@ void obj_cast_spell( int sn, int level, CHAR_DATA *ch, CHAR_DATA *victim, OBJ_DA
 	break;
 
     case TAR_OBJ_CHAR_OFF:
-        if ( victim == NULL && obj == NULL)
+	if ( victim == NULL && obj == NULL )
 	{
-	    if (ch->fighting != NULL)
+	    if ( ch->fighting != NULL )
 		victim = ch->fighting;
 	    else
 	    {
-		send_to_char("You can't do that.\n\r",ch);
+		send_to_char( "You can't do that.\n\r", ch );
 		return;
 	    }
 	}
 
-	if (victim != NULL)
+	if ( victim != NULL )
 	{
-	    if (is_safe_spell(ch,victim,false) && ch != victim)
+	    if ( is_safe_spell( ch, victim, false ) && ch != victim )
 	    {
-		send_to_char("Somehting isn't right...\n\r",ch);
+		send_to_char( "Somehting isn't right...\n\r", ch );
 		return;
 	    }
 
@@ -619,16 +607,15 @@ void obj_cast_spell( int sn, int level, CHAR_DATA *ch, CHAR_DATA *victim, OBJ_DA
 	    vo = (void *) obj;
 	    target = TARGET_OBJ;
 	}
-        break;
-
+	break;
 
     case TAR_OBJ_CHAR_DEF:
-	if (victim == NULL && obj == NULL)
+	if ( victim == NULL && obj == NULL )
 	{
 	    vo = (void *) ch;
 	    target = TARGET_CHAR;
 	}
-	else if (victim != NULL)
+	else if ( victim != NULL )
 	{
 	    vo = (void *) victim;
 	    target = TARGET_CHAR;
@@ -638,19 +625,17 @@ void obj_cast_spell( int sn, int level, CHAR_DATA *ch, CHAR_DATA *victim, OBJ_DA
 	    vo = (void *) obj;
 	    target = TARGET_OBJ;
 	}
-	
+
 	break;
     }
 
     target_name = "";
-    (*skill_table[sn].spell_fun) ( sn, level, ch, vo,target);
+    ( *skill_table[sn].spell_fun )( sn, level, ch, vo, target );
 
-    
-
-    if ( (skill_table[sn].target == TAR_CHAR_OFFENSIVE
-    ||   (skill_table[sn].target == TAR_OBJ_CHAR_OFF && target == TARGET_CHAR))
-    &&   victim != ch
-    &&   victim->master != ch )
+    if ( ( skill_table[sn].target == TAR_CHAR_OFFENSIVE
+	   || ( skill_table[sn].target == TAR_OBJ_CHAR_OFF
+		&& target == TARGET_CHAR ) )
+	 && victim != ch && victim->master != ch )
     {
 	CHAR_DATA *vch;
 	CHAR_DATA *vch_next;
@@ -660,7 +645,7 @@ void obj_cast_spell( int sn, int level, CHAR_DATA *ch, CHAR_DATA *victim, OBJ_DA
 	    vch_next = vch->next_in_room;
 	    if ( victim == vch && victim->fighting == NULL )
 	    {
-		check_killer(victim,ch);
+		check_killer( victim, ch );
 		multi_hit( victim, ch, TYPE_UNDEFINED );
 		break;
 	    }

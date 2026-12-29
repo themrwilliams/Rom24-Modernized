@@ -18,8 +18,6 @@
 #ifndef LOOKUP_H
 #define LOOKUP_H
 
-
- 
 /***************************************************************************
 *	ROM 2.4 is copyright 1993-1998 Russ Taylor			   *
 *	ROM has been brought to you by the ROM consortium		   *
@@ -30,10 +28,9 @@
 *	ROM license, in the file Rom24/doc/rom.license			   *
 ***************************************************************************/
 
-
-int	clan_lookup	(const char *name);
-int	position_lookup	(const char *name);
-int 	sex_lookup	(const char *name);
-int 	size_lookup	(const char *name);
+int clan_lookup( const char *name );
+int position_lookup( const char *name );
+int sex_lookup( const char *name );
+int size_lookup( const char *name );
 
 #endif /* LOOKUP_H */

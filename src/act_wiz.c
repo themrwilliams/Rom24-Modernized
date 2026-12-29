@@ -40,7 +40,7 @@
 /*
  * Local functions.
  */
-ROOM_INDEX_DATA *	find_location	( CHAR_DATA *ch, char *arg );
+ROOM_INDEX_DATA *find_location( CHAR_DATA *ch, char *arg );
 
 void do_wiznet( CHAR_DATA *ch, char *argument )
 {
@@ -49,130 +49,127 @@ void do_wiznet( CHAR_DATA *ch, char *argument )
 
     if ( argument[0] == '\0' )
     {
-      	if (IS_SET(ch->wiznet,WIZ_ON))
-      	{
-            send_to_char("Signing off of Wiznet.\n\r",ch);
-            REMOVE_BIT(ch->wiznet,WIZ_ON);
-      	}
-      	else
-      	{
-            send_to_char("Welcome to Wiznet!\n\r",ch);
-            SET_BIT(ch->wiznet,WIZ_ON);
-      	}
-      	return;
-    }
-
-    if (!str_prefix(argument,"on"))
-    {
-	send_to_char("Welcome to Wiznet!\n\r",ch);
-	SET_BIT(ch->wiznet,WIZ_ON);
+	if ( IS_SET( ch->wiznet, WIZ_ON ) )
+	{
+	    send_to_char( "Signing off of Wiznet.\n\r", ch );
+	    REMOVE_BIT( ch->wiznet, WIZ_ON );
+	}
+	else
+	{
+	    send_to_char( "Welcome to Wiznet!\n\r", ch );
+	    SET_BIT( ch->wiznet, WIZ_ON );
+	}
 	return;
     }
 
-    if (!str_prefix(argument,"off"))
+    if ( !str_prefix( argument, "on" ) )
     {
-	send_to_char("Signing off of Wiznet.\n\r",ch);
-	REMOVE_BIT(ch->wiznet,WIZ_ON);
+	send_to_char( "Welcome to Wiznet!\n\r", ch );
+	SET_BIT( ch->wiznet, WIZ_ON );
+	return;
+    }
+
+    if ( !str_prefix( argument, "off" ) )
+    {
+	send_to_char( "Signing off of Wiznet.\n\r", ch );
+	REMOVE_BIT( ch->wiznet, WIZ_ON );
 	return;
     }
 
     /* show wiznet status */
-    if (!str_prefix(argument,"status")) 
+    if ( !str_prefix( argument, "status" ) )
     {
 	buf[0] = '\0';
 
-	if (!IS_SET(ch->wiznet,WIZ_ON))
-	    strcat(buf,"off ");
+	if ( !IS_SET( ch->wiznet, WIZ_ON ) )
+	    strcat( buf, "off " );
 
-	for (flag = 0; wiznet_table[flag].name != NULL; flag++)
-	    if (IS_SET(ch->wiznet,wiznet_table[flag].flag))
+	for ( flag = 0; wiznet_table[flag].name != NULL; flag++ )
+	    if ( IS_SET( ch->wiznet, wiznet_table[flag].flag ) )
 	    {
-		strcat(buf,wiznet_table[flag].name);
-		strcat(buf," ");
+		strcat( buf, wiznet_table[flag].name );
+		strcat( buf, " " );
 	    }
 
-	strcat(buf,"\n\r");
+	strcat( buf, "\n\r" );
 
-	send_to_char("Wiznet status:\n\r",ch);
-	send_to_char(buf,ch);
+	send_to_char( "Wiznet status:\n\r", ch );
+	send_to_char( buf, ch );
 	return;
     }
 
-    if (!str_prefix(argument,"show"))
+    if ( !str_prefix( argument, "show" ) )
     /* list of all wiznet options */
     {
 	buf[0] = '\0';
 
-	for (flag = 0; wiznet_table[flag].name != NULL; flag++)
+	for ( flag = 0; wiznet_table[flag].name != NULL; flag++ )
 	{
-	    if (wiznet_table[flag].level <= get_trust(ch))
+	    if ( wiznet_table[flag].level <= get_trust( ch ) )
 	    {
-	    	strcat(buf,wiznet_table[flag].name);
-	    	strcat(buf," ");
+		strcat( buf, wiznet_table[flag].name );
+		strcat( buf, " " );
 	    }
 	}
 
-	strcat(buf,"\n\r");
+	strcat( buf, "\n\r" );
 
-	send_to_char("Wiznet options available to you are:\n\r",ch);
-	send_to_char(buf,ch);
+	send_to_char( "Wiznet options available to you are:\n\r", ch );
+	send_to_char( buf, ch );
 	return;
     }
-   
-    flag = wiznet_lookup(argument);
 
-    if (flag == -1 || get_trust(ch) < wiznet_table[flag].level)
+    flag = wiznet_lookup( argument );
+
+    if ( flag == -1 || get_trust( ch ) < wiznet_table[flag].level )
     {
-	send_to_char("No such option.\n\r",ch);
+	send_to_char( "No such option.\n\r", ch );
 	return;
     }
-   
-    if (IS_SET(ch->wiznet,wiznet_table[flag].flag))
+
+    if ( IS_SET( ch->wiznet, wiznet_table[flag].flag ) )
     {
-	sprintf(buf,"You will no longer see %s on wiznet.\n\r",
-	        wiznet_table[flag].name);
-	send_to_char(buf,ch);
-	REMOVE_BIT(ch->wiznet,wiznet_table[flag].flag);
-    	return;
+	sprintf( buf, "You will no longer see %s on wiznet.\n\r",
+		 wiznet_table[flag].name );
+	send_to_char( buf, ch );
+	REMOVE_BIT( ch->wiznet, wiznet_table[flag].flag );
+	return;
     }
     else
     {
-    	sprintf(buf,"You will now see %s on wiznet.\n\r",
-		wiznet_table[flag].name);
-	send_to_char(buf,ch);
-    	SET_BIT(ch->wiznet,wiznet_table[flag].flag);
+	sprintf( buf, "You will now see %s on wiznet.\n\r",
+		 wiznet_table[flag].name );
+	send_to_char( buf, ch );
+	SET_BIT( ch->wiznet, wiznet_table[flag].flag );
 	return;
     }
-
 }
 
-void wiznet(char *string, CHAR_DATA *ch, const void *arg1,
-	    long flag, long flag_skip, int min_level) 
+void wiznet( char *string, CHAR_DATA *ch, const void *arg1, long flag,
+	     long flag_skip, int min_level )
 {
     DESCRIPTOR_DATA *d;
 
     for ( d = descriptor_list; d != NULL; d = d->next )
     {
-        if (d->connected == CON_PLAYING
-	&&  IS_IMMORTAL(d->character) 
-	&&  IS_SET(d->character->wiznet,WIZ_ON) 
-	&&  (!flag || IS_SET(d->character->wiznet,flag))
-	&&  (!flag_skip || !IS_SET(d->character->wiznet,flag_skip))
-	&&  get_trust(d->character) >= min_level
-	&&  d->character != ch)
-        {
-	    if (IS_SET(d->character->wiznet,WIZ_PREFIX))
-	  	send_to_char("--> ",d->character);
-            act_new(string,d->character,arg1,ch,TO_CHAR,POS_DEAD);
-        }
+	if ( d->connected == CON_PLAYING && IS_IMMORTAL( d->character )
+	     && IS_SET( d->character->wiznet, WIZ_ON )
+	     && ( !flag || IS_SET( d->character->wiznet, flag ) )
+	     && ( !flag_skip || !IS_SET( d->character->wiznet, flag_skip ) )
+	     && get_trust( d->character ) >= min_level && d->character != ch )
+	{
+	    if ( IS_SET( d->character->wiznet, WIZ_PREFIX ) )
+		send_to_char( "--> ", d->character );
+	    act_new( string, d->character, arg1, ch, TO_CHAR, POS_DEAD );
+	}
     }
- 
+
     return;
 }
 
 void do_guild( CHAR_DATA *ch, char *argument )
 {
-    char arg1[MAX_INPUT_LENGTH],arg2[MAX_INPUT_LENGTH];
+    char arg1[MAX_INPUT_LENGTH], arg2[MAX_INPUT_LENGTH];
     char buf[MAX_STRING_LENGTH];
     CHAR_DATA *victim;
     int clan;
@@ -182,312 +179,308 @@ void do_guild( CHAR_DATA *ch, char *argument )
 
     if ( arg1[0] == '\0' || arg2[0] == '\0' )
     {
-        send_to_char( "Syntax: guild <char> <cln name>\n\r",ch);
-        return;
+	send_to_char( "Syntax: guild <char> <cln name>\n\r", ch );
+	return;
     }
     if ( ( victim = get_char_world( ch, arg1 ) ) == NULL )
     {
-        send_to_char( "They aren't playing.\n\r", ch );
-        return;
+	send_to_char( "They aren't playing.\n\r", ch );
+	return;
     }
-    
-    if (!str_prefix(arg2,"none"))
+
+    if ( !str_prefix( arg2, "none" ) )
     {
-	send_to_char("They are now clanless.\n\r",ch);
-	send_to_char("You are now a member of no clan!\n\r",victim);
+	send_to_char( "They are now clanless.\n\r", ch );
+	send_to_char( "You are now a member of no clan!\n\r", victim );
 	victim->clan = 0;
 	return;
     }
 
-    if ((clan = clan_lookup(arg2)) == 0)
+    if ( ( clan = clan_lookup( arg2 ) ) == 0 )
     {
-	send_to_char("No such clan exists.\n\r",ch);
+	send_to_char( "No such clan exists.\n\r", ch );
 	return;
     }
 
-    if (clan_table[clan].independent)
+    if ( clan_table[clan].independent )
     {
-	sprintf(buf,"They are now a %s.\n\r",clan_table[clan].name);
-	send_to_char(buf,ch);
-	sprintf(buf,"You are now a %s.\n\r",clan_table[clan].name);
-	send_to_char(buf,victim);
+	sprintf( buf, "They are now a %s.\n\r", clan_table[clan].name );
+	send_to_char( buf, ch );
+	sprintf( buf, "You are now a %s.\n\r", clan_table[clan].name );
+	send_to_char( buf, victim );
     }
     else
     {
-	sprintf(buf,"They are now a member of clan %s.\n\r",
-	    capitalize(clan_table[clan].name));
-	send_to_char(buf,ch);
-	sprintf(buf,"You are now a member of clan %s.\n\r",
-	    capitalize(clan_table[clan].name));
+	sprintf( buf, "They are now a member of clan %s.\n\r",
+		 capitalize( clan_table[clan].name ) );
+	send_to_char( buf, ch );
+	sprintf( buf, "You are now a member of clan %s.\n\r",
+		 capitalize( clan_table[clan].name ) );
     }
 
     victim->clan = clan;
 }
 
 /* equips a character */
-void do_outfit ( CHAR_DATA *ch, char *argument )
+void do_outfit( CHAR_DATA *ch, char *argument )
 {
     OBJ_DATA *obj;
-    int i,sn,vnum;
+    int i, sn, vnum;
 
-    if (ch->level > 5 || IS_NPC(ch))
+    if ( ch->level > 5 || IS_NPC( ch ) )
     {
-	send_to_char("Find it yourself!\n\r",ch);
+	send_to_char( "Find it yourself!\n\r", ch );
 	return;
     }
 
     if ( ( obj = get_eq_char( ch, WEAR_LIGHT ) ) == NULL )
     {
-        obj = create_object( get_obj_index(OBJ_VNUM_SCHOOL_BANNER) );
+	obj = create_object( get_obj_index( OBJ_VNUM_SCHOOL_BANNER ) );
 	obj->cost = 0;
-        obj_to_char( obj, ch );
-        equip_char( ch, obj, WEAR_LIGHT );
+	obj_to_char( obj, ch );
+	equip_char( ch, obj, WEAR_LIGHT );
     }
- 
+
     if ( ( obj = get_eq_char( ch, WEAR_BODY ) ) == NULL )
     {
-	obj = create_object( get_obj_index(OBJ_VNUM_SCHOOL_VEST) );
+	obj = create_object( get_obj_index( OBJ_VNUM_SCHOOL_VEST ) );
 	obj->cost = 0;
-        obj_to_char( obj, ch );
-        equip_char( ch, obj, WEAR_BODY );
+	obj_to_char( obj, ch );
+	equip_char( ch, obj, WEAR_BODY );
     }
 
     /* do the weapon thing */
-    if ((obj = get_eq_char(ch,WEAR_WIELD)) == NULL)
+    if ( ( obj = get_eq_char( ch, WEAR_WIELD ) ) == NULL )
     {
-    	sn = 0; 
-    	vnum = OBJ_VNUM_SCHOOL_SWORD; /* just in case! */
+	sn = 0;
+	vnum = OBJ_VNUM_SCHOOL_SWORD; /* just in case! */
 
-    	for (i = 0; weapon_table[i].name != NULL; i++)
-    	{
-	    if (ch->pcdata->learned[sn] < 
-		ch->pcdata->learned[*weapon_table[i].gsn])
+	for ( i = 0; weapon_table[i].name != NULL; i++ )
+	{
+	    if ( ch->pcdata->learned[sn]
+		 < ch->pcdata->learned[*weapon_table[i].gsn] )
 	    {
-	    	sn = *weapon_table[i].gsn;
-	    	vnum = weapon_table[i].vnum;
+		sn = *weapon_table[i].gsn;
+		vnum = weapon_table[i].vnum;
 	    }
-    	}
+	}
 
-    	obj = create_object(get_obj_index(vnum));
-     	obj_to_char(obj,ch);
-    	equip_char(ch,obj,WEAR_WIELD);
+	obj = create_object( get_obj_index( vnum ) );
+	obj_to_char( obj, ch );
+	equip_char( ch, obj, WEAR_WIELD );
     }
 
-    if (((obj = get_eq_char(ch,WEAR_WIELD)) == NULL 
-    ||   !IS_WEAPON_STAT(obj,WEAPON_TWO_HANDS)) 
-    &&  (obj = get_eq_char( ch, WEAR_SHIELD ) ) == NULL )
+    if ( ( ( obj = get_eq_char( ch, WEAR_WIELD ) ) == NULL
+	   || !IS_WEAPON_STAT( obj, WEAPON_TWO_HANDS ) )
+	 && ( obj = get_eq_char( ch, WEAR_SHIELD ) ) == NULL )
     {
-        obj = create_object( get_obj_index(OBJ_VNUM_SCHOOL_SHIELD) );
+	obj = create_object( get_obj_index( OBJ_VNUM_SCHOOL_SHIELD ) );
 	obj->cost = 0;
-        obj_to_char( obj, ch );
-        equip_char( ch, obj, WEAR_SHIELD );
+	obj_to_char( obj, ch );
+	equip_char( ch, obj, WEAR_SHIELD );
     }
 
-    send_to_char("You have been equipped by Mota.\n\r",ch);
+    send_to_char( "You have been equipped by Mota.\n\r", ch );
 }
 
-     
 /* RT nochannels command, for those spammers */
 void do_nochannels( CHAR_DATA *ch, char *argument )
 {
     char arg[MAX_INPUT_LENGTH], buf[MAX_STRING_LENGTH];
     CHAR_DATA *victim;
- 
+
     one_argument( argument, arg );
- 
+
     if ( arg[0] == '\0' )
     {
-        send_to_char( "Nochannel whom?", ch );
-        return;
+	send_to_char( "Nochannel whom?", ch );
+	return;
     }
- 
+
     if ( ( victim = get_char_world( ch, arg ) ) == NULL )
     {
-        send_to_char( "They aren't here.\n\r", ch );
-        return;
+	send_to_char( "They aren't here.\n\r", ch );
+	return;
     }
- 
+
     if ( get_trust( victim ) >= get_trust( ch ) )
     {
-        send_to_char( "You failed.\n\r", ch );
-        return;
+	send_to_char( "You failed.\n\r", ch );
+	return;
     }
- 
-    if ( IS_SET(victim->comm, COMM_NOCHANNELS) )
+
+    if ( IS_SET( victim->comm, COMM_NOCHANNELS ) )
     {
-        REMOVE_BIT(victim->comm, COMM_NOCHANNELS);
-        send_to_char( "The gods have restored your channel priviliges.\n\r", 
+	REMOVE_BIT( victim->comm, COMM_NOCHANNELS );
+	send_to_char( "The gods have restored your channel priviliges.\n\r",
 		      victim );
-        send_to_char( "NOCHANNELS removed.\n\r", ch );
-	sprintf(buf,"$N restores channels to %s",victim->name);
-	wiznet(buf,ch,NULL,WIZ_PENALTIES,WIZ_SECURE,0);
+	send_to_char( "NOCHANNELS removed.\n\r", ch );
+	sprintf( buf, "$N restores channels to %s", victim->name );
+	wiznet( buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0 );
     }
     else
     {
-        SET_BIT(victim->comm, COMM_NOCHANNELS);
-        send_to_char( "The gods have revoked your channel priviliges.\n\r", 
-		       victim );
-        send_to_char( "NOCHANNELS set.\n\r", ch );
-	sprintf(buf,"$N revokes %s's channels.",victim->name);
-	wiznet(buf,ch,NULL,WIZ_PENALTIES,WIZ_SECURE,0);
+	SET_BIT( victim->comm, COMM_NOCHANNELS );
+	send_to_char( "The gods have revoked your channel priviliges.\n\r",
+		      victim );
+	send_to_char( "NOCHANNELS set.\n\r", ch );
+	sprintf( buf, "$N revokes %s's channels.", victim->name );
+	wiznet( buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0 );
     }
- 
+
     return;
 }
 
-
-void do_smote(CHAR_DATA *ch, char *argument )
+void do_smote( CHAR_DATA *ch, char *argument )
 {
     CHAR_DATA *vch;
-    char *letter,*name;
+    char *letter, *name;
     char last[MAX_INPUT_LENGTH], temp[MAX_STRING_LENGTH];
     int matches = 0;
- 
-    if ( !IS_NPC(ch) && IS_SET(ch->comm, COMM_NOEMOTE) )
+
+    if ( !IS_NPC( ch ) && IS_SET( ch->comm, COMM_NOEMOTE ) )
     {
-        send_to_char( "You can't show your emotions.\n\r", ch );
-        return;
-    }
- 
-    if ( argument[0] == '\0' )
-    {
-        send_to_char( "Emote what?\n\r", ch );
-        return;
-    }
-    
-    if (strstr(argument,ch->name) == NULL)
-    {
-	send_to_char("You must include your name in an smote.\n\r",ch);
+	send_to_char( "You can't show your emotions.\n\r", ch );
 	return;
     }
-   
-    send_to_char(argument,ch);
-    send_to_char("\n\r",ch);
- 
-    for (vch = ch->in_room->people; vch != NULL; vch = vch->next_in_room)
+
+    if ( argument[0] == '\0' )
     {
-        if (vch->desc == NULL || vch == ch)
-            continue;
- 
-        if ((letter = strstr(argument,vch->name)) == NULL)
-        {
-	    send_to_char(argument,vch);
-	    send_to_char("\n\r",vch);
-            continue;
-        }
- 
-        strcpy(temp,argument);
-        temp[strlen(argument) - strlen(letter)] = '\0';
-        last[0] = '\0';
-        name = vch->name;
- 
-        for (; *letter != '\0'; letter++)
-        {
-            if (*letter == '\'' && matches == strlen(vch->name))
-            {
-                strcat(temp,"r");
-                continue;
-            }
- 
-            if (*letter == 's' && matches == strlen(vch->name))
-            {
-                matches = 0;
-                continue;
-            }
- 
-            if (matches == strlen(vch->name))
-            {
-                matches = 0;
-            }
- 
-            if (*letter == *name)
-            {
-                matches++;
-                name++;
-                if (matches == strlen(vch->name))
-                {
-                    strcat(temp,"you");
-                    last[0] = '\0';
-                    name = vch->name;
-                    continue;
-                }
-                strncat(last,letter,1);
-                continue;
-            }
- 
-            matches = 0;
-            strcat(temp,last);
-            strncat(temp,letter,1);
-            last[0] = '\0';
-            name = vch->name;
-        }
- 
-	send_to_char(temp,vch);
-	send_to_char("\n\r",vch);
+	send_to_char( "Emote what?\n\r", ch );
+	return;
     }
- 
+
+    if ( strstr( argument, ch->name ) == NULL )
+    {
+	send_to_char( "You must include your name in an smote.\n\r", ch );
+	return;
+    }
+
+    send_to_char( argument, ch );
+    send_to_char( "\n\r", ch );
+
+    for ( vch = ch->in_room->people; vch != NULL; vch = vch->next_in_room )
+    {
+	if ( vch->desc == NULL || vch == ch )
+	    continue;
+
+	if ( ( letter = strstr( argument, vch->name ) ) == NULL )
+	{
+	    send_to_char( argument, vch );
+	    send_to_char( "\n\r", vch );
+	    continue;
+	}
+
+	strcpy( temp, argument );
+	temp[strlen( argument ) - strlen( letter )] = '\0';
+	last[0] = '\0';
+	name = vch->name;
+
+	for ( ; *letter != '\0'; letter++ )
+	{
+	    if ( *letter == '\'' && matches == strlen( vch->name ) )
+	    {
+		strcat( temp, "r" );
+		continue;
+	    }
+
+	    if ( *letter == 's' && matches == strlen( vch->name ) )
+	    {
+		matches = 0;
+		continue;
+	    }
+
+	    if ( matches == strlen( vch->name ) )
+	    {
+		matches = 0;
+	    }
+
+	    if ( *letter == *name )
+	    {
+		matches++;
+		name++;
+		if ( matches == strlen( vch->name ) )
+		{
+		    strcat( temp, "you" );
+		    last[0] = '\0';
+		    name = vch->name;
+		    continue;
+		}
+		strncat( last, letter, 1 );
+		continue;
+	    }
+
+	    matches = 0;
+	    strcat( temp, last );
+	    strncat( temp, letter, 1 );
+	    last[0] = '\0';
+	    name = vch->name;
+	}
+
+	send_to_char( temp, vch );
+	send_to_char( "\n\r", vch );
+    }
+
     return;
 }
 
 void do_bamfin( CHAR_DATA *ch, char *argument )
 {
 
-    if ( !IS_NPC(ch) )
+    if ( !IS_NPC( ch ) )
     {
 	smash_tilde( argument );
 
-	if (argument[0] == '\0')
+	if ( argument[0] == '\0' )
 	{
-	    printf_to_char( ch, "Your poofin is %s\n\r",ch->pcdata->bamfin );
+	    printf_to_char( ch, "Your poofin is %s\n\r", ch->pcdata->bamfin );
 	    return;
 	}
 
-	if ( strstr(argument,ch->name) == NULL)
+	if ( strstr( argument, ch->name ) == NULL )
 	{
-	    send_to_char("You must include your name.\n\r",ch);
+	    send_to_char( "You must include your name.\n\r", ch );
 	    return;
 	}
-	     
+
 	free_string( ch->pcdata->bamfin );
 	ch->pcdata->bamfin = str_dup( argument );
 
-        printf_to_char( ch, "Your poofin is now %s\n\r",ch->pcdata->bamfin );
+	printf_to_char( ch, "Your poofin is now %s\n\r", ch->pcdata->bamfin );
     }
     return;
 }
 
 void do_bamfout( CHAR_DATA *ch, char *argument )
 {
- 
-    if ( !IS_NPC(ch) )
+
+    if ( !IS_NPC( ch ) )
     {
-        smash_tilde( argument );
- 
-        if (argument[0] == '\0')
-        {
-            printf_to_char( ch, "Your poofout is %s\n\r",ch->pcdata->bamfout );
-            return;
-        }
- 
-        if ( strstr(argument,ch->name) == NULL)
-        {
-            send_to_char("You must include your name.\n\r",ch);
-            return;
-        }
- 
-        free_string( ch->pcdata->bamfout );
-        ch->pcdata->bamfout = str_dup( argument );
- 
-        printf_to_char( ch, "Your poofout is now %s\n\r",ch->pcdata->bamfout );
+	smash_tilde( argument );
+
+	if ( argument[0] == '\0' )
+	{
+	    printf_to_char( ch, "Your poofout is %s\n\r", ch->pcdata->bamfout );
+	    return;
+	}
+
+	if ( strstr( argument, ch->name ) == NULL )
+	{
+	    send_to_char( "You must include your name.\n\r", ch );
+	    return;
+	}
+
+	free_string( ch->pcdata->bamfout );
+	ch->pcdata->bamfout = str_dup( argument );
+
+	printf_to_char( ch, "Your poofout is now %s\n\r", ch->pcdata->bamfout );
     }
     return;
 }
 
-
-
 void do_deny( CHAR_DATA *ch, char *argument )
 {
-    char arg[MAX_INPUT_LENGTH],buf[MAX_STRING_LENGTH];
+    char arg[MAX_INPUT_LENGTH], buf[MAX_STRING_LENGTH];
     CHAR_DATA *victim;
 
     one_argument( argument, arg );
@@ -503,7 +496,7 @@ void do_deny( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if ( IS_NPC(victim) )
+    if ( IS_NPC( victim ) )
     {
 	send_to_char( "Not on NPC's.\n\r", ch );
 	return;
@@ -515,19 +508,17 @@ void do_deny( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    SET_BIT(victim->act, PLR_DENY);
+    SET_BIT( victim->act, PLR_DENY );
     send_to_char( "You are denied access!\n\r", victim );
-    sprintf(buf,"$N denies access to %s",victim->name);
-    wiznet(buf,ch,NULL,WIZ_PENALTIES,WIZ_SECURE,0);
+    sprintf( buf, "$N denies access to %s", victim->name );
+    wiznet( buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0 );
     send_to_char( "OK.\n\r", ch );
-    save_char_obj(victim);
-    stop_fighting(victim,true);
-    do_function(victim, &do_quit, "" );
+    save_char_obj( victim );
+    stop_fighting( victim, true );
+    do_function( victim, &do_quit, "" );
 
     return;
 }
-
-
 
 void do_disconnect( CHAR_DATA *ch, char *argument )
 {
@@ -542,19 +533,19 @@ void do_disconnect( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if (is_number(arg))
+    if ( is_number( arg ) )
     {
 	int desc;
 
-	desc = atoi(arg);
-    	for ( d = descriptor_list; d != NULL; d = d->next )
-    	{
-            if ( d->descriptor == desc )
-            {
-            	close_socket( d );
-            	send_to_char( "Ok.\n\r", ch );
-            	return;
-            }
+	desc = atoi( arg );
+	for ( d = descriptor_list; d != NULL; d = d->next )
+	{
+	    if ( d->descriptor == desc )
+	    {
+		close_socket( d );
+		send_to_char( "Ok.\n\r", ch );
+		return;
+	    }
 	}
     }
 
@@ -585,8 +576,6 @@ void do_disconnect( CHAR_DATA *ch, char *argument )
     return;
 }
 
-
-
 void do_pardon( CHAR_DATA *ch, char *argument )
 {
     char arg1[MAX_INPUT_LENGTH];
@@ -608,7 +597,7 @@ void do_pardon( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if ( IS_NPC(victim) )
+    if ( IS_NPC( victim ) )
     {
 	send_to_char( "Not on NPC's.\n\r", ch );
 	return;
@@ -616,7 +605,7 @@ void do_pardon( CHAR_DATA *ch, char *argument )
 
     if ( !str_cmp( arg2, "killer" ) )
     {
-	if ( IS_SET(victim->act, PLR_KILLER) )
+	if ( IS_SET( victim->act, PLR_KILLER ) )
 	{
 	    REMOVE_BIT( victim->act, PLR_KILLER );
 	    send_to_char( "Killer flag removed.\n\r", ch );
@@ -627,7 +616,7 @@ void do_pardon( CHAR_DATA *ch, char *argument )
 
     if ( !str_cmp( arg2, "thief" ) )
     {
-	if ( IS_SET(victim->act, PLR_THIEF) )
+	if ( IS_SET( victim->act, PLR_THIEF ) )
 	{
 	    REMOVE_BIT( victim->act, PLR_THIEF );
 	    send_to_char( "Thief flag removed.\n\r", ch );
@@ -640,38 +629,34 @@ void do_pardon( CHAR_DATA *ch, char *argument )
     return;
 }
 
-
-
 void do_echo( CHAR_DATA *ch, char *argument )
 {
     DESCRIPTOR_DATA *d;
-    
+
     if ( argument[0] == '\0' )
     {
 	send_to_char( "Global echo what?\n\r", ch );
 	return;
     }
-    
+
     for ( d = descriptor_list; d; d = d->next )
     {
 	if ( d->connected == CON_PLAYING )
 	{
-	    if (get_trust(d->character) >= get_trust(ch))
-		send_to_char( "global> ",d->character);
+	    if ( get_trust( d->character ) >= get_trust( ch ) )
+		send_to_char( "global> ", d->character );
 	    send_to_char( argument, d->character );
-	    send_to_char( "\n\r",   d->character );
+	    send_to_char( "\n\r", d->character );
 	}
     }
 
     return;
 }
 
-
-
 void do_recho( CHAR_DATA *ch, char *argument )
 {
     DESCRIPTOR_DATA *d;
-    
+
     if ( argument[0] == '\0' )
     {
 	send_to_char( "Local echo what?\n\r", ch );
@@ -682,38 +667,38 @@ void do_recho( CHAR_DATA *ch, char *argument )
     for ( d = descriptor_list; d; d = d->next )
     {
 	if ( d->connected == CON_PLAYING
-	&&   d->character->in_room == ch->in_room )
+	     && d->character->in_room == ch->in_room )
 	{
-            if (get_trust(d->character) >= get_trust(ch))
-                send_to_char( "local> ",d->character);
+	    if ( get_trust( d->character ) >= get_trust( ch ) )
+		send_to_char( "local> ", d->character );
 	    send_to_char( argument, d->character );
-	    send_to_char( "\n\r",   d->character );
+	    send_to_char( "\n\r", d->character );
 	}
     }
 
     return;
 }
 
-void do_zecho(CHAR_DATA *ch, char *argument)
+void do_zecho( CHAR_DATA *ch, char *argument )
 {
     DESCRIPTOR_DATA *d;
 
-    if (argument[0] == '\0')
+    if ( argument[0] == '\0' )
     {
-	send_to_char("Zone echo what?\n\r",ch);
+	send_to_char( "Zone echo what?\n\r", ch );
 	return;
     }
 
-    for (d = descriptor_list; d; d = d->next)
+    for ( d = descriptor_list; d; d = d->next )
     {
-	if (d->connected == CON_PLAYING
-	&&  d->character->in_room != NULL && ch->in_room != NULL
-	&&  d->character->in_room->area == ch->in_room->area)
+	if ( d->connected == CON_PLAYING && d->character->in_room != NULL
+	     && ch->in_room != NULL
+	     && d->character->in_room->area == ch->in_room->area )
 	{
-	    if (get_trust(d->character) >= get_trust(ch))
-		send_to_char("zone> ",d->character);
-	    send_to_char(argument,d->character);
-	    send_to_char("\n\r",d->character);
+	    if ( get_trust( d->character ) >= get_trust( ch ) )
+		send_to_char( "zone> ", d->character );
+	    send_to_char( argument, d->character );
+	    send_to_char( "\n\r", d->character );
 	}
     }
 }
@@ -723,37 +708,37 @@ void do_pecho( CHAR_DATA *ch, char *argument )
     char arg[MAX_INPUT_LENGTH];
     CHAR_DATA *victim;
 
-    argument = one_argument(argument, arg);
- 
+    argument = one_argument( argument, arg );
+
     if ( argument[0] == '\0' || arg[0] == '\0' )
     {
-	send_to_char("Personal echo what?\n\r", ch); 
+	send_to_char( "Personal echo what?\n\r", ch );
 	return;
     }
-   
-    if  ( (victim = get_char_world(ch, arg) ) == NULL )
+
+    if ( ( victim = get_char_world( ch, arg ) ) == NULL )
     {
-	send_to_char("Target not found.\n\r",ch);
+	send_to_char( "Target not found.\n\r", ch );
 	return;
     }
 
-    if (get_trust(victim) >= get_trust(ch) && get_trust(ch) != MAX_LEVEL)
-        send_to_char( "personal> ",victim);
+    if ( get_trust( victim ) >= get_trust( ch )
+	 && get_trust( ch ) != MAX_LEVEL )
+	send_to_char( "personal> ", victim );
 
-    send_to_char(argument,victim);
-    send_to_char("\n\r",victim);
-    send_to_char( "personal> ",ch);
-    send_to_char(argument,ch);
-    send_to_char("\n\r",ch);
+    send_to_char( argument, victim );
+    send_to_char( "\n\r", victim );
+    send_to_char( "personal> ", ch );
+    send_to_char( argument, ch );
+    send_to_char( "\n\r", ch );
 }
-
 
 ROOM_INDEX_DATA *find_location( CHAR_DATA *ch, char *arg )
 {
     CHAR_DATA *victim;
     OBJ_DATA *obj;
 
-    if ( is_number(arg) )
+    if ( is_number( arg ) )
 	return get_room_index( atoi( arg ) );
 
     if ( ( victim = get_char_world( ch, arg ) ) != NULL )
@@ -764,8 +749,6 @@ ROOM_INDEX_DATA *find_location( CHAR_DATA *ch, char *arg )
 
     return NULL;
 }
-
-
 
 void do_transfer( CHAR_DATA *ch, char *argument )
 {
@@ -788,14 +771,13 @@ void do_transfer( CHAR_DATA *ch, char *argument )
     {
 	for ( d = descriptor_list; d != NULL; d = d->next )
 	{
-	    if ( d->connected == CON_PLAYING
-	    &&   d->character != ch
-	    &&   d->character->in_room != NULL
-	    &&   can_see( ch, d->character ) )
+	    if ( d->connected == CON_PLAYING && d->character != ch
+		 && d->character->in_room != NULL
+		 && can_see( ch, d->character ) )
 	    {
 		char buf[MAX_STRING_LENGTH];
 		sprintf( buf, "%s %s", d->character->name, arg2 );
-		do_function(ch, &do_transfer, buf );
+		do_function( ch, &do_transfer, buf );
 	    }
 	}
 	return;
@@ -816,8 +798,8 @@ void do_transfer( CHAR_DATA *ch, char *argument )
 	    return;
 	}
 
-	if ( !is_room_owner(ch,location) && room_is_private( location ) 
-	&&  get_trust(ch) < MAX_LEVEL)
+	if ( !is_room_owner( ch, location ) && room_is_private( location )
+	     && get_trust( ch ) < MAX_LEVEL )
 	{
 	    send_to_char( "That room is private right now.\n\r", ch );
 	    return;
@@ -844,11 +826,9 @@ void do_transfer( CHAR_DATA *ch, char *argument )
     act( "$n arrives from a puff of smoke.", victim, NULL, NULL, TO_ROOM );
     if ( ch != victim )
 	act( "$n has transferred you.", ch, NULL, victim, TO_VICT );
-    do_function(victim, &do_look, "auto" );
+    do_function( victim, &do_look, "auto" );
     send_to_char( "Ok.\n\r", ch );
 }
-
-
 
 void do_at( CHAR_DATA *ch, char *argument )
 {
@@ -857,7 +837,7 @@ void do_at( CHAR_DATA *ch, char *argument )
     ROOM_INDEX_DATA *original;
     OBJ_DATA *on;
     CHAR_DATA *wch;
-    
+
     argument = one_argument( argument, arg );
 
     if ( arg[0] == '\0' || argument[0] == '\0' )
@@ -872,8 +852,8 @@ void do_at( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if (!is_room_owner(ch,location) && room_is_private( location ) 
-    &&  get_trust(ch) < MAX_LEVEL)
+    if ( !is_room_owner( ch, location ) && room_is_private( location )
+	 && get_trust( ch ) < MAX_LEVEL )
     {
 	send_to_char( "That room is private right now.\n\r", ch );
 	return;
@@ -903,8 +883,6 @@ void do_at( CHAR_DATA *ch, char *argument )
     return;
 }
 
-
-
 void do_goto( CHAR_DATA *ch, char *argument )
 {
     ROOM_INDEX_DATA *location;
@@ -925,10 +903,10 @@ void do_goto( CHAR_DATA *ch, char *argument )
 
     count = 0;
     for ( rch = location->people; rch != NULL; rch = rch->next_in_room )
-        count++;
+	count++;
 
-    if (!is_room_owner(ch,location) && room_is_private(location) 
-    &&  (count > 1 || get_trust(ch) < MAX_LEVEL))
+    if ( !is_room_owner( ch, location ) && room_is_private( location )
+	 && ( count > 1 || get_trust( ch ) < MAX_LEVEL ) )
     {
 	send_to_char( "That room is private right now.\n\r", ch );
 	return;
@@ -937,33 +915,32 @@ void do_goto( CHAR_DATA *ch, char *argument )
     if ( ch->fighting != NULL )
 	stop_fighting( ch, true );
 
-    for (rch = ch->in_room->people; rch != NULL; rch = rch->next_in_room)
+    for ( rch = ch->in_room->people; rch != NULL; rch = rch->next_in_room )
     {
-	if (get_trust(rch) >= ch->invis_level)
+	if ( get_trust( rch ) >= ch->invis_level )
 	{
-	    if (ch->pcdata != NULL && ch->pcdata->bamfout[0] != '\0')
-		act("$t",ch,ch->pcdata->bamfout,rch,TO_VICT);
+	    if ( ch->pcdata != NULL && ch->pcdata->bamfout[0] != '\0' )
+		act( "$t", ch, ch->pcdata->bamfout, rch, TO_VICT );
 	    else
-		act("$n leaves in a swirling mist.",ch,NULL,rch,TO_VICT);
+		act( "$n leaves in a swirling mist.", ch, NULL, rch, TO_VICT );
 	}
     }
 
     char_from_room( ch );
     char_to_room( ch, location );
 
-
-    for (rch = ch->in_room->people; rch != NULL; rch = rch->next_in_room)
+    for ( rch = ch->in_room->people; rch != NULL; rch = rch->next_in_room )
     {
-        if (get_trust(rch) >= ch->invis_level)
-        {
-            if (ch->pcdata != NULL && ch->pcdata->bamfin[0] != '\0')
-                act("$t",ch,ch->pcdata->bamfin,rch,TO_VICT);
-            else
-                act("$n appears in a swirling mist.",ch,NULL,rch,TO_VICT);
-        }
+	if ( get_trust( rch ) >= ch->invis_level )
+	{
+	    if ( ch->pcdata != NULL && ch->pcdata->bamfin[0] != '\0' )
+		act( "$t", ch, ch->pcdata->bamfin, rch, TO_VICT );
+	    else
+		act( "$n appears in a swirling mist.", ch, NULL, rch, TO_VICT );
+	}
     }
 
-    do_function(ch, &do_look, "auto" );
+    do_function( ch, &do_look, "auto" );
     return;
 }
 
@@ -971,121 +948,120 @@ void do_violate( CHAR_DATA *ch, char *argument )
 {
     ROOM_INDEX_DATA *location;
     CHAR_DATA *rch;
- 
+
     if ( argument[0] == '\0' )
     {
-        send_to_char( "Goto where?\n\r", ch );
-        return;
-    }
- 
-    if ( ( location = find_location( ch, argument ) ) == NULL )
-    {
-        send_to_char( "No such location.\n\r", ch );
-        return;
+	send_to_char( "Goto where?\n\r", ch );
+	return;
     }
 
-    if (!room_is_private( location ))
+    if ( ( location = find_location( ch, argument ) ) == NULL )
     {
-        send_to_char( "That room isn't private, use goto.\n\r", ch );
-        return;
+	send_to_char( "No such location.\n\r", ch );
+	return;
     }
- 
+
+    if ( !room_is_private( location ) )
+    {
+	send_to_char( "That room isn't private, use goto.\n\r", ch );
+	return;
+    }
+
     if ( ch->fighting != NULL )
-        stop_fighting( ch, true );
- 
-    for (rch = ch->in_room->people; rch != NULL; rch = rch->next_in_room)
+	stop_fighting( ch, true );
+
+    for ( rch = ch->in_room->people; rch != NULL; rch = rch->next_in_room )
     {
-        if (get_trust(rch) >= ch->invis_level)
-        {
-            if (ch->pcdata != NULL && ch->pcdata->bamfout[0] != '\0')
-                act("$t",ch,ch->pcdata->bamfout,rch,TO_VICT);
-            else
-                act("$n leaves in a swirling mist.",ch,NULL,rch,TO_VICT);
-        }
+	if ( get_trust( rch ) >= ch->invis_level )
+	{
+	    if ( ch->pcdata != NULL && ch->pcdata->bamfout[0] != '\0' )
+		act( "$t", ch, ch->pcdata->bamfout, rch, TO_VICT );
+	    else
+		act( "$n leaves in a swirling mist.", ch, NULL, rch, TO_VICT );
+	}
     }
- 
+
     char_from_room( ch );
     char_to_room( ch, location );
- 
- 
-    for (rch = ch->in_room->people; rch != NULL; rch = rch->next_in_room)
+
+    for ( rch = ch->in_room->people; rch != NULL; rch = rch->next_in_room )
     {
-        if (get_trust(rch) >= ch->invis_level)
-        {
-            if (ch->pcdata != NULL && ch->pcdata->bamfin[0] != '\0')
-                act("$t",ch,ch->pcdata->bamfin,rch,TO_VICT);
-            else
-                act("$n appears in a swirling mist.",ch,NULL,rch,TO_VICT);
-        }
+	if ( get_trust( rch ) >= ch->invis_level )
+	{
+	    if ( ch->pcdata != NULL && ch->pcdata->bamfin[0] != '\0' )
+		act( "$t", ch, ch->pcdata->bamfin, rch, TO_VICT );
+	    else
+		act( "$n appears in a swirling mist.", ch, NULL, rch, TO_VICT );
+	}
     }
- 
-    do_function(ch, &do_look, "auto" );
+
+    do_function( ch, &do_look, "auto" );
     return;
 }
 
 /* RT to replace the 3 stat commands */
 
-void do_stat ( CHAR_DATA *ch, char *argument )
+void do_stat( CHAR_DATA *ch, char *argument )
 {
-   char arg[MAX_INPUT_LENGTH];
-   char *string;
-   OBJ_DATA *obj;
-   ROOM_INDEX_DATA *location;
-   CHAR_DATA *victim;
+    char arg[MAX_INPUT_LENGTH];
+    char *string;
+    OBJ_DATA *obj;
+    ROOM_INDEX_DATA *location;
+    CHAR_DATA *victim;
 
-   string = one_argument(argument, arg);
-   if ( arg[0] == '\0')
-   {
-	send_to_char("Syntax:\n\r",ch);
-	send_to_char("  stat <name>\n\r",ch);
-	send_to_char("  stat obj <name>\n\r",ch);
-	send_to_char("  stat mob <name>\n\r",ch);
- 	send_to_char("  stat room <number>\n\r",ch);
+    string = one_argument( argument, arg );
+    if ( arg[0] == '\0' )
+    {
+	send_to_char( "Syntax:\n\r", ch );
+	send_to_char( "  stat <name>\n\r", ch );
+	send_to_char( "  stat obj <name>\n\r", ch );
+	send_to_char( "  stat mob <name>\n\r", ch );
+	send_to_char( "  stat room <number>\n\r", ch );
 	return;
-   }
+    }
 
-   if (!str_cmp(arg,"room"))
-   {
-	do_function(ch, &do_rstat, string);
+    if ( !str_cmp( arg, "room" ) )
+    {
+	do_function( ch, &do_rstat, string );
 	return;
-   }
-  
-   if (!str_cmp(arg,"obj"))
-   {
-	do_function(ch, &do_ostat, string);
+    }
+
+    if ( !str_cmp( arg, "obj" ) )
+    {
+	do_function( ch, &do_ostat, string );
 	return;
-   }
+    }
 
-   if(!str_cmp(arg,"char")  || !str_cmp(arg,"mob"))
-   {
-	do_function(ch, &do_mstat, string);
+    if ( !str_cmp( arg, "char" ) || !str_cmp( arg, "mob" ) )
+    {
+	do_function( ch, &do_mstat, string );
 	return;
-   }
-   
-   /* do it the old way */
+    }
 
-   obj = get_obj_world(ch,argument);
-   if (obj != NULL)
-   {
-     do_function(ch, &do_ostat, argument);
-     return;
-   }
+    /* do it the old way */
 
-  victim = get_char_world(ch,argument);
-  if (victim != NULL)
-  {
-    do_function(ch, &do_mstat, argument);
-    return;
-  }
+    obj = get_obj_world( ch, argument );
+    if ( obj != NULL )
+    {
+	do_function( ch, &do_ostat, argument );
+	return;
+    }
 
-  location = find_location(ch,argument);
-  if (location != NULL)
-  {
-    do_function(ch, &do_rstat, argument);
-    return;
-  }
+    victim = get_char_world( ch, argument );
+    if ( victim != NULL )
+    {
+	do_function( ch, &do_mstat, argument );
+	return;
+    }
 
-  send_to_char("Nothing by that name found anywhere.\n\r",ch);
+    location = find_location( ch, argument );
+    if ( location != NULL )
+    {
+	do_function( ch, &do_rstat, argument );
+	return;
+    }
+
+    send_to_char( "Nothing by that name found anywhere.\n\r", ch );
 }
 
 void do_rstat( CHAR_DATA *ch, char *argument )
@@ -1105,31 +1081,24 @@ void do_rstat( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if (!is_room_owner(ch,location) && ch->in_room != location 
-    &&  room_is_private( location ) && !IS_TRUSTED(ch,IMPLEMENTOR))
+    if ( !is_room_owner( ch, location ) && ch->in_room != location
+	 && room_is_private( location ) && !IS_TRUSTED( ch, IMPLEMENTOR ) )
     {
 	send_to_char( "That room is private right now.\n\r", ch );
 	return;
     }
 
-    sprintf( buf, "Name: '%s'\n\rArea: '%s'\n\r",
-	location->name,
-	location->area->name );
+    sprintf( buf, "Name: '%s'\n\rArea: '%s'\n\r", location->name,
+	     location->area->name );
     send_to_char( buf, ch );
 
-    sprintf( buf,
-	"Vnum: %d  Sector: %d  Light: %d  Healing: %d  Mana: %d\n\r",
-	location->vnum,
-	location->sector_type,
-	location->light,
-	location->heal_rate,
-	location->mana_rate );
+    sprintf( buf, "Vnum: %d  Sector: %d  Light: %d  Healing: %d  Mana: %d\n\r",
+	     location->vnum, location->sector_type, location->light,
+	     location->heal_rate, location->mana_rate );
     send_to_char( buf, ch );
 
-    sprintf( buf,
-	"Room flags: %d.\n\rDescription:\n\r%s",
-	location->room_flags,
-	location->description );
+    sprintf( buf, "Room flags: %d.\n\rDescription:\n\r%s", location->room_flags,
+	     location->description );
     send_to_char( buf, ch );
 
     if ( location->extra_descr != NULL )
@@ -1149,8 +1118,8 @@ void do_rstat( CHAR_DATA *ch, char *argument )
     send_to_char( "Characters:", ch );
     for ( rch = location->people; rch; rch = rch->next_in_room )
     {
-	if (can_see(ch,rch))
-        {
+	if ( can_see( ch, rch ) )
+	{
 	    send_to_char( " ", ch );
 	    one_argument( rch->name, buf );
 	    send_to_char( buf, ch );
@@ -1172,24 +1141,21 @@ void do_rstat( CHAR_DATA *ch, char *argument )
 
 	if ( ( pexit = location->exit[door] ) != NULL )
 	{
-	    sprintf( buf,
+	    sprintf(
+		buf,
 		"Door: %d.  To: %d.  Key: %d.  Exit flags: %d.\n\rKeyword: '%s'.  Description: %s",
 
 		door,
-		(pexit->u1.to_room == NULL ? -1 : pexit->u1.to_room->vnum),
-	    	pexit->key,
-	    	pexit->exit_info,
-	    	pexit->keyword,
-	    	pexit->description[0] != '\0'
-		    ? pexit->description : "(none).\n\r" );
+		( pexit->u1.to_room == NULL ? -1 : pexit->u1.to_room->vnum ),
+		pexit->key, pexit->exit_info, pexit->keyword,
+		pexit->description[0] != '\0' ? pexit->description
+					      : "(none).\n\r" );
 	    send_to_char( buf, ch );
 	}
     }
 
     return;
 }
-
-
 
 void do_ostat( CHAR_DATA *ch, char *argument )
 {
@@ -1212,185 +1178,161 @@ void do_ostat( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    sprintf( buf, "Name(s): %s\n\r",
-	obj->name );
+    sprintf( buf, "Name(s): %s\n\r", obj->name );
     send_to_char( buf, ch );
 
-    sprintf( buf, "Vnum: %d  Type: %s  Resets: %d\n\r",
-	obj->pIndexData->vnum,
-	item_name(obj->item_type), obj->pIndexData->reset_num );
+    sprintf( buf, "Vnum: %d  Type: %s  Resets: %d\n\r", obj->pIndexData->vnum,
+	     item_name( obj->item_type ), obj->pIndexData->reset_num );
     send_to_char( buf, ch );
 
     sprintf( buf, "Short description: %s\n\rLong description: %s\n\r",
-	obj->short_descr, obj->description );
+	     obj->short_descr, obj->description );
     send_to_char( buf, ch );
 
     sprintf( buf, "Wear bits: %s\n\rExtra bits: %s\n\r",
-	wear_bit_name(obj->wear_flags), extra_bit_name( obj->extra_flags ) );
+	     wear_bit_name( obj->wear_flags ),
+	     extra_bit_name( obj->extra_flags ) );
     send_to_char( buf, ch );
 
-    sprintf( buf, "Number: %d/%d  Weight: %d/%d/%d (10th pounds)\n\r",
-	1,           get_obj_number( obj ),
-	obj->weight, get_obj_weight( obj ),get_true_weight(obj) );
+    sprintf( buf, "Number: %d/%d  Weight: %d/%d/%d (10th pounds)\n\r", 1,
+	     get_obj_number( obj ), obj->weight, get_obj_weight( obj ),
+	     get_true_weight( obj ) );
     send_to_char( buf, ch );
 
     sprintf( buf, "Level: %d  Cost: %d  Condition: %d  Timer: %d\n\r",
-	obj->level, obj->cost, obj->condition, obj->timer );
+	     obj->level, obj->cost, obj->condition, obj->timer );
     send_to_char( buf, ch );
 
     sprintf( buf,
-	"In room: %d  In object: %s  Carried by: %s  Wear_loc: %d\n\r",
-	obj->in_room    == NULL    ?        0 : obj->in_room->vnum,
-	obj->in_obj     == NULL    ? "(none)" : obj->in_obj->short_descr,
-	obj->carried_by == NULL    ? "(none)" : 
-	    can_see(ch,obj->carried_by) ? obj->carried_by->name
-				 	: "someone",
-	obj->wear_loc );
+	     "In room: %d  In object: %s  Carried by: %s  Wear_loc: %d\n\r",
+	     obj->in_room == NULL ? 0 : obj->in_room->vnum,
+	     obj->in_obj == NULL ? "(none)" : obj->in_obj->short_descr,
+	     obj->carried_by == NULL	      ? "(none)"
+	     : can_see( ch, obj->carried_by ) ? obj->carried_by->name
+					      : "someone",
+	     obj->wear_loc );
     send_to_char( buf, ch );
-    
-    sprintf( buf, "Values: %d %d %d %d %d\n\r",
-	obj->value[0], obj->value[1], obj->value[2], obj->value[3],
-	obj->value[4] );
+
+    sprintf( buf, "Values: %d %d %d %d %d\n\r", obj->value[0], obj->value[1],
+	     obj->value[2], obj->value[3], obj->value[4] );
     send_to_char( buf, ch );
-    
+
     /* now give out vital statistics as per identify */
-    
+
     switch ( obj->item_type )
     {
-    	case ITEM_SCROLL: 
-    	case ITEM_POTION:
-    	case ITEM_PILL:
-	    sprintf( buf, "Level %d spells of:", obj->value[0] );
-	    send_to_char( buf, ch );
+    case ITEM_SCROLL:
+    case ITEM_POTION:
+    case ITEM_PILL:
+	sprintf( buf, "Level %d spells of:", obj->value[0] );
+	send_to_char( buf, ch );
 
-	    if ( obj->value[1] >= 0 && obj->value[1] < MAX_SKILL )
-	    {
-	    	send_to_char( " '", ch );
-	    	send_to_char( skill_table[obj->value[1]].name, ch );
-	    	send_to_char( "'", ch );
-	    }
+	if ( obj->value[1] >= 0 && obj->value[1] < MAX_SKILL )
+	{
+	    send_to_char( " '", ch );
+	    send_to_char( skill_table[obj->value[1]].name, ch );
+	    send_to_char( "'", ch );
+	}
 
-	    if ( obj->value[2] >= 0 && obj->value[2] < MAX_SKILL )
-	    {
-	    	send_to_char( " '", ch );
-	    	send_to_char( skill_table[obj->value[2]].name, ch );
-	    	send_to_char( "'", ch );
-	    }
+	if ( obj->value[2] >= 0 && obj->value[2] < MAX_SKILL )
+	{
+	    send_to_char( " '", ch );
+	    send_to_char( skill_table[obj->value[2]].name, ch );
+	    send_to_char( "'", ch );
+	}
 
-	    if ( obj->value[3] >= 0 && obj->value[3] < MAX_SKILL )
-	    {
-	    	send_to_char( " '", ch );
-	    	send_to_char( skill_table[obj->value[3]].name, ch );
-	    	send_to_char( "'", ch );
-	    }
+	if ( obj->value[3] >= 0 && obj->value[3] < MAX_SKILL )
+	{
+	    send_to_char( " '", ch );
+	    send_to_char( skill_table[obj->value[3]].name, ch );
+	    send_to_char( "'", ch );
+	}
 
-	    if (obj->value[4] >= 0 && obj->value[4] < MAX_SKILL)
-	    {
-		send_to_char(" '",ch);
-		send_to_char(skill_table[obj->value[4]].name,ch);
-		send_to_char("'",ch);
-	    }
+	if ( obj->value[4] >= 0 && obj->value[4] < MAX_SKILL )
+	{
+	    send_to_char( " '", ch );
+	    send_to_char( skill_table[obj->value[4]].name, ch );
+	    send_to_char( "'", ch );
+	}
 
-	    send_to_char( ".\n\r", ch );
+	send_to_char( ".\n\r", ch );
 	break;
 
-    	case ITEM_WAND: 
-    	case ITEM_STAFF: 
-	    sprintf( buf, "Has %d(%d) charges of level %d",
-	    	obj->value[1], obj->value[2], obj->value[0] );
-	    send_to_char( buf, ch );
-      
-	    if ( obj->value[3] >= 0 && obj->value[3] < MAX_SKILL )
-	    {
-	    	send_to_char( " '", ch );
-	    	send_to_char( skill_table[obj->value[3]].name, ch );
-	    	send_to_char( "'", ch );
-	    }
+    case ITEM_WAND:
+    case ITEM_STAFF:
+	sprintf( buf, "Has %d(%d) charges of level %d", obj->value[1],
+		 obj->value[2], obj->value[0] );
+	send_to_char( buf, ch );
 
-	    send_to_char( ".\n\r", ch );
+	if ( obj->value[3] >= 0 && obj->value[3] < MAX_SKILL )
+	{
+	    send_to_char( " '", ch );
+	    send_to_char( skill_table[obj->value[3]].name, ch );
+	    send_to_char( "'", ch );
+	}
+
+	send_to_char( ".\n\r", ch );
 	break;
 
-	case ITEM_DRINK_CON:
-	    sprintf(buf,"It holds %s-colored %s.\n\r",
-		liq_table[obj->value[2]].liq_color,
-		liq_table[obj->value[2]].liq_name);
-	    send_to_char(buf,ch);
-	    break;
-		
-      
-    	case ITEM_WEAPON:
- 	    send_to_char("Weapon type is ",ch);
-	    switch (obj->value[0])
-	    {
-	    	case(WEAPON_EXOTIC): 
-		    send_to_char("exotic\n\r",ch);
-		    break;
-	    	case(WEAPON_SWORD): 
-		    send_to_char("sword\n\r",ch);
-		    break;	
-	    	case(WEAPON_DAGGER): 
-		    send_to_char("dagger\n\r",ch);
-		    break;
-	    	case(WEAPON_SPEAR):
-		    send_to_char("spear/staff\n\r",ch);
-		    break;
-	    	case(WEAPON_MACE): 
-		    send_to_char("mace/club\n\r",ch);	
-		    break;
-	   	case(WEAPON_AXE): 
-		    send_to_char("axe\n\r",ch);	
-		    break;
-	    	case(WEAPON_FLAIL): 
-		    send_to_char("flail\n\r",ch);
-		    break;
-	    	case(WEAPON_WHIP): 
-		    send_to_char("whip\n\r",ch);
-		    break;
-	    	case(WEAPON_POLEARM): 
-		    send_to_char("polearm\n\r",ch);
-		    break;
-	    	default: 
-		    send_to_char("unknown\n\r",ch);
-		    break;
- 	    }
-	    sprintf(buf,"Damage is %dd%d (average %d)\n\r",
-		obj->value[1],obj->value[2],
-		(1 + obj->value[2]) * obj->value[1] / 2);
-	    send_to_char( buf, ch );
-
-	    sprintf(buf,"Damage noun is %s.\n\r",
-		(obj->value[3] > 0 && obj->value[3] < MAX_DAMAGE_MESSAGE) ?
-		    attack_table[obj->value[3]].noun : "undefined");
-	    send_to_char(buf,ch);
-	    
-	    if (obj->value[4])  /* weapon flags */
-	    {
-	        sprintf(buf,"Weapons flags: %s\n\r",
-		    weapon_bit_name(obj->value[4]));
-	        send_to_char(buf,ch);
-            }
+    case ITEM_DRINK_CON:
+	sprintf( buf, "It holds %s-colored %s.\n\r",
+		 liq_table[obj->value[2]].liq_color,
+		 liq_table[obj->value[2]].liq_name );
+	send_to_char( buf, ch );
 	break;
 
-    	case ITEM_ARMOR:
-	    sprintf( buf, 
+    case ITEM_WEAPON:
+	send_to_char( "Weapon type is ", ch );
+	switch ( obj->value[0] )
+	{
+	case ( WEAPON_EXOTIC ):	 send_to_char( "exotic\n\r", ch ); break;
+	case ( WEAPON_SWORD ):	 send_to_char( "sword\n\r", ch ); break;
+	case ( WEAPON_DAGGER ):	 send_to_char( "dagger\n\r", ch ); break;
+	case ( WEAPON_SPEAR ):	 send_to_char( "spear/staff\n\r", ch ); break;
+	case ( WEAPON_MACE ):	 send_to_char( "mace/club\n\r", ch ); break;
+	case ( WEAPON_AXE ):	 send_to_char( "axe\n\r", ch ); break;
+	case ( WEAPON_FLAIL ):	 send_to_char( "flail\n\r", ch ); break;
+	case ( WEAPON_WHIP ):	 send_to_char( "whip\n\r", ch ); break;
+	case ( WEAPON_POLEARM ): send_to_char( "polearm\n\r", ch ); break;
+	default:		 send_to_char( "unknown\n\r", ch ); break;
+	}
+	sprintf( buf, "Damage is %dd%d (average %d)\n\r", obj->value[1],
+		 obj->value[2], ( 1 + obj->value[2] ) * obj->value[1] / 2 );
+	send_to_char( buf, ch );
+
+	sprintf( buf, "Damage noun is %s.\n\r",
+		 ( obj->value[3] > 0 && obj->value[3] < MAX_DAMAGE_MESSAGE )
+		     ? attack_table[obj->value[3]].noun
+		     : "undefined" );
+	send_to_char( buf, ch );
+
+	if ( obj->value[4] ) /* weapon flags */
+	{
+	    sprintf( buf, "Weapons flags: %s\n\r",
+		     weapon_bit_name( obj->value[4] ) );
+	    send_to_char( buf, ch );
+	}
+	break;
+
+    case ITEM_ARMOR:
+	sprintf(
+	    buf,
 	    "Armor class is %d pierce, %d bash, %d slash, and %d vs. magic\n\r",
-	        obj->value[0], obj->value[1], obj->value[2], obj->value[3] );
-	    send_to_char( buf, ch );
+	    obj->value[0], obj->value[1], obj->value[2], obj->value[3] );
+	send_to_char( buf, ch );
 	break;
 
-        case ITEM_CONTAINER:
-            sprintf(buf,"Capacity: %d#  Maximum weight: %d#  flags: %s\n\r",
-                obj->value[0], obj->value[3], cont_bit_name(obj->value[1]));
-            send_to_char(buf,ch);
-            if (obj->value[4] != 100)
-            {
-                sprintf(buf,"Weight multiplier: %d%%\n\r",
-		    obj->value[4]);
-                send_to_char(buf,ch);
-            }
-        break;
+    case ITEM_CONTAINER:
+	sprintf( buf, "Capacity: %d#  Maximum weight: %d#  flags: %s\n\r",
+		 obj->value[0], obj->value[3], cont_bit_name( obj->value[1] ) );
+	send_to_char( buf, ch );
+	if ( obj->value[4] != 100 )
+	{
+	    sprintf( buf, "Weight multiplier: %d%%\n\r", obj->value[4] );
+	    send_to_char( buf, ch );
+	}
+	break;
     }
-
 
     if ( obj->extra_descr != NULL || obj->pIndexData->extra_descr != NULL )
     {
@@ -1402,7 +1344,7 @@ void do_ostat( CHAR_DATA *ch, char *argument )
 	{
 	    send_to_char( ed->keyword, ch );
 	    if ( ed->next != NULL )
-	    	send_to_char( " ", ch );
+		send_to_char( " ", ch );
 	}
 
 	for ( ed = obj->pIndexData->extra_descr; ed != NULL; ed = ed->next )
@@ -1418,93 +1360,92 @@ void do_ostat( CHAR_DATA *ch, char *argument )
     for ( paf = obj->affected; paf != NULL; paf = paf->next )
     {
 	sprintf( buf, "Affects %s by %d, level %d",
-	    affect_loc_name( paf->location ), paf->modifier,paf->level );
-	send_to_char(buf,ch);
-	if ( paf->duration > -1)
-	    sprintf(buf,", %d hours.\n\r",paf->duration);
-	else
-	    sprintf(buf,".\n\r");
+		 affect_loc_name( paf->location ), paf->modifier, paf->level );
 	send_to_char( buf, ch );
-	if (paf->bitvector)
+	if ( paf->duration > -1 )
+	    sprintf( buf, ", %d hours.\n\r", paf->duration );
+	else
+	    sprintf( buf, ".\n\r" );
+	send_to_char( buf, ch );
+	if ( paf->bitvector )
 	{
-	    switch(paf->where)
+	    switch ( paf->where )
 	    {
-		case TO_AFFECTS:
-		    sprintf(buf,"Adds %s affect.\n",
-			affect_bit_name(paf->bitvector));
-		    break;
-                case TO_WEAPON:
-                    sprintf(buf,"Adds %s weapon flags.\n",
-                        weapon_bit_name(paf->bitvector));
-		    break;
-		case TO_OBJECT:
-		    sprintf(buf,"Adds %s object flag.\n",
-			extra_bit_name(paf->bitvector));
-		    break;
-		case TO_IMMUNE:
-		    sprintf(buf,"Adds immunity to %s.\n",
-			imm_bit_name(paf->bitvector));
-		    break;
-		case TO_RESIST:
-		    sprintf(buf,"Adds resistance to %s.\n\r",
-			imm_bit_name(paf->bitvector));
-		    break;
-		case TO_VULN:
-		    sprintf(buf,"Adds vulnerability to %s.\n\r",
-			imm_bit_name(paf->bitvector));
-		    break;
-		default:
-		    sprintf(buf,"Unknown bit %d: %d\n\r",
-			paf->where,paf->bitvector);
-		    break;
+	    case TO_AFFECTS:
+		sprintf( buf, "Adds %s affect.\n",
+			 affect_bit_name( paf->bitvector ) );
+		break;
+	    case TO_WEAPON:
+		sprintf( buf, "Adds %s weapon flags.\n",
+			 weapon_bit_name( paf->bitvector ) );
+		break;
+	    case TO_OBJECT:
+		sprintf( buf, "Adds %s object flag.\n",
+			 extra_bit_name( paf->bitvector ) );
+		break;
+	    case TO_IMMUNE:
+		sprintf( buf, "Adds immunity to %s.\n",
+			 imm_bit_name( paf->bitvector ) );
+		break;
+	    case TO_RESIST:
+		sprintf( buf, "Adds resistance to %s.\n\r",
+			 imm_bit_name( paf->bitvector ) );
+		break;
+	    case TO_VULN:
+		sprintf( buf, "Adds vulnerability to %s.\n\r",
+			 imm_bit_name( paf->bitvector ) );
+		break;
+	    default:
+		sprintf( buf, "Unknown bit %d: %d\n\r", paf->where,
+			 paf->bitvector );
+		break;
 	    }
-	    send_to_char(buf,ch);
+	    send_to_char( buf, ch );
 	}
     }
 
-    if (!obj->enchanted)
-    for ( paf = obj->pIndexData->affected; paf != NULL; paf = paf->next )
-    {
-	sprintf( buf, "Affects %s by %d, level %d.\n\r",
-	    affect_loc_name( paf->location ), paf->modifier,paf->level );
-	send_to_char( buf, ch );
-        if (paf->bitvector)
-        {
-            switch(paf->where)
-            {
-                case TO_AFFECTS:
-                    sprintf(buf,"Adds %s affect.\n",
-                        affect_bit_name(paf->bitvector));
-                    break;
-                case TO_OBJECT:
-                    sprintf(buf,"Adds %s object flag.\n",
-                        extra_bit_name(paf->bitvector));
-                    break;
-                case TO_IMMUNE:
-                    sprintf(buf,"Adds immunity to %s.\n",
-                        imm_bit_name(paf->bitvector));
-                    break;
-                case TO_RESIST:
-                    sprintf(buf,"Adds resistance to %s.\n\r",
-                        imm_bit_name(paf->bitvector));
-                    break;
-                case TO_VULN:
-                    sprintf(buf,"Adds vulnerability to %s.\n\r",
-                        imm_bit_name(paf->bitvector));
-                    break;
-                default:
-                    sprintf(buf,"Unknown bit %d: %d\n\r",
-                        paf->where,paf->bitvector);
-                    break;
-            }
-            send_to_char(buf,ch);
-        }
-    }
+    if ( !obj->enchanted )
+	for ( paf = obj->pIndexData->affected; paf != NULL; paf = paf->next )
+	{
+	    sprintf( buf, "Affects %s by %d, level %d.\n\r",
+		     affect_loc_name( paf->location ), paf->modifier,
+		     paf->level );
+	    send_to_char( buf, ch );
+	    if ( paf->bitvector )
+	    {
+		switch ( paf->where )
+		{
+		case TO_AFFECTS:
+		    sprintf( buf, "Adds %s affect.\n",
+			     affect_bit_name( paf->bitvector ) );
+		    break;
+		case TO_OBJECT:
+		    sprintf( buf, "Adds %s object flag.\n",
+			     extra_bit_name( paf->bitvector ) );
+		    break;
+		case TO_IMMUNE:
+		    sprintf( buf, "Adds immunity to %s.\n",
+			     imm_bit_name( paf->bitvector ) );
+		    break;
+		case TO_RESIST:
+		    sprintf( buf, "Adds resistance to %s.\n\r",
+			     imm_bit_name( paf->bitvector ) );
+		    break;
+		case TO_VULN:
+		    sprintf( buf, "Adds vulnerability to %s.\n\r",
+			     imm_bit_name( paf->bitvector ) );
+		    break;
+		default:
+		    sprintf( buf, "Unknown bit %d: %d\n\r", paf->where,
+			     paf->bitvector );
+		    break;
+		}
+		send_to_char( buf, ch );
+	    }
+	}
 
     return;
 }
-
-
 
 void do_mstat( CHAR_DATA *ch, char *argument )
 {
@@ -1527,178 +1468,166 @@ void do_mstat( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    sprintf( buf, "Name: %s\n\r",
-	victim->name);
+    sprintf( buf, "Name: %s\n\r", victim->name );
     send_to_char( buf, ch );
 
-    sprintf( buf, 
-	"Vnum: %d  Race: %s  Group: %d  Sex: %s  Room: %d\n\r",
-	IS_NPC(victim) ? victim->pIndexData->vnum : 0,
-	race_table[victim->race].name,
-	IS_NPC(victim) ? victim->group : 0, sex_table[victim->sex].name,
-	victim->in_room == NULL    ?        0 : victim->in_room->vnum
-	);
+    sprintf( buf, "Vnum: %d  Race: %s  Group: %d  Sex: %s  Room: %d\n\r",
+	     IS_NPC( victim ) ? victim->pIndexData->vnum : 0,
+	     race_table[victim->race].name,
+	     IS_NPC( victim ) ? victim->group : 0, sex_table[victim->sex].name,
+	     victim->in_room == NULL ? 0 : victim->in_room->vnum );
     send_to_char( buf, ch );
 
-    if (IS_NPC(victim))
+    if ( IS_NPC( victim ) )
     {
-	sprintf(buf,"Count: %d  Killed: %d\n\r",
-	    victim->pIndexData->count,victim->pIndexData->killed);
-	send_to_char(buf,ch);
+	sprintf( buf, "Count: %d  Killed: %d\n\r", victim->pIndexData->count,
+		 victim->pIndexData->killed );
+	send_to_char( buf, ch );
     }
 
-    sprintf( buf, 
-   	"Str: %d(%d)  Int: %d(%d)  Wis: %d(%d)  Dex: %d(%d)  Con: %d(%d)\n\r",
-	victim->perm_stat[STAT_STR],
-	get_curr_stat(victim,STAT_STR),
-	victim->perm_stat[STAT_INT],
-	get_curr_stat(victim,STAT_INT),
-	victim->perm_stat[STAT_WIS],
-	get_curr_stat(victim,STAT_WIS),
-	victim->perm_stat[STAT_DEX],
-	get_curr_stat(victim,STAT_DEX),
-	victim->perm_stat[STAT_CON],
-	get_curr_stat(victim,STAT_CON) );
+    sprintf(
+	buf,
+	"Str: %d(%d)  Int: %d(%d)  Wis: %d(%d)  Dex: %d(%d)  Con: %d(%d)\n\r",
+	victim->perm_stat[STAT_STR], get_curr_stat( victim, STAT_STR ),
+	victim->perm_stat[STAT_INT], get_curr_stat( victim, STAT_INT ),
+	victim->perm_stat[STAT_WIS], get_curr_stat( victim, STAT_WIS ),
+	victim->perm_stat[STAT_DEX], get_curr_stat( victim, STAT_DEX ),
+	victim->perm_stat[STAT_CON], get_curr_stat( victim, STAT_CON ) );
     send_to_char( buf, ch );
 
     sprintf( buf, "Hp: %d/%d  Mana: %d/%d  Move: %d/%d  Practices: %d\n\r",
-	victim->hit,         victim->max_hit,
-	victim->mana,        victim->max_mana,
-	victim->move,        victim->max_move,
-	IS_NPC(ch) ? 0 : victim->practice );
+	     victim->hit, victim->max_hit, victim->mana, victim->max_mana,
+	     victim->move, victim->max_move,
+	     IS_NPC( ch ) ? 0 : victim->practice );
     send_to_char( buf, ch );
-	
-    sprintf( buf,
+
+    sprintf(
+	buf,
 	"Lv: %d  Class: %s  Align: %d  Gold: %ld  Silver: %ld  Exp: %d\n\r",
-	victim->level,       
-	IS_NPC(victim) ? "mobile" : class_table[victim->class].name,            
-	victim->alignment,
-	victim->gold, victim->silver, victim->exp );
+	victim->level,
+	IS_NPC( victim ) ? "mobile" : class_table[victim->class].name,
+	victim->alignment, victim->gold, victim->silver, victim->exp );
     send_to_char( buf, ch );
 
-    sprintf(buf,"Armor: pierce: %d  bash: %d  slash: %d  magic: %d\n\r",
-	    GET_AC(victim,AC_PIERCE), GET_AC(victim,AC_BASH),
-	    GET_AC(victim,AC_SLASH),  GET_AC(victim,AC_EXOTIC));
-    send_to_char(buf,ch);
+    sprintf( buf, "Armor: pierce: %d  bash: %d  slash: %d  magic: %d\n\r",
+	     GET_AC( victim, AC_PIERCE ), GET_AC( victim, AC_BASH ),
+	     GET_AC( victim, AC_SLASH ), GET_AC( victim, AC_EXOTIC ) );
+    send_to_char( buf, ch );
 
-    sprintf( buf, 
+    sprintf(
+	buf,
 	"Hit: %d  Dam: %d  Saves: %d  Size: %s  Position: %s  Wimpy: %d\n\r",
-	GET_HITROLL(victim), GET_DAMROLL(victim), victim->saving_throw,
+	GET_HITROLL( victim ), GET_DAMROLL( victim ), victim->saving_throw,
 	size_table[victim->size].name, position_table[victim->position].name,
 	victim->wimpy );
     send_to_char( buf, ch );
 
-    if (IS_NPC(victim))
+    if ( IS_NPC( victim ) )
     {
-	sprintf(buf, "Damage: %dd%d  Message:  %s\n\r",
-	    victim->damage[DICE_NUMBER],victim->damage[DICE_TYPE],
-	    attack_table[victim->dam_type].noun);
-	send_to_char(buf,ch);
+	sprintf( buf, "Damage: %dd%d  Message:  %s\n\r",
+		 victim->damage[DICE_NUMBER], victim->damage[DICE_TYPE],
+		 attack_table[victim->dam_type].noun );
+	send_to_char( buf, ch );
     }
     sprintf( buf, "Fighting: %s\n\r",
-	victim->fighting ? victim->fighting->name : "(none)" );
+	     victim->fighting ? victim->fighting->name : "(none)" );
     send_to_char( buf, ch );
 
-    if ( !IS_NPC(victim) )
+    if ( !IS_NPC( victim ) )
     {
-	sprintf( buf,
-	    "Thirst: %d  Hunger: %d  Full: %d  Drunk: %d\n\r",
-	    victim->pcdata->condition[COND_THIRST],
-	    victim->pcdata->condition[COND_HUNGER],
-	    victim->pcdata->condition[COND_FULL],
-	    victim->pcdata->condition[COND_DRUNK] );
+	sprintf( buf, "Thirst: %d  Hunger: %d  Full: %d  Drunk: %d\n\r",
+		 victim->pcdata->condition[COND_THIRST],
+		 victim->pcdata->condition[COND_HUNGER],
+		 victim->pcdata->condition[COND_FULL],
+		 victim->pcdata->condition[COND_DRUNK] );
 	send_to_char( buf, ch );
     }
 
     sprintf( buf, "Carry number: %d  Carry weight: %ld\n\r",
-	victim->carry_number, get_carry_weight(victim) / 10 );
+	     victim->carry_number, get_carry_weight( victim ) / 10 );
     send_to_char( buf, ch );
 
-
-    if (!IS_NPC(victim))
+    if ( !IS_NPC( victim ) )
     {
-    	sprintf( buf, 
-	    "Age: %d  Played: %d  Last Level: %d  Timer: %d\n\r",
-	    get_age(victim), 
-	    (int) (victim->played + current_time - victim->logon) / 3600, 
-	    victim->pcdata->last_level, 
-	    victim->timer );
-    	send_to_char( buf, ch );
+	sprintf( buf, "Age: %d  Played: %d  Last Level: %d  Timer: %d\n\r",
+		 get_age( victim ),
+		 (int) ( victim->played + current_time - victim->logon ) / 3600,
+		 victim->pcdata->last_level, victim->timer );
+	send_to_char( buf, ch );
     }
 
-    sprintf(buf, "Act: %s\n\r",act_bit_name(victim->act));
-    send_to_char(buf,ch);
-    
-    if (victim->comm)
+    sprintf( buf, "Act: %s\n\r", act_bit_name( victim->act ) );
+    send_to_char( buf, ch );
+
+    if ( victim->comm )
     {
-    	sprintf(buf,"Comm: %s\n\r",comm_bit_name(victim->comm));
-    	send_to_char(buf,ch);
+	sprintf( buf, "Comm: %s\n\r", comm_bit_name( victim->comm ) );
+	send_to_char( buf, ch );
     }
 
-    if (IS_NPC(victim) && victim->off_flags)
+    if ( IS_NPC( victim ) && victim->off_flags )
     {
-    	sprintf(buf, "Offense: %s\n\r",off_bit_name(victim->off_flags));
-	send_to_char(buf,ch);
+	sprintf( buf, "Offense: %s\n\r", off_bit_name( victim->off_flags ) );
+	send_to_char( buf, ch );
     }
 
-    if (victim->imm_flags)
+    if ( victim->imm_flags )
     {
-	sprintf(buf, "Immune: %s\n\r",imm_bit_name(victim->imm_flags));
-	send_to_char(buf,ch);
-    }
- 
-    if (victim->res_flags)
-    {
-	sprintf(buf, "Resist: %s\n\r", imm_bit_name(victim->res_flags));
-	send_to_char(buf,ch);
+	sprintf( buf, "Immune: %s\n\r", imm_bit_name( victim->imm_flags ) );
+	send_to_char( buf, ch );
     }
 
-    if (victim->vuln_flags)
+    if ( victim->res_flags )
     {
-	sprintf(buf, "Vulnerable: %s\n\r", imm_bit_name(victim->vuln_flags));
-	send_to_char(buf,ch);
+	sprintf( buf, "Resist: %s\n\r", imm_bit_name( victim->res_flags ) );
+	send_to_char( buf, ch );
     }
 
-    sprintf(buf, "Form: %s\n\rParts: %s\n\r", 
-	form_bit_name(victim->form), part_bit_name(victim->parts));
-    send_to_char(buf,ch);
-
-    if (victim->affected_by)
+    if ( victim->vuln_flags )
     {
-	sprintf(buf, "Affected by %s\n\r", 
-	    affect_bit_name(victim->affected_by));
-	send_to_char(buf,ch);
+	sprintf( buf, "Vulnerable: %s\n\r",
+		 imm_bit_name( victim->vuln_flags ) );
+	send_to_char( buf, ch );
+    }
+
+    sprintf( buf, "Form: %s\n\rParts: %s\n\r", form_bit_name( victim->form ),
+	     part_bit_name( victim->parts ) );
+    send_to_char( buf, ch );
+
+    if ( victim->affected_by )
+    {
+	sprintf( buf, "Affected by %s\n\r",
+		 affect_bit_name( victim->affected_by ) );
+	send_to_char( buf, ch );
     }
 
     sprintf( buf, "Master: %s  Leader: %s  Pet: %s\n\r",
-	victim->master      ? victim->master->name   : "(none)",
-	victim->leader      ? victim->leader->name   : "(none)",
-	victim->pet 	    ? victim->pet->name	     : "(none)");
+	     victim->master ? victim->master->name : "(none)",
+	     victim->leader ? victim->leader->name : "(none)",
+	     victim->pet ? victim->pet->name : "(none)" );
     send_to_char( buf, ch );
 
     sprintf( buf, "Short description: %s\n\rLong  description: %s",
-	victim->short_descr,
-	victim->long_descr[0] != '\0' ? victim->long_descr : "(none)\n\r" );
+	     victim->short_descr,
+	     victim->long_descr[0] != '\0' ? victim->long_descr
+					   : "(none)\n\r" );
     send_to_char( buf, ch );
 
-    if ( IS_NPC(victim) && victim->spec_fun != 0 )
+    if ( IS_NPC( victim ) && victim->spec_fun != 0 )
     {
-	sprintf(buf,"Mobile has special procedure %s.\n\r",
-		spec_name(victim->spec_fun));
-	send_to_char(buf,ch);
+	sprintf( buf, "Mobile has special procedure %s.\n\r",
+		 spec_name( victim->spec_fun ) );
+	send_to_char( buf, ch );
     }
 
     for ( paf = victim->affected; paf != NULL; paf = paf->next )
     {
-	sprintf( buf,
+	sprintf(
+	    buf,
 	    "Spell: '%s' modifies %s by %d for %d hours with bits %s, level %d.\n\r",
-	    skill_table[(int) paf->type].name,
-	    affect_loc_name( paf->location ),
-	    paf->modifier,
-	    paf->duration,
-	    affect_bit_name( paf->bitvector ),
-	    paf->level
-	    );
+	    skill_table[(int) paf->type].name, affect_loc_name( paf->location ),
+	    paf->modifier, paf->duration, affect_bit_name( paf->bitvector ),
+	    paf->level );
 	send_to_char( buf, ch );
     }
 
@@ -1707,44 +1636,43 @@ void do_mstat( CHAR_DATA *ch, char *argument )
 
 /* ofind and mfind replaced with vnum, vnum skill also added */
 
-void do_vnum(CHAR_DATA *ch, char *argument)
+void do_vnum( CHAR_DATA *ch, char *argument )
 {
     char arg[MAX_INPUT_LENGTH];
     char *string;
 
-    string = one_argument(argument,arg);
- 
-    if (arg[0] == '\0')
+    string = one_argument( argument, arg );
+
+    if ( arg[0] == '\0' )
     {
-	send_to_char("Syntax:\n\r",ch);
-	send_to_char("  vnum obj <name>\n\r",ch);
-	send_to_char("  vnum mob <name>\n\r",ch);
-	send_to_char("  vnum skill <skill or spell>\n\r",ch);
+	send_to_char( "Syntax:\n\r", ch );
+	send_to_char( "  vnum obj <name>\n\r", ch );
+	send_to_char( "  vnum mob <name>\n\r", ch );
+	send_to_char( "  vnum skill <skill or spell>\n\r", ch );
 	return;
     }
 
-    if (!str_cmp(arg,"obj"))
+    if ( !str_cmp( arg, "obj" ) )
     {
-	do_function(ch, &do_ofind, string);
- 	return;
-    }
-
-    if (!str_cmp(arg,"mob") || !str_cmp(arg,"char"))
-    { 
-	do_function(ch, &do_mfind, string);
+	do_function( ch, &do_ofind, string );
 	return;
     }
 
-    if (!str_cmp(arg,"skill") || !str_cmp(arg,"spell"))
+    if ( !str_cmp( arg, "mob" ) || !str_cmp( arg, "char" ) )
     {
-	do_function (ch, &do_slookup, string);
+	do_function( ch, &do_mfind, string );
+	return;
+    }
+
+    if ( !str_cmp( arg, "skill" ) || !str_cmp( arg, "spell" ) )
+    {
+	do_function( ch, &do_slookup, string );
 	return;
     }
     /* do both */
-    do_function(ch, &do_mfind, argument);
-    do_function(ch, &do_ofind, argument);
+    do_function( ch, &do_mfind, argument );
+    do_function( ch, &do_ofind, argument );
 }
-
 
 void do_mfind( CHAR_DATA *ch, char *argument )
 {
@@ -1764,9 +1692,9 @@ void do_mfind( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    fAll	= false; /* !str_cmp( arg, "all" ); */
-    found	= false;
-    nMatch	= 0;
+    fAll = false; /* !str_cmp( arg, "all" ); */
+    found = false;
+    nMatch = 0;
 
     /*
      * Yeah, so iterating over all vnum's takes 10,000 loops.
@@ -1782,8 +1710,8 @@ void do_mfind( CHAR_DATA *ch, char *argument )
 	    if ( fAll || is_name( argument, pMobIndex->player_name ) )
 	    {
 		found = true;
-		sprintf( buf, "[%5d] %s\n\r",
-		    pMobIndex->vnum, pMobIndex->short_descr );
+		sprintf( buf, "[%5d] %s\n\r", pMobIndex->vnum,
+			 pMobIndex->short_descr );
 		send_to_char( buf, ch );
 	    }
 	}
@@ -1794,8 +1722,6 @@ void do_mfind( CHAR_DATA *ch, char *argument )
 
     return;
 }
-
-
 
 void do_ofind( CHAR_DATA *ch, char *argument )
 {
@@ -1815,9 +1741,9 @@ void do_ofind( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    fAll	= false; /* !str_cmp( arg, "all" ); */
-    found	= false;
-    nMatch	= 0;
+    fAll = false; /* !str_cmp( arg, "all" ); */
+    found = false;
+    nMatch = 0;
 
     /*
      * Yeah, so iterating over all vnum's takes 10,000 loops.
@@ -1833,8 +1759,8 @@ void do_ofind( CHAR_DATA *ch, char *argument )
 	    if ( fAll || is_name( argument, pObjIndex->name ) )
 	    {
 		found = true;
-		sprintf( buf, "[%5d] %s\n\r",
-		    pObjIndex->vnum, pObjIndex->short_descr );
+		sprintf( buf, "[%5d] %s\n\r", pObjIndex->vnum,
+			 pObjIndex->short_descr );
 		send_to_char( buf, ch );
 	    }
 	}
@@ -1846,8 +1772,7 @@ void do_ofind( CHAR_DATA *ch, char *argument )
     return;
 }
 
-
-void do_owhere(CHAR_DATA *ch, char *argument )
+void do_owhere( CHAR_DATA *ch, char *argument )
 {
     char buf[MAX_INPUT_LENGTH];
     GString *buffer;
@@ -1860,53 +1785,54 @@ void do_owhere(CHAR_DATA *ch, char *argument )
     number = 0;
     max_found = 200;
 
-    if (argument[0] == '\0')
+    if ( argument[0] == '\0' )
     {
-	send_to_char("Find what?\n\r",ch);
+	send_to_char( "Find what?\n\r", ch );
 	return;
     }
 
-    buffer = g_string_new(NULL);
- 
+    buffer = g_string_new( NULL );
+
     for ( obj = object_list; obj != NULL; obj = obj->next )
     {
-        if ( !can_see_obj( ch, obj ) || !is_name( argument, obj->name )
-        ||   ch->level < obj->level)
-            continue;
- 
-        found = true;
-        number++;
- 
-        for ( in_obj = obj; in_obj->in_obj != NULL; in_obj = in_obj->in_obj )
-            ;
- 
-        if ( in_obj->carried_by != NULL && can_see(ch,in_obj->carried_by)
-	&&   in_obj->carried_by->in_room != NULL)
-            sprintf( buf, "%3d) %s is carried by %s [Room %d]\n\r",
-                number, obj->short_descr,PERS(in_obj->carried_by, ch),
-		in_obj->carried_by->in_room->vnum );
-        else if (in_obj->in_room != NULL && can_see_room(ch,in_obj->in_room))
-            sprintf( buf, "%3d) %s is in %s [Room %d]\n\r",
-                number, obj->short_descr,in_obj->in_room->name, 
-	   	in_obj->in_room->vnum);
+	if ( !can_see_obj( ch, obj ) || !is_name( argument, obj->name )
+	     || ch->level < obj->level )
+	    continue;
+
+	found = true;
+	number++;
+
+	for ( in_obj = obj; in_obj->in_obj != NULL; in_obj = in_obj->in_obj )
+	    ;
+
+	if ( in_obj->carried_by != NULL && can_see( ch, in_obj->carried_by )
+	     && in_obj->carried_by->in_room != NULL )
+	    sprintf( buf, "%3d) %s is carried by %s [Room %d]\n\r", number,
+		     obj->short_descr, PERS( in_obj->carried_by, ch ),
+		     in_obj->carried_by->in_room->vnum );
+	else if ( in_obj->in_room != NULL
+		  && can_see_room( ch, in_obj->in_room ) )
+	    sprintf( buf, "%3d) %s is in %s [Room %d]\n\r", number,
+		     obj->short_descr, in_obj->in_room->name,
+		     in_obj->in_room->vnum );
 	else
-            sprintf( buf, "%3d) %s is somewhere\n\r",number, obj->short_descr);
- 
-        buf[0] = UPPER(buf[0]);
-        g_string_append(buffer,buf);
- 
-        if (number >= max_found)
-            break;
+	    sprintf( buf, "%3d) %s is somewhere\n\r", number,
+		     obj->short_descr );
+
+	buf[0] = UPPER( buf[0] );
+	g_string_append( buffer, buf );
+
+	if ( number >= max_found )
+	    break;
     }
- 
+
     if ( !found )
-        send_to_char( "Nothing like that in heaven or earth.\n\r", ch );
+	send_to_char( "Nothing like that in heaven or earth.\n\r", ch );
     else
-        page_to_char(buffer->str,ch);
+	page_to_char( buffer->str, ch );
 
-    g_string_free(buffer,true);
+    g_string_free( buffer, true );
 }
-
 
 void do_mwhere( CHAR_DATA *ch, char *argument )
 {
@@ -1922,60 +1848,58 @@ void do_mwhere( CHAR_DATA *ch, char *argument )
 
 	/* show characters logged */
 
-	buffer = g_string_new(NULL);
-	for (d = descriptor_list; d != NULL; d = d->next)
+	buffer = g_string_new( NULL );
+	for ( d = descriptor_list; d != NULL; d = d->next )
 	{
-	    if (d->character != NULL && d->connected == CON_PLAYING
-	    &&  d->character->in_room != NULL && can_see(ch,d->character)
-	    &&  can_see_room(ch,d->character->in_room))
+	    if ( d->character != NULL && d->connected == CON_PLAYING
+		 && d->character->in_room != NULL && can_see( ch, d->character )
+		 && can_see_room( ch, d->character->in_room ) )
 	    {
 		victim = d->character;
 		count++;
-		if (d->original != NULL)
-		    sprintf(buf,"%3d) %s (in the body of %s) is in %s [%d]\n\r",
-			count, d->original->name,victim->short_descr,
-			victim->in_room->name,victim->in_room->vnum);
+		if ( d->original != NULL )
+		    sprintf( buf,
+			     "%3d) %s (in the body of %s) is in %s [%d]\n\r",
+			     count, d->original->name, victim->short_descr,
+			     victim->in_room->name, victim->in_room->vnum );
 		else
-		    sprintf(buf,"%3d) %s is in %s [%d]\n\r",
-			count, victim->name,victim->in_room->name,
-			victim->in_room->vnum);
-		g_string_append(buffer,buf);
+		    sprintf( buf, "%3d) %s is in %s [%d]\n\r", count,
+			     victim->name, victim->in_room->name,
+			     victim->in_room->vnum );
+		g_string_append( buffer, buf );
 	    }
 	}
 
-        page_to_char(buffer->str,ch);
-	g_string_free(buffer,true);
+	page_to_char( buffer->str, ch );
+	g_string_free( buffer, true );
 	return;
     }
 
     found = false;
-    buffer = g_string_new(NULL);
+    buffer = g_string_new( NULL );
     for ( victim = char_list; victim != NULL; victim = victim->next )
     {
-	if ( victim->in_room != NULL
-	&&   is_name( argument, victim->name ) )
+	if ( victim->in_room != NULL && is_name( argument, victim->name ) )
 	{
 	    found = true;
 	    count++;
-	    g_string_append_printf(buffer, "%3d) [%5d] %-28s [%5d] %s\n\r", count,
-		IS_NPC(victim) ? victim->pIndexData->vnum : 0,
-		IS_NPC(victim) ? victim->short_descr : victim->name,
-		victim->in_room->vnum,
-		victim->in_room->name );
+	    g_string_append_printf(
+		buffer, "%3d) [%5d] %-28s [%5d] %s\n\r", count,
+		IS_NPC( victim ) ? victim->pIndexData->vnum : 0,
+		IS_NPC( victim ) ? victim->short_descr : victim->name,
+		victim->in_room->vnum, victim->in_room->name );
 	}
     }
 
     if ( !found )
 	act( "You didn't find any $T.", ch, NULL, argument, TO_CHAR );
     else
-    	page_to_char(buffer->str,ch);
+	page_to_char( buffer->str, ch );
 
-    g_string_free(buffer,true);
+    g_string_free( buffer, true );
 
     return;
 }
-
-
 
 void do_reboo( CHAR_DATA *ch, char *argument )
 {
@@ -1983,19 +1907,17 @@ void do_reboo( CHAR_DATA *ch, char *argument )
     return;
 }
 
-
-
 void do_reboot( CHAR_DATA *ch, char *argument )
 {
     char buf[MAX_STRING_LENGTH];
     extern bool merc_down;
-    DESCRIPTOR_DATA *d,*d_next;
+    DESCRIPTOR_DATA *d, *d_next;
     CHAR_DATA *vch;
 
-    if (ch->invis_level < LEVEL_HERO)
+    if ( ch->invis_level < LEVEL_HERO )
     {
-    	sprintf( buf, "Reboot by %s.", ch->name );
-    	do_function(ch, &do_echo, buf );
+	sprintf( buf, "Reboot by %s.", ch->name );
+	do_function( ch, &do_echo, buf );
     }
 
     merc_down = true;
@@ -2003,11 +1925,11 @@ void do_reboot( CHAR_DATA *ch, char *argument )
     {
 	d_next = d->next;
 	vch = d->original ? d->original : d->character;
-	if (vch != NULL)
-	    save_char_obj(vch);
-    	close_socket(d);
+	if ( vch != NULL )
+	    save_char_obj( vch );
+	close_socket( d );
     }
-    
+
     return;
 }
 
@@ -2021,59 +1943,59 @@ void do_shutdown( CHAR_DATA *ch, char *argument )
 {
     char buf[MAX_STRING_LENGTH];
     extern bool merc_down;
-    DESCRIPTOR_DATA *d,*d_next;
+    DESCRIPTOR_DATA *d, *d_next;
     CHAR_DATA *vch;
 
-    snprintf( buf, sizeof(buf), "Shutdown by %s.", ch->name );
+    snprintf( buf, sizeof( buf ), "Shutdown by %s.", ch->name );
     append_file( ch, SHUTDOWN_FILE, buf );
     strcat( buf, "\n\r" );
-    if (ch->invis_level < LEVEL_HERO)
+    if ( ch->invis_level < LEVEL_HERO )
     {
-    	do_function(ch, &do_echo, buf );
+	do_function( ch, &do_echo, buf );
     }
     merc_down = true;
-    for ( d = descriptor_list; d != NULL; d = d_next)
+    for ( d = descriptor_list; d != NULL; d = d_next )
     {
 	d_next = d->next;
 	vch = d->original ? d->original : d->character;
-	if (vch != NULL)
-	    save_char_obj(vch);
-	close_socket(d);
+	if ( vch != NULL )
+	    save_char_obj( vch );
+	close_socket( d );
     }
     return;
 }
 
-void do_protect( CHAR_DATA *ch, char *argument)
+void do_protect( CHAR_DATA *ch, char *argument )
 {
     CHAR_DATA *victim;
 
-    if (argument[0] == '\0')
+    if ( argument[0] == '\0' )
     {
-	send_to_char("Protect whom from snooping?\n\r",ch);
+	send_to_char( "Protect whom from snooping?\n\r", ch );
 	return;
     }
 
-    if ((victim = get_char_world(ch,argument)) == NULL)
+    if ( ( victim = get_char_world( ch, argument ) ) == NULL )
     {
-	send_to_char("You can't find them.\n\r",ch);
+	send_to_char( "You can't find them.\n\r", ch );
 	return;
     }
 
-    if (IS_SET(victim->comm,COMM_SNOOP_PROOF))
+    if ( IS_SET( victim->comm, COMM_SNOOP_PROOF ) )
     {
-	act_new("$N is no longer snoop-proof.",ch,NULL,victim,TO_CHAR,POS_DEAD);
-	send_to_char("Your snoop-proofing was just removed.\n\r",victim);
-	REMOVE_BIT(victim->comm,COMM_SNOOP_PROOF);
+	act_new( "$N is no longer snoop-proof.", ch, NULL, victim, TO_CHAR,
+		 POS_DEAD );
+	send_to_char( "Your snoop-proofing was just removed.\n\r", victim );
+	REMOVE_BIT( victim->comm, COMM_SNOOP_PROOF );
     }
     else
     {
-	act_new("$N is now snoop-proof.",ch,NULL,victim,TO_CHAR,POS_DEAD);
-	send_to_char("You are now immune to snooping.\n\r",victim);
-	SET_BIT(victim->comm,COMM_SNOOP_PROOF);
+	act_new( "$N is now snoop-proof.", ch, NULL, victim, TO_CHAR,
+		 POS_DEAD );
+	send_to_char( "You are now immune to snooping.\n\r", victim );
+	SET_BIT( victim->comm, COMM_SNOOP_PROOF );
     }
 }
-  
-
 
 void do_snoop( CHAR_DATA *ch, char *argument )
 {
@@ -2105,8 +2027,8 @@ void do_snoop( CHAR_DATA *ch, char *argument )
     if ( victim == ch )
     {
 	send_to_char( "Cancelling all snoops.\n\r", ch );
-	wiznet("$N stops being such a snoop.",
-		ch,NULL,WIZ_SNOOPS,WIZ_SECURE,get_trust(ch));
+	wiznet( "$N stops being such a snoop.", ch, NULL, WIZ_SNOOPS,
+		WIZ_SECURE, get_trust( ch ) );
 	for ( d = descriptor_list; d != NULL; d = d->next )
 	{
 	    if ( d->snoop_by == ch->desc )
@@ -2121,15 +2043,16 @@ void do_snoop( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if (!is_room_owner(ch,victim->in_room) && ch->in_room != victim->in_room 
-    &&  room_is_private(victim->in_room) && !IS_TRUSTED(ch,IMPLEMENTOR))
+    if ( !is_room_owner( ch, victim->in_room ) && ch->in_room != victim->in_room
+	 && room_is_private( victim->in_room )
+	 && !IS_TRUSTED( ch, IMPLEMENTOR ) )
     {
-        send_to_char("That character is in a private room.\n\r",ch);
-        return;
+	send_to_char( "That character is in a private room.\n\r", ch );
+	return;
     }
 
-    if ( get_trust( victim ) >= get_trust( ch ) 
-    ||   IS_SET(victim->comm,COMM_SNOOP_PROOF))
+    if ( get_trust( victim ) >= get_trust( ch )
+	 || IS_SET( victim->comm, COMM_SNOOP_PROOF ) )
     {
 	send_to_char( "You failed.\n\r", ch );
 	return;
@@ -2148,14 +2071,12 @@ void do_snoop( CHAR_DATA *ch, char *argument )
     }
 
     victim->desc->snoop_by = ch->desc;
-    sprintf(buf,"$N starts snooping on %s",
-	(IS_NPC(ch) ? victim->short_descr : victim->name));
-    wiznet(buf,ch,NULL,WIZ_SNOOPS,WIZ_SECURE,get_trust(ch));
+    sprintf( buf, "$N starts snooping on %s",
+	     ( IS_NPC( ch ) ? victim->short_descr : victim->name ) );
+    wiznet( buf, ch, NULL, WIZ_SNOOPS, WIZ_SECURE, get_trust( ch ) );
     send_to_char( "Ok.\n\r", ch );
     return;
 }
-
-
 
 void do_switch( CHAR_DATA *ch, char *argument )
 {
@@ -2163,7 +2084,7 @@ void do_switch( CHAR_DATA *ch, char *argument )
     CHAR_DATA *victim;
 
     one_argument( argument, arg );
-    
+
     if ( arg[0] == '\0' )
     {
 	send_to_char( "Switch into whom?\n\r", ch );
@@ -2172,7 +2093,7 @@ void do_switch( CHAR_DATA *ch, char *argument )
 
     if ( ch->desc == NULL )
 	return;
-    
+
     if ( ch->desc->original != NULL )
     {
 	send_to_char( "You are already switched.\n\r", ch );
@@ -2191,16 +2112,17 @@ void do_switch( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if (!IS_NPC(victim))
+    if ( !IS_NPC( victim ) )
     {
-	send_to_char("You can only switch into mobiles.\n\r",ch);
+	send_to_char( "You can only switch into mobiles.\n\r", ch );
 	return;
     }
 
-    if (!is_room_owner(ch,victim->in_room) && ch->in_room != victim->in_room 
-    &&  room_is_private(victim->in_room) && !IS_TRUSTED(ch,IMPLEMENTOR))
+    if ( !is_room_owner( ch, victim->in_room ) && ch->in_room != victim->in_room
+	 && room_is_private( victim->in_room )
+	 && !IS_TRUSTED( ch, IMPLEMENTOR ) )
     {
-	send_to_char("That character is in a private room.\n\r",ch);
+	send_to_char( "That character is in a private room.\n\r", ch );
 	return;
     }
 
@@ -2210,27 +2132,25 @@ void do_switch( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    sprintf(buf,"$N switches into %s",victim->short_descr);
-    wiznet(buf,ch,NULL,WIZ_SWITCHES,WIZ_SECURE,get_trust(ch));
+    sprintf( buf, "$N switches into %s", victim->short_descr );
+    wiznet( buf, ch, NULL, WIZ_SWITCHES, WIZ_SECURE, get_trust( ch ) );
 
     ch->desc->character = victim;
-    ch->desc->original  = ch;
-    victim->desc        = ch->desc;
-    ch->desc            = NULL;
+    ch->desc->original = ch;
+    victim->desc = ch->desc;
+    ch->desc = NULL;
     /* change communications to match */
-    if (ch->prompt != NULL)
+    if ( ch->prompt != NULL )
     {
-        /* left over if someone lost their link while switched */
-        free_string(victim->prompt);
-        victim->prompt = str_dup(ch->prompt);
+	/* left over if someone lost their link while switched */
+	free_string( victim->prompt );
+	victim->prompt = str_dup( ch->prompt );
     }
     victim->comm = ch->comm;
     victim->lines = ch->lines;
     send_to_char( "Ok.\n\r", victim );
     return;
 }
-
-
 
 void do_return( CHAR_DATA *ch, char *argument )
 {
@@ -2245,204 +2165,206 @@ void do_return( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    send_to_char( 
-"You return to your original body. Type replay to see any missed tells.\n\r", 
+    send_to_char(
+	"You return to your original body. Type replay to see any missed tells.\n\r",
 	ch );
-    if (ch->prompt != NULL)
+    if ( ch->prompt != NULL )
     {
-	free_string(ch->prompt);
+	free_string( ch->prompt );
 	ch->prompt = NULL;
     }
 
-    sprintf(buf,"$N returns from %s.",ch->short_descr);
-    wiznet(buf,ch->desc->original,0,WIZ_SWITCHES,WIZ_SECURE,get_trust(ch));
-    ch->desc->character       = ch->desc->original;
-    ch->desc->original        = NULL;
-    ch->desc->character->desc = ch->desc; 
-    ch->desc                  = NULL;
+    sprintf( buf, "$N returns from %s.", ch->short_descr );
+    wiznet( buf, ch->desc->original, 0, WIZ_SWITCHES, WIZ_SECURE,
+	    get_trust( ch ) );
+    ch->desc->character = ch->desc->original;
+    ch->desc->original = NULL;
+    ch->desc->character->desc = ch->desc;
+    ch->desc = NULL;
     return;
 }
 
 /* trust levels for load and clone */
-bool obj_check (CHAR_DATA *ch, OBJ_DATA *obj)
+bool obj_check( CHAR_DATA *ch, OBJ_DATA *obj )
 {
-    if (IS_TRUSTED(ch,GOD)
-	|| (IS_TRUSTED(ch,IMMORTAL) && obj->level <= 20 && obj->cost <= 1000)
-	|| (IS_TRUSTED(ch,DEMI)	    && obj->level <= 10 && obj->cost <= 500)
-	|| (IS_TRUSTED(ch,ANGEL)    && obj->level <=  5 && obj->cost <= 250)
-	|| (IS_TRUSTED(ch,AVATAR)   && obj->level ==  0 && obj->cost <= 100))
+    if ( IS_TRUSTED( ch, GOD )
+	 || ( IS_TRUSTED( ch, IMMORTAL ) && obj->level <= 20
+	      && obj->cost <= 1000 )
+	 || ( IS_TRUSTED( ch, DEMI ) && obj->level <= 10 && obj->cost <= 500 )
+	 || ( IS_TRUSTED( ch, ANGEL ) && obj->level <= 5 && obj->cost <= 250 )
+	 || ( IS_TRUSTED( ch, AVATAR ) && obj->level == 0
+	      && obj->cost <= 100 ) )
 	return true;
     else
 	return false;
 }
 
 /* for clone, to insure that cloning goes many levels deep */
-void recursive_clone(CHAR_DATA *ch, OBJ_DATA *obj, OBJ_DATA *clone)
+void recursive_clone( CHAR_DATA *ch, OBJ_DATA *obj, OBJ_DATA *clone )
 {
     OBJ_DATA *c_obj, *t_obj;
 
-
-    for (c_obj = obj->contains; c_obj != NULL; c_obj = c_obj->next_content)
+    for ( c_obj = obj->contains; c_obj != NULL; c_obj = c_obj->next_content )
     {
-	if (obj_check(ch,c_obj))
+	if ( obj_check( ch, c_obj ) )
 	{
-	    t_obj = create_object(c_obj->pIndexData);
-	    clone_object(c_obj,t_obj);
-	    obj_to_obj(t_obj,clone);
-	    recursive_clone(ch,c_obj,t_obj);
+	    t_obj = create_object( c_obj->pIndexData );
+	    clone_object( c_obj, t_obj );
+	    obj_to_obj( t_obj, clone );
+	    recursive_clone( ch, c_obj, t_obj );
 	}
     }
 }
 
 /* command that is similar to load */
-void do_clone(CHAR_DATA *ch, char *argument )
+void do_clone( CHAR_DATA *ch, char *argument )
 {
     char arg[MAX_INPUT_LENGTH];
     char *rest;
     CHAR_DATA *mob;
-    OBJ_DATA  *obj;
+    OBJ_DATA *obj;
 
-    rest = one_argument(argument,arg);
+    rest = one_argument( argument, arg );
 
-    if (arg[0] == '\0')
+    if ( arg[0] == '\0' )
     {
-	send_to_char("Clone what?\n\r",ch);
+	send_to_char( "Clone what?\n\r", ch );
 	return;
     }
 
-    if (!str_prefix(arg,"object"))
+    if ( !str_prefix( arg, "object" ) )
     {
 	mob = NULL;
-	obj = get_obj_here(ch,rest);
-	if (obj == NULL)
+	obj = get_obj_here( ch, rest );
+	if ( obj == NULL )
 	{
-	    send_to_char("You don't see that here.\n\r",ch);
+	    send_to_char( "You don't see that here.\n\r", ch );
 	    return;
 	}
     }
-    else if (!str_prefix(arg,"mobile") || !str_prefix(arg,"character"))
+    else if ( !str_prefix( arg, "mobile" ) || !str_prefix( arg, "character" ) )
     {
 	obj = NULL;
-	mob = get_char_room(ch,rest);
-	if (mob == NULL)
+	mob = get_char_room( ch, rest );
+	if ( mob == NULL )
 	{
-	    send_to_char("You don't see that here.\n\r",ch);
+	    send_to_char( "You don't see that here.\n\r", ch );
 	    return;
 	}
     }
     else /* find both */
     {
-	mob = get_char_room(ch,argument);
-	obj = get_obj_here(ch,argument);
-	if (mob == NULL && obj == NULL)
+	mob = get_char_room( ch, argument );
+	obj = get_obj_here( ch, argument );
+	if ( mob == NULL && obj == NULL )
 	{
-	    send_to_char("You don't see that here.\n\r",ch);
+	    send_to_char( "You don't see that here.\n\r", ch );
 	    return;
 	}
     }
 
     /* clone an object */
-    if (obj != NULL)
+    if ( obj != NULL )
     {
 	OBJ_DATA *clone;
 
-	if (!obj_check(ch,obj))
+	if ( !obj_check( ch, obj ) )
 	{
 	    send_to_char(
-		"Your powers are not great enough for such a task.\n\r",ch);
+		"Your powers are not great enough for such a task.\n\r", ch );
 	    return;
 	}
 
-	clone = create_object(obj->pIndexData); 
-	clone_object(obj,clone);
-	if (obj->carried_by != NULL)
-	    obj_to_char(clone,ch);
+	clone = create_object( obj->pIndexData );
+	clone_object( obj, clone );
+	if ( obj->carried_by != NULL )
+	    obj_to_char( clone, ch );
 	else
-	    obj_to_room(clone,ch->in_room);
- 	recursive_clone(ch,obj,clone);
+	    obj_to_room( clone, ch->in_room );
+	recursive_clone( ch, obj, clone );
 
-	act("$n has created $p.",ch,clone,NULL,TO_ROOM);
-	act("You clone $p.",ch,clone,NULL,TO_CHAR);
-	wiznet("$N clones $p.",ch,clone,WIZ_LOAD,WIZ_SECURE,get_trust(ch));
+	act( "$n has created $p.", ch, clone, NULL, TO_ROOM );
+	act( "You clone $p.", ch, clone, NULL, TO_CHAR );
+	wiznet( "$N clones $p.", ch, clone, WIZ_LOAD, WIZ_SECURE,
+		get_trust( ch ) );
 	return;
     }
-    else if (mob != NULL)
+    else if ( mob != NULL )
     {
 	CHAR_DATA *clone;
 	OBJ_DATA *new_obj;
 	char buf[MAX_STRING_LENGTH];
 
-	if (!IS_NPC(mob))
+	if ( !IS_NPC( mob ) )
 	{
-	    send_to_char("You can only clone mobiles.\n\r",ch);
+	    send_to_char( "You can only clone mobiles.\n\r", ch );
 	    return;
 	}
 
-	if ((mob->level > 20 && !IS_TRUSTED(ch,GOD))
-	||  (mob->level > 10 && !IS_TRUSTED(ch,IMMORTAL))
-	||  (mob->level >  5 && !IS_TRUSTED(ch,DEMI))
-	||  (mob->level >  0 && !IS_TRUSTED(ch,ANGEL))
-	||  !IS_TRUSTED(ch,AVATAR))
+	if ( ( mob->level > 20 && !IS_TRUSTED( ch, GOD ) )
+	     || ( mob->level > 10 && !IS_TRUSTED( ch, IMMORTAL ) )
+	     || ( mob->level > 5 && !IS_TRUSTED( ch, DEMI ) )
+	     || ( mob->level > 0 && !IS_TRUSTED( ch, ANGEL ) )
+	     || !IS_TRUSTED( ch, AVATAR ) )
 	{
 	    send_to_char(
-		"Your powers are not great enough for such a task.\n\r",ch);
+		"Your powers are not great enough for such a task.\n\r", ch );
 	    return;
 	}
 
-	clone = create_mobile(mob->pIndexData);
-	clone_mobile(mob,clone); 
-	
-	for (obj = mob->carrying; obj != NULL; obj = obj->next_content)
+	clone = create_mobile( mob->pIndexData );
+	clone_mobile( mob, clone );
+
+	for ( obj = mob->carrying; obj != NULL; obj = obj->next_content )
 	{
-	    if (obj_check(ch,obj))
+	    if ( obj_check( ch, obj ) )
 	    {
-		new_obj = create_object(obj->pIndexData);
-		clone_object(obj,new_obj);
-		recursive_clone(ch,obj,new_obj);
-		obj_to_char(new_obj,clone);
+		new_obj = create_object( obj->pIndexData );
+		clone_object( obj, new_obj );
+		recursive_clone( ch, obj, new_obj );
+		obj_to_char( new_obj, clone );
 		new_obj->wear_loc = obj->wear_loc;
 	    }
 	}
-	char_to_room(clone,ch->in_room);
-        act("$n has created $N.",ch,NULL,clone,TO_ROOM);
-        act("You clone $N.",ch,NULL,clone,TO_CHAR);
-	sprintf(buf,"$N clones %s.",clone->short_descr);
-	wiznet(buf,ch,NULL,WIZ_LOAD,WIZ_SECURE,get_trust(ch));
-        return;
+	char_to_room( clone, ch->in_room );
+	act( "$n has created $N.", ch, NULL, clone, TO_ROOM );
+	act( "You clone $N.", ch, NULL, clone, TO_CHAR );
+	sprintf( buf, "$N clones %s.", clone->short_descr );
+	wiznet( buf, ch, NULL, WIZ_LOAD, WIZ_SECURE, get_trust( ch ) );
+	return;
     }
 }
 
 /* RT to replace the two load commands */
 
-void do_load(CHAR_DATA *ch, char *argument )
+void do_load( CHAR_DATA *ch, char *argument )
 {
-   char arg[MAX_INPUT_LENGTH];
+    char arg[MAX_INPUT_LENGTH];
 
-    argument = one_argument(argument,arg);
+    argument = one_argument( argument, arg );
 
-    if (arg[0] == '\0')
+    if ( arg[0] == '\0' )
     {
-	send_to_char("Syntax:\n\r",ch);
-	send_to_char("  load mob <vnum>\n\r",ch);
-	send_to_char("  load obj <vnum>\n\r",ch);
+	send_to_char( "Syntax:\n\r", ch );
+	send_to_char( "  load mob <vnum>\n\r", ch );
+	send_to_char( "  load obj <vnum>\n\r", ch );
 	return;
     }
 
-    if (!str_cmp(arg,"mob") || !str_cmp(arg,"char"))
+    if ( !str_cmp( arg, "mob" ) || !str_cmp( arg, "char" ) )
     {
-	do_function(ch, &do_mload, argument);
+	do_function( ch, &do_mload, argument );
 	return;
     }
 
-    if (!str_cmp(arg,"obj"))
+    if ( !str_cmp( arg, "obj" ) )
     {
-	do_function(ch, &do_oload, argument);
+	do_function( ch, &do_oload, argument );
 	return;
     }
     /* echo syntax */
-    do_function(ch, &do_load, "");
+    do_function( ch, &do_load, "" );
 }
-
 
 void do_mload( CHAR_DATA *ch, char *argument )
 {
@@ -2450,10 +2372,10 @@ void do_mload( CHAR_DATA *ch, char *argument )
     MOB_INDEX_DATA *pMobIndex;
     CHAR_DATA *victim;
     char buf[MAX_STRING_LENGTH];
-    
+
     one_argument( argument, arg );
 
-    if ( arg[0] == '\0' || !is_number(arg) )
+    if ( arg[0] == '\0' || !is_number( arg ) )
     {
 	send_to_char( "Syntax: load mob <vnum>.\n\r", ch );
 	return;
@@ -2468,23 +2390,21 @@ void do_mload( CHAR_DATA *ch, char *argument )
     victim = create_mobile( pMobIndex );
     char_to_room( victim, ch->in_room );
     act( "$n has created $N!", ch, NULL, victim, TO_ROOM );
-    sprintf(buf,"$N loads %s.",victim->short_descr);
-    wiznet(buf,ch,NULL,WIZ_LOAD,WIZ_SECURE,get_trust(ch));
+    sprintf( buf, "$N loads %s.", victim->short_descr );
+    wiznet( buf, ch, NULL, WIZ_LOAD, WIZ_SECURE, get_trust( ch ) );
     send_to_char( "Ok.\n\r", ch );
     return;
 }
-
-
 
 void do_oload( CHAR_DATA *ch, char *argument )
 {
     char arg[MAX_INPUT_LENGTH];
     OBJ_INDEX_DATA *pObjIndex;
     OBJ_DATA *obj;
-    
+
     one_argument( argument, arg );
 
-    if ( arg[0] == '\0' || !is_number(arg))
+    if ( arg[0] == '\0' || !is_number( arg ) )
     {
 	send_to_char( "Syntax: load obj <vnum>.\n\r", ch );
 	return;
@@ -2497,17 +2417,15 @@ void do_oload( CHAR_DATA *ch, char *argument )
     }
 
     obj = create_object( pObjIndex );
-    if ( CAN_WEAR(obj, ITEM_TAKE) )
+    if ( CAN_WEAR( obj, ITEM_TAKE ) )
 	obj_to_char( obj, ch );
     else
 	obj_to_room( obj, ch->in_room );
     act( "$n has created $p!", ch, obj, NULL, TO_ROOM );
-    wiznet("$N loads $p.",ch,obj,WIZ_LOAD,WIZ_SECURE,get_trust(ch));
+    wiznet( "$N loads $p.", ch, obj, WIZ_LOAD, WIZ_SECURE, get_trust( ch ) );
     send_to_char( "Ok.\n\r", ch );
     return;
 }
-
-
 
 void do_purge( CHAR_DATA *ch, char *argument )
 {
@@ -2523,24 +2441,24 @@ void do_purge( CHAR_DATA *ch, char *argument )
     {
 	/* 'purge' */
 	CHAR_DATA *vnext;
-	OBJ_DATA  *obj_next;
+	OBJ_DATA *obj_next;
 
 	for ( victim = ch->in_room->people; victim != NULL; victim = vnext )
 	{
 	    vnext = victim->next_in_room;
-	    if ( IS_NPC(victim) && !IS_SET(victim->act,ACT_NOPURGE) 
-	    &&   victim != ch /* safety precaution */ )
+	    if ( IS_NPC( victim ) && !IS_SET( victim->act, ACT_NOPURGE )
+		 && victim != ch /* safety precaution */ )
 		extract_char( victim, true );
 	}
 
 	for ( obj = ch->in_room->contents; obj != NULL; obj = obj_next )
 	{
 	    obj_next = obj->next_content;
-	    if (!IS_OBJ_STAT(obj,ITEM_NOPURGE))
-	      extract_obj( obj );
+	    if ( !IS_OBJ_STAT( obj, ITEM_NOPURGE ) )
+		extract_obj( obj );
 	}
 
-	act( "$n purges the room!", ch, NULL, NULL, TO_ROOM);
+	act( "$n purges the room!", ch, NULL, NULL, TO_ROOM );
 	send_to_char( "Ok.\n\r", ch );
 	return;
     }
@@ -2551,31 +2469,31 @@ void do_purge( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if ( !IS_NPC(victim) )
+    if ( !IS_NPC( victim ) )
     {
 
-	if (ch == victim)
+	if ( ch == victim )
 	{
-	  send_to_char("Ho ho ho.\n\r",ch);
-	  return;
+	    send_to_char( "Ho ho ho.\n\r", ch );
+	    return;
 	}
 
-	if (get_trust(ch) <= get_trust(victim))
+	if ( get_trust( ch ) <= get_trust( victim ) )
 	{
-	  send_to_char("Maybe that wasn't a good idea...\n\r",ch);
-	  sprintf(buf,"%s tried to purge you!\n\r",ch->name);
-	  send_to_char(buf,victim);
-	  return;
+	    send_to_char( "Maybe that wasn't a good idea...\n\r", ch );
+	    sprintf( buf, "%s tried to purge you!\n\r", ch->name );
+	    send_to_char( buf, victim );
+	    return;
 	}
 
-	act("$n disintegrates $N.",ch,0,victim,TO_NOTVICT);
+	act( "$n disintegrates $N.", ch, 0, victim, TO_NOTVICT );
 
-    	if (victim->level > 1)
+	if ( victim->level > 1 )
 	    save_char_obj( victim );
-    	d = victim->desc;
-    	extract_char( victim, true );
-    	if ( d != NULL )
-          close_socket( d );
+	d = victim->desc;
+	extract_char( victim, true );
+	if ( d != NULL )
+	    close_socket( d );
 
 	return;
     }
@@ -2584,8 +2502,6 @@ void do_purge( CHAR_DATA *ch, char *argument )
     extract_char( victim, true );
     return;
 }
-
-
 
 void do_advance( CHAR_DATA *ch, char *argument )
 {
@@ -2607,11 +2523,11 @@ void do_advance( CHAR_DATA *ch, char *argument )
 
     if ( ( victim = get_char_world( ch, arg1 ) ) == NULL )
     {
-	send_to_char( "That player is not here.\n\r", ch);
+	send_to_char( "That player is not here.\n\r", ch );
 	return;
     }
 
-    if ( IS_NPC(victim) )
+    if ( IS_NPC( victim ) )
     {
 	send_to_char( "Not on NPC's.\n\r", ch );
 	return;
@@ -2619,8 +2535,8 @@ void do_advance( CHAR_DATA *ch, char *argument )
 
     if ( ( level = atoi( arg2 ) ) < 1 || level > MAX_LEVEL )
     {
-	sprintf(buf,"Level must be 1 to %d.\n\r", MAX_LEVEL);
-	send_to_char(buf, ch);
+	sprintf( buf, "Level must be 1 to %d.\n\r", MAX_LEVEL );
+	send_to_char( buf, ch );
 	return;
     }
 
@@ -2639,20 +2555,20 @@ void do_advance( CHAR_DATA *ch, char *argument )
      */
     if ( level <= victim->level )
     {
-        int temp_prac;
+	int temp_prac;
 
 	send_to_char( "Lowering a player's level!\n\r", ch );
 	send_to_char( "**** OOOOHHHHHHHHHH  NNNNOOOO ****\n\r", victim );
 	temp_prac = victim->practice;
-	victim->level    = 1;
-	victim->exp      = exp_per_level(victim,victim->pcdata->points);
-	victim->max_hit  = 10;
+	victim->level = 1;
+	victim->exp = exp_per_level( victim, victim->pcdata->points );
+	victim->max_hit = 10;
 	victim->max_mana = 100;
 	victim->max_move = 100;
 	victim->practice = 0;
-	victim->hit      = victim->max_hit;
-	victim->mana     = victim->max_mana;
-	victim->move     = victim->max_move;
+	victim->hit = victim->max_hit;
+	victim->mana = victim->max_mana;
+	victim->move = victim->max_move;
 	advance_level( victim, true );
 	victim->practice = temp_prac;
     }
@@ -2662,21 +2578,19 @@ void do_advance( CHAR_DATA *ch, char *argument )
 	send_to_char( "**** OOOOHHHHHHHHHH  YYYYEEEESSS ****\n\r", victim );
     }
 
-    for ( iLevel = victim->level ; iLevel < level; iLevel++ )
+    for ( iLevel = victim->level; iLevel < level; iLevel++ )
     {
 	victim->level += 1;
-	advance_level( victim,true);
+	advance_level( victim, true );
     }
-    sprintf(buf,"You are now level %d.\n\r",victim->level);
-    send_to_char(buf,victim);
-    victim->exp   = exp_per_level(victim,victim->pcdata->points) 
+    sprintf( buf, "You are now level %d.\n\r", victim->level );
+    send_to_char( buf, victim );
+    victim->exp = exp_per_level( victim, victim->pcdata->points )
 		  * UMAX( 1, victim->level );
     victim->trust = 0;
-    save_char_obj(victim);
+    save_char_obj( victim );
     return;
 }
-
-
 
 void do_trust( CHAR_DATA *ch, char *argument )
 {
@@ -2697,14 +2611,14 @@ void do_trust( CHAR_DATA *ch, char *argument )
 
     if ( ( victim = get_char_world( ch, arg1 ) ) == NULL )
     {
-	send_to_char( "That player is not here.\n\r", ch);
+	send_to_char( "That player is not here.\n\r", ch );
 	return;
     }
 
     if ( ( level = atoi( arg2 ) ) < 0 || level > MAX_LEVEL )
     {
-	sprintf(buf, "Level must be 0 (reset) or 1 to %d.\n\r",MAX_LEVEL);
-	send_to_char(buf, ch);
+	sprintf( buf, "Level must be 0 (reset) or 1 to %d.\n\r", MAX_LEVEL );
+	send_to_char( buf, ch );
 	return;
     }
 
@@ -2718,8 +2632,6 @@ void do_trust( CHAR_DATA *ch, char *argument )
     return;
 }
 
-
-
 void do_restore( CHAR_DATA *ch, char *argument )
 {
     char arg[MAX_INPUT_LENGTH], buf[MAX_STRING_LENGTH];
@@ -2728,58 +2640,57 @@ void do_restore( CHAR_DATA *ch, char *argument )
     DESCRIPTOR_DATA *d;
 
     one_argument( argument, arg );
-    if (arg[0] == '\0' || !str_cmp(arg,"room"))
+    if ( arg[0] == '\0' || !str_cmp( arg, "room" ) )
     {
-    /* cure room */
-    	
-        for (vch = ch->in_room->people; vch != NULL; vch = vch->next_in_room)
-        {
-            affect_strip(vch,gsn_plague);
-            affect_strip(vch,gsn_poison);
-            affect_strip(vch,gsn_blindness);
-            affect_strip(vch,gsn_sleep);
-            affect_strip(vch,gsn_curse);
-            
-            vch->hit 	= vch->max_hit;
-            vch->mana	= vch->max_mana;
-            vch->move	= vch->max_move;
-            update_pos( vch);
-            act("$n has restored you.",ch,NULL,vch,TO_VICT);
-        }
+	/* cure room */
 
-        sprintf(buf,"$N restored room %d.",ch->in_room->vnum);
-        wiznet(buf,ch,NULL,WIZ_RESTORE,WIZ_SECURE,get_trust(ch));
-        
-        send_to_char("Room restored.\n\r",ch);
-        return;
+	for ( vch = ch->in_room->people; vch != NULL; vch = vch->next_in_room )
+	{
+	    affect_strip( vch, gsn_plague );
+	    affect_strip( vch, gsn_poison );
+	    affect_strip( vch, gsn_blindness );
+	    affect_strip( vch, gsn_sleep );
+	    affect_strip( vch, gsn_curse );
 
+	    vch->hit = vch->max_hit;
+	    vch->mana = vch->max_mana;
+	    vch->move = vch->max_move;
+	    update_pos( vch );
+	    act( "$n has restored you.", ch, NULL, vch, TO_VICT );
+	}
+
+	sprintf( buf, "$N restored room %d.", ch->in_room->vnum );
+	wiznet( buf, ch, NULL, WIZ_RESTORE, WIZ_SECURE, get_trust( ch ) );
+
+	send_to_char( "Room restored.\n\r", ch );
+	return;
     }
-    
-    if ( get_trust(ch) >=  MAX_LEVEL - 1 && !str_cmp(arg,"all"))
+
+    if ( get_trust( ch ) >= MAX_LEVEL - 1 && !str_cmp( arg, "all" ) )
     {
-    /* cure all */
-    	
-        for (d = descriptor_list; d != NULL; d = d->next)
-        {
+	/* cure all */
+
+	for ( d = descriptor_list; d != NULL; d = d->next )
+	{
 	    victim = d->character;
 
-	    if (victim == NULL || IS_NPC(victim))
+	    if ( victim == NULL || IS_NPC( victim ) )
 		continue;
-                
-            affect_strip(victim,gsn_plague);
-            affect_strip(victim,gsn_poison);
-            affect_strip(victim,gsn_blindness);
-            affect_strip(victim,gsn_sleep);
-            affect_strip(victim,gsn_curse);
-            
-            victim->hit 	= victim->max_hit;
-            victim->mana	= victim->max_mana;
-            victim->move	= victim->max_move;
-            update_pos( victim);
-	    if (victim->in_room != NULL)
-                act("$n has restored you.",ch,NULL,victim,TO_VICT);
-        }
-	send_to_char("All active players restored.\n\r",ch);
+
+	    affect_strip( victim, gsn_plague );
+	    affect_strip( victim, gsn_poison );
+	    affect_strip( victim, gsn_blindness );
+	    affect_strip( victim, gsn_sleep );
+	    affect_strip( victim, gsn_curse );
+
+	    victim->hit = victim->max_hit;
+	    victim->mana = victim->max_mana;
+	    victim->move = victim->max_move;
+	    update_pos( victim );
+	    if ( victim->in_room != NULL )
+		act( "$n has restored you.", ch, NULL, victim, TO_VICT );
+	}
+	send_to_char( "All active players restored.\n\r", ch );
 	return;
     }
 
@@ -2789,27 +2700,26 @@ void do_restore( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    affect_strip(victim,gsn_plague);
-    affect_strip(victim,gsn_poison);
-    affect_strip(victim,gsn_blindness);
-    affect_strip(victim,gsn_sleep);
-    affect_strip(victim,gsn_curse);
-    victim->hit  = victim->max_hit;
+    affect_strip( victim, gsn_plague );
+    affect_strip( victim, gsn_poison );
+    affect_strip( victim, gsn_blindness );
+    affect_strip( victim, gsn_sleep );
+    affect_strip( victim, gsn_curse );
+    victim->hit = victim->max_hit;
     victim->mana = victim->max_mana;
     victim->move = victim->max_move;
     update_pos( victim );
     act( "$n has restored you.", ch, NULL, victim, TO_VICT );
-    sprintf(buf,"$N restored %s",
-	IS_NPC(victim) ? victim->short_descr : victim->name);
-    wiznet(buf,ch,NULL,WIZ_RESTORE,WIZ_SECURE,get_trust(ch));
+    sprintf( buf, "$N restored %s",
+	     IS_NPC( victim ) ? victim->short_descr : victim->name );
+    wiznet( buf, ch, NULL, WIZ_RESTORE, WIZ_SECURE, get_trust( ch ) );
     send_to_char( "Ok.\n\r", ch );
     return;
 }
 
- 	
 void do_freeze( CHAR_DATA *ch, char *argument )
 {
-    char arg[MAX_INPUT_LENGTH],buf[MAX_STRING_LENGTH];
+    char arg[MAX_INPUT_LENGTH], buf[MAX_STRING_LENGTH];
     CHAR_DATA *victim;
 
     one_argument( argument, arg );
@@ -2826,7 +2736,7 @@ void do_freeze( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if ( IS_NPC(victim) )
+    if ( IS_NPC( victim ) )
     {
 	send_to_char( "Not on NPC's.\n\r", ch );
 	return;
@@ -2838,29 +2748,27 @@ void do_freeze( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if ( IS_SET(victim->act, PLR_FREEZE) )
+    if ( IS_SET( victim->act, PLR_FREEZE ) )
     {
-	REMOVE_BIT(victim->act, PLR_FREEZE);
+	REMOVE_BIT( victim->act, PLR_FREEZE );
 	send_to_char( "You can play again.\n\r", victim );
 	send_to_char( "FREEZE removed.\n\r", ch );
-	sprintf(buf,"$N thaws %s.",victim->name);
-	wiznet(buf,ch,NULL,WIZ_PENALTIES,WIZ_SECURE,0);
+	sprintf( buf, "$N thaws %s.", victim->name );
+	wiznet( buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0 );
     }
     else
     {
-	SET_BIT(victim->act, PLR_FREEZE);
+	SET_BIT( victim->act, PLR_FREEZE );
 	send_to_char( "You can't do ANYthing!\n\r", victim );
 	send_to_char( "FREEZE set.\n\r", ch );
-	sprintf(buf,"$N puts %s in the deep freeze.",victim->name);
-	wiznet(buf,ch,NULL,WIZ_PENALTIES,WIZ_SECURE,0);
+	sprintf( buf, "$N puts %s in the deep freeze.", victim->name );
+	wiznet( buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0 );
     }
 
     save_char_obj( victim );
 
     return;
 }
-
-
 
 void do_log( CHAR_DATA *ch, char *argument )
 {
@@ -2896,7 +2804,7 @@ void do_log( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if ( IS_NPC(victim) )
+    if ( IS_NPC( victim ) )
     {
 	send_to_char( "Not on NPC's.\n\r", ch );
 	return;
@@ -2905,25 +2813,23 @@ void do_log( CHAR_DATA *ch, char *argument )
     /*
      * No level check, gods can log anyone.
      */
-    if ( IS_SET(victim->act, PLR_LOG) )
+    if ( IS_SET( victim->act, PLR_LOG ) )
     {
-	REMOVE_BIT(victim->act, PLR_LOG);
+	REMOVE_BIT( victim->act, PLR_LOG );
 	send_to_char( "LOG removed.\n\r", ch );
     }
     else
     {
-	SET_BIT(victim->act, PLR_LOG);
+	SET_BIT( victim->act, PLR_LOG );
 	send_to_char( "LOG set.\n\r", ch );
     }
 
     return;
 }
 
-
-
 void do_noemote( CHAR_DATA *ch, char *argument )
 {
-    char arg[MAX_INPUT_LENGTH],buf[MAX_STRING_LENGTH];
+    char arg[MAX_INPUT_LENGTH], buf[MAX_STRING_LENGTH];
     CHAR_DATA *victim;
 
     one_argument( argument, arg );
@@ -2940,45 +2846,42 @@ void do_noemote( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-
     if ( get_trust( victim ) >= get_trust( ch ) )
     {
 	send_to_char( "You failed.\n\r", ch );
 	return;
     }
 
-    if ( IS_SET(victim->comm, COMM_NOEMOTE) )
+    if ( IS_SET( victim->comm, COMM_NOEMOTE ) )
     {
-	REMOVE_BIT(victim->comm, COMM_NOEMOTE);
+	REMOVE_BIT( victim->comm, COMM_NOEMOTE );
 	send_to_char( "You can emote again.\n\r", victim );
 	send_to_char( "NOEMOTE removed.\n\r", ch );
-	sprintf(buf,"$N restores emotes to %s.",victim->name);
-	wiznet(buf,ch,NULL,WIZ_PENALTIES,WIZ_SECURE,0);
+	sprintf( buf, "$N restores emotes to %s.", victim->name );
+	wiznet( buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0 );
     }
     else
     {
-	SET_BIT(victim->comm, COMM_NOEMOTE);
+	SET_BIT( victim->comm, COMM_NOEMOTE );
 	send_to_char( "You can't emote!\n\r", victim );
 	send_to_char( "NOEMOTE set.\n\r", ch );
-	sprintf(buf,"$N revokes %s's emotes.",victim->name);
-	wiznet(buf,ch,NULL,WIZ_PENALTIES,WIZ_SECURE,0);
+	sprintf( buf, "$N revokes %s's emotes.", victim->name );
+	wiznet( buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0 );
     }
 
     return;
 }
 
-
-
 void do_noshout( CHAR_DATA *ch, char *argument )
 {
-    char arg[MAX_INPUT_LENGTH],buf[MAX_STRING_LENGTH];
+    char arg[MAX_INPUT_LENGTH], buf[MAX_STRING_LENGTH];
     CHAR_DATA *victim;
 
     one_argument( argument, arg );
 
     if ( arg[0] == '\0' )
     {
-	send_to_char( "Noshout whom?\n\r",ch);
+	send_to_char( "Noshout whom?\n\r", ch );
 	return;
     }
 
@@ -2988,7 +2891,7 @@ void do_noshout( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if ( IS_NPC(victim) )
+    if ( IS_NPC( victim ) )
     {
 	send_to_char( "Not on NPC's.\n\r", ch );
 	return;
@@ -3000,31 +2903,29 @@ void do_noshout( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if ( IS_SET(victim->comm, COMM_NOSHOUT) )
+    if ( IS_SET( victim->comm, COMM_NOSHOUT ) )
     {
-	REMOVE_BIT(victim->comm, COMM_NOSHOUT);
+	REMOVE_BIT( victim->comm, COMM_NOSHOUT );
 	send_to_char( "You can shout again.\n\r", victim );
 	send_to_char( "NOSHOUT removed.\n\r", ch );
-	sprintf(buf,"$N restores shouts to %s.",victim->name);
-	wiznet(buf,ch,NULL,WIZ_PENALTIES,WIZ_SECURE,0);
+	sprintf( buf, "$N restores shouts to %s.", victim->name );
+	wiznet( buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0 );
     }
     else
     {
-	SET_BIT(victim->comm, COMM_NOSHOUT);
+	SET_BIT( victim->comm, COMM_NOSHOUT );
 	send_to_char( "You can't shout!\n\r", victim );
 	send_to_char( "NOSHOUT set.\n\r", ch );
-	sprintf(buf,"$N revokes %s's shouts.",victim->name);
-	wiznet(buf,ch,NULL,WIZ_PENALTIES,WIZ_SECURE,0);
+	sprintf( buf, "$N revokes %s's shouts.", victim->name );
+	wiznet( buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0 );
     }
 
     return;
 }
 
-
-
 void do_notell( CHAR_DATA *ch, char *argument )
 {
-    char arg[MAX_INPUT_LENGTH],buf[MAX_STRING_LENGTH];
+    char arg[MAX_INPUT_LENGTH], buf[MAX_STRING_LENGTH];
     CHAR_DATA *victim;
 
     one_argument( argument, arg );
@@ -3047,27 +2948,25 @@ void do_notell( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if ( IS_SET(victim->comm, COMM_NOTELL) )
+    if ( IS_SET( victim->comm, COMM_NOTELL ) )
     {
-	REMOVE_BIT(victim->comm, COMM_NOTELL);
+	REMOVE_BIT( victim->comm, COMM_NOTELL );
 	send_to_char( "You can tell again.\n\r", victim );
 	send_to_char( "NOTELL removed.\n\r", ch );
-	sprintf(buf,"$N restores tells to %s.",victim->name);
-	wiznet(buf,ch,NULL,WIZ_PENALTIES,WIZ_SECURE,0);
+	sprintf( buf, "$N restores tells to %s.", victim->name );
+	wiznet( buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0 );
     }
     else
     {
-	SET_BIT(victim->comm, COMM_NOTELL);
+	SET_BIT( victim->comm, COMM_NOTELL );
 	send_to_char( "You can't tell!\n\r", victim );
 	send_to_char( "NOTELL set.\n\r", ch );
-	sprintf(buf,"$N revokes %s's tells.",victim->name);
-	wiznet(buf,ch,NULL,WIZ_PENALTIES,WIZ_SECURE,0);
+	sprintf( buf, "$N revokes %s's tells.", victim->name );
+	wiznet( buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0 );
     }
 
     return;
 }
-
-
 
 void do_peace( CHAR_DATA *ch, char *argument )
 {
@@ -3077,8 +2976,8 @@ void do_peace( CHAR_DATA *ch, char *argument )
     {
 	if ( rch->fighting != NULL )
 	    stop_fighting( rch, true );
-	if (IS_NPC(rch) && IS_SET(rch->act,ACT_AGGRESSIVE))
-	    REMOVE_BIT(rch->act,ACT_AGGRESSIVE);
+	if ( IS_NPC( rch ) && IS_SET( rch->act, ACT_AGGRESSIVE ) )
+	    REMOVE_BIT( rch->act, ACT_AGGRESSIVE );
     }
 
     send_to_char( "Ok.\n\r", ch );
@@ -3092,12 +2991,12 @@ void do_wizlock( CHAR_DATA *ch, char *argument )
 
     if ( wizlock )
     {
-	wiznet("$N has wizlocked the game.",ch,NULL,0,0,0);
+	wiznet( "$N has wizlocked the game.", ch, NULL, 0, 0, 0 );
 	send_to_char( "Game wizlocked.\n\r", ch );
     }
     else
     {
-	wiznet("$N removes wizlock.",ch,NULL,0,0,0);
+	wiznet( "$N removes wizlock.", ch, NULL, 0, 0, 0 );
 	send_to_char( "Game un-wizlocked.\n\r", ch );
     }
 
@@ -3110,21 +3009,20 @@ void do_newlock( CHAR_DATA *ch, char *argument )
 {
     extern bool newlock;
     newlock = !newlock;
- 
+
     if ( newlock )
     {
-	wiznet("$N locks out new characters.",ch,NULL,0,0,0);
-        send_to_char( "New characters have been locked out.\n\r", ch );
+	wiznet( "$N locks out new characters.", ch, NULL, 0, 0, 0 );
+	send_to_char( "New characters have been locked out.\n\r", ch );
     }
     else
     {
-	wiznet("$N allows new characters back in.",ch,NULL,0,0,0);
-        send_to_char( "Newlock removed.\n\r", ch );
+	wiznet( "$N allows new characters back in.", ch, NULL, 0, 0, 0 );
+	send_to_char( "Newlock removed.\n\r", ch );
     }
- 
+
     return;
 }
-
 
 void do_slookup( CHAR_DATA *ch, char *argument )
 {
@@ -3145,8 +3043,8 @@ void do_slookup( CHAR_DATA *ch, char *argument )
 	{
 	    if ( skill_table[sn].name == NULL )
 		break;
-	    sprintf( buf, "Sn: %3d  Slot: %3d  Skill/spell: '%s'\n\r",
-		sn, skill_table[sn].slot, skill_table[sn].name );
+	    sprintf( buf, "Sn: %3d  Slot: %3d  Skill/spell: '%s'\n\r", sn,
+		     skill_table[sn].slot, skill_table[sn].name );
 	    send_to_char( buf, ch );
 	}
     }
@@ -3158,8 +3056,8 @@ void do_slookup( CHAR_DATA *ch, char *argument )
 	    return;
 	}
 
-	sprintf( buf, "Sn: %3d  Slot: %3d  Skill/spell: '%s'\n\r",
-	    sn, skill_table[sn].slot, skill_table[sn].name );
+	sprintf( buf, "Sn: %3d  Slot: %3d  Skill/spell: '%s'\n\r", sn,
+		 skill_table[sn].slot, skill_table[sn].name );
 	send_to_char( buf, ch );
     }
 
@@ -3172,51 +3070,50 @@ void do_set( CHAR_DATA *ch, char *argument )
 {
     char arg[MAX_INPUT_LENGTH];
 
-    argument = one_argument(argument,arg);
+    argument = one_argument( argument, arg );
 
-    if (arg[0] == '\0')
+    if ( arg[0] == '\0' )
     {
-	send_to_char("Syntax:\n\r",ch);
-	send_to_char("  set mob   <name> <field> <value>\n\r",ch);
-	send_to_char("  set obj   <name> <field> <value>\n\r",ch);
-	send_to_char("  set room  <room> <field> <value>\n\r",ch);
-        send_to_char("  set skill <name> <spell or skill> <value>\n\r",ch);
+	send_to_char( "Syntax:\n\r", ch );
+	send_to_char( "  set mob   <name> <field> <value>\n\r", ch );
+	send_to_char( "  set obj   <name> <field> <value>\n\r", ch );
+	send_to_char( "  set room  <room> <field> <value>\n\r", ch );
+	send_to_char( "  set skill <name> <spell or skill> <value>\n\r", ch );
 	return;
     }
 
-    if (!str_prefix(arg,"mobile") || !str_prefix(arg,"character"))
+    if ( !str_prefix( arg, "mobile" ) || !str_prefix( arg, "character" ) )
     {
-	do_function(ch, &do_mset, argument);
+	do_function( ch, &do_mset, argument );
 	return;
     }
 
-    if (!str_prefix(arg,"skill") || !str_prefix(arg,"spell"))
+    if ( !str_prefix( arg, "skill" ) || !str_prefix( arg, "spell" ) )
     {
-	do_function(ch, &do_sset, argument);
+	do_function( ch, &do_sset, argument );
 	return;
     }
 
-    if (!str_prefix(arg,"object"))
+    if ( !str_prefix( arg, "object" ) )
     {
-	do_function(ch, &do_oset, argument);
+	do_function( ch, &do_oset, argument );
 	return;
     }
 
-    if (!str_prefix(arg,"room"))
+    if ( !str_prefix( arg, "room" ) )
     {
-	do_function(ch, &do_rset, argument);
+	do_function( ch, &do_rset, argument );
 	return;
     }
     /* echo syntax */
-    do_function(ch, &do_set, "");
+    do_function( ch, &do_set, "" );
 }
-
 
 void do_sset( CHAR_DATA *ch, char *argument )
 {
-    char arg1 [MAX_INPUT_LENGTH];
-    char arg2 [MAX_INPUT_LENGTH];
-    char arg3 [MAX_INPUT_LENGTH];
+    char arg1[MAX_INPUT_LENGTH];
+    char arg2[MAX_INPUT_LENGTH];
+    char arg3[MAX_INPUT_LENGTH];
     CHAR_DATA *victim;
     int value;
     int sn;
@@ -3228,10 +3125,11 @@ void do_sset( CHAR_DATA *ch, char *argument )
 
     if ( arg1[0] == '\0' || arg2[0] == '\0' || arg3[0] == '\0' )
     {
-	send_to_char( "Syntax:\n\r",ch);
-	send_to_char( "  set skill <name> <spell or skill> <value>\n\r", ch);
-	send_to_char( "  set skill <name> all <value>\n\r",ch);  
-	send_to_char("   (use the name of the skill, not the number)\n\r",ch);
+	send_to_char( "Syntax:\n\r", ch );
+	send_to_char( "  set skill <name> <spell or skill> <value>\n\r", ch );
+	send_to_char( "  set skill <name> all <value>\n\r", ch );
+	send_to_char( "   (use the name of the skill, not the number)\n\r",
+		      ch );
 	return;
     }
 
@@ -3241,14 +3139,14 @@ void do_sset( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if ( IS_NPC(victim) )
+    if ( IS_NPC( victim ) )
     {
 	send_to_char( "Not on NPC's.\n\r", ch );
 	return;
     }
 
     fAll = !str_cmp( arg2, "all" );
-    sn   = 0;
+    sn = 0;
     if ( !fAll && ( sn = skill_lookup( arg2 ) ) < 0 )
     {
 	send_to_char( "No such skill or spell.\n\r", ch );
@@ -3276,7 +3174,7 @@ void do_sset( CHAR_DATA *ch, char *argument )
 	for ( sn = 0; sn < MAX_SKILL; sn++ )
 	{
 	    if ( skill_table[sn].name != NULL )
-		victim->pcdata->learned[sn]	= value;
+		victim->pcdata->learned[sn] = value;
 	}
     }
     else
@@ -3287,12 +3185,11 @@ void do_sset( CHAR_DATA *ch, char *argument )
     return;
 }
 
-
 void do_mset( CHAR_DATA *ch, char *argument )
 {
-    char arg1 [MAX_INPUT_LENGTH];
-    char arg2 [MAX_INPUT_LENGTH];
-    char arg3 [MAX_INPUT_LENGTH];
+    char arg1[MAX_INPUT_LENGTH];
+    char arg2[MAX_INPUT_LENGTH];
+    char arg3[MAX_INPUT_LENGTH];
     char buf[100];
     CHAR_DATA *victim;
     int value;
@@ -3304,12 +3201,12 @@ void do_mset( CHAR_DATA *ch, char *argument )
 
     if ( arg1[0] == '\0' || arg2[0] == '\0' || arg3[0] == '\0' )
     {
-	send_to_char("Syntax:\n\r",ch);
-	send_to_char("  set char <name> <field> <value>\n\r",ch); 
-	send_to_char( "  Field being one of:\n\r",			ch );
-	send_to_char( "    str int wis dex con sex class level\n\r",	ch );
-	send_to_char( "    race group gold silver hp mana move prac\n\r",ch);
-	send_to_char( "    align train thirst hunger drunk full\n\r",	ch );
+	send_to_char( "Syntax:\n\r", ch );
+	send_to_char( "  set char <name> <field> <value>\n\r", ch );
+	send_to_char( "  Field being one of:\n\r", ch );
+	send_to_char( "    str int wis dex con sex class level\n\r", ch );
+	send_to_char( "    race group gold silver hp mana move prac\n\r", ch );
+	send_to_char( "    align train thirst hunger drunk full\n\r", ch );
 	return;
     }
 
@@ -3332,12 +3229,11 @@ void do_mset( CHAR_DATA *ch, char *argument )
      */
     if ( !str_cmp( arg2, "str" ) )
     {
-	if ( value < 3 || value > get_max_train(victim,STAT_STR) )
+	if ( value < 3 || value > get_max_train( victim, STAT_STR ) )
 	{
-	    sprintf(buf,
-		"Strength range is 3 to %d\n\r.",
-		get_max_train(victim,STAT_STR));
-	    send_to_char(buf,ch);
+	    sprintf( buf, "Strength range is 3 to %d\n\r.",
+		     get_max_train( victim, STAT_STR ) );
+	    send_to_char( buf, ch );
 	    return;
 	}
 
@@ -3347,25 +3243,24 @@ void do_mset( CHAR_DATA *ch, char *argument )
 
     if ( !str_cmp( arg2, "int" ) )
     {
-        if ( value < 3 || value > get_max_train(victim,STAT_INT) )
-        {
-            sprintf(buf,
-		"Intelligence range is 3 to %d.\n\r",
-		get_max_train(victim,STAT_INT));
-            send_to_char(buf,ch);
-            return;
-        }
- 
-        victim->perm_stat[STAT_INT] = value;
-        return;
+	if ( value < 3 || value > get_max_train( victim, STAT_INT ) )
+	{
+	    sprintf( buf, "Intelligence range is 3 to %d.\n\r",
+		     get_max_train( victim, STAT_INT ) );
+	    send_to_char( buf, ch );
+	    return;
+	}
+
+	victim->perm_stat[STAT_INT] = value;
+	return;
     }
 
     if ( !str_cmp( arg2, "wis" ) )
     {
-	if ( value < 3 || value > get_max_train(victim,STAT_WIS) )
+	if ( value < 3 || value > get_max_train( victim, STAT_WIS ) )
 	{
-	    sprintf(buf,
-		"Wisdom range is 3 to %d.\n\r",get_max_train(victim,STAT_WIS));
+	    sprintf( buf, "Wisdom range is 3 to %d.\n\r",
+		     get_max_train( victim, STAT_WIS ) );
 	    send_to_char( buf, ch );
 	    return;
 	}
@@ -3376,11 +3271,10 @@ void do_mset( CHAR_DATA *ch, char *argument )
 
     if ( !str_cmp( arg2, "dex" ) )
     {
-	if ( value < 3 || value > get_max_train(victim,STAT_DEX) )
+	if ( value < 3 || value > get_max_train( victim, STAT_DEX ) )
 	{
-	    sprintf(buf,
-		"Dexterity range is 3 to %d.\n\r",
-		get_max_train(victim,STAT_DEX));
+	    sprintf( buf, "Dexterity range is 3 to %d.\n\r",
+		     get_max_train( victim, STAT_DEX ) );
 	    send_to_char( buf, ch );
 	    return;
 	}
@@ -3391,11 +3285,10 @@ void do_mset( CHAR_DATA *ch, char *argument )
 
     if ( !str_cmp( arg2, "con" ) )
     {
-	if ( value < 3 || value > get_max_train(victim,STAT_CON) )
+	if ( value < 3 || value > get_max_train( victim, STAT_CON ) )
 	{
-	    sprintf(buf,
-		"Constitution range is 3 to %d.\n\r",
-		get_max_train(victim,STAT_CON));
+	    sprintf( buf, "Constitution range is 3 to %d.\n\r",
+		     get_max_train( victim, STAT_CON ) );
 	    send_to_char( buf, ch );
 	    return;
 	}
@@ -3412,7 +3305,7 @@ void do_mset( CHAR_DATA *ch, char *argument )
 	    return;
 	}
 	victim->sex = value;
-	if (!IS_NPC(victim))
+	if ( !IS_NPC( victim ) )
 	    victim->pcdata->true_sex = value;
 	return;
     }
@@ -3421,27 +3314,27 @@ void do_mset( CHAR_DATA *ch, char *argument )
     {
 	int class;
 
-	if (IS_NPC(victim))
+	if ( IS_NPC( victim ) )
 	{
-	    send_to_char("Mobiles have no class.\n\r",ch);
+	    send_to_char( "Mobiles have no class.\n\r", ch );
 	    return;
 	}
 
-	class = class_lookup(arg3);
+	class = class_lookup( arg3 );
 	if ( class == -1 )
 	{
 	    char buf[MAX_STRING_LENGTH];
 
-        	strcpy( buf, "Possible classes are: " );
-        	for ( class = 0; class < MAX_CLASS; class++ )
-        	{
-            	    if ( class > 0 )
-                    	strcat( buf, " " );
-            	    strcat( buf, class_table[class].name );
-        	}
-            strcat( buf, ".\n\r" );
+	    strcpy( buf, "Possible classes are: " );
+	    for ( class = 0; class < MAX_CLASS; class++ )
+	    {
+		if ( class > 0 )
+		    strcat( buf, " " );
+		strcat( buf, class_table[class].name );
+	    }
+	    strcat( buf, ".\n\r" );
 
-	    send_to_char(buf,ch);
+	    send_to_char( buf, ch );
 	    return;
 	}
 
@@ -3451,7 +3344,7 @@ void do_mset( CHAR_DATA *ch, char *argument )
 
     if ( !str_prefix( arg2, "level" ) )
     {
-	if ( !IS_NPC(victim) )
+	if ( !IS_NPC( victim ) )
 	{
 	    send_to_char( "Not on PC's.\n\r", ch );
 	    return;
@@ -3459,8 +3352,8 @@ void do_mset( CHAR_DATA *ch, char *argument )
 
 	if ( value < 0 || value > MAX_LEVEL )
 	{
-	    sprintf(buf, "Level range is 0 to %d.\n\r", MAX_LEVEL);
-	    send_to_char(buf, ch);
+	    sprintf( buf, "Level range is 0 to %d.\n\r", MAX_LEVEL );
+	    send_to_char( buf, ch );
 	    return;
 	}
 	victim->level = value;
@@ -3478,7 +3371,7 @@ void do_mset( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if ( !str_prefix(arg2, "silver" ) )
+    if ( !str_prefix( arg2, "silver" ) )
     {
 	if ( value < 0 )
 	{
@@ -3497,8 +3390,8 @@ void do_mset( CHAR_DATA *ch, char *argument )
 	    return;
 	}
 	victim->max_hit = value;
-        if (!IS_NPC(victim))
-            victim->pcdata->perm_hit = value;
+	if ( !IS_NPC( victim ) )
+	    victim->pcdata->perm_hit = value;
 	return;
     }
 
@@ -3510,8 +3403,8 @@ void do_mset( CHAR_DATA *ch, char *argument )
 	    return;
 	}
 	victim->max_mana = value;
-        if (!IS_NPC(victim))
-            victim->pcdata->perm_mana = value;
+	if ( !IS_NPC( victim ) )
+	    victim->pcdata->perm_mana = value;
 	return;
     }
 
@@ -3523,8 +3416,8 @@ void do_mset( CHAR_DATA *ch, char *argument )
 	    return;
 	}
 	victim->max_move = value;
-        if (!IS_NPC(victim))
-            victim->pcdata->perm_move = value;
+	if ( !IS_NPC( victim ) )
+	    victim->pcdata->perm_move = value;
 	return;
     }
 
@@ -3539,11 +3432,12 @@ void do_mset( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if ( !str_prefix( arg2, "train" ))
+    if ( !str_prefix( arg2, "train" ) )
     {
-	if (value < 0 || value > 50 )
+	if ( value < 0 || value > 50 )
 	{
-	    send_to_char("Training session range is 0 to 50 sessions.\n\r",ch);
+	    send_to_char( "Training session range is 0 to 50 sessions.\n\r",
+			  ch );
 	    return;
 	}
 	victim->train = value;
@@ -3563,7 +3457,7 @@ void do_mset( CHAR_DATA *ch, char *argument )
 
     if ( !str_prefix( arg2, "thirst" ) )
     {
-	if ( IS_NPC(victim) )
+	if ( IS_NPC( victim ) )
 	{
 	    send_to_char( "Not on NPC's.\n\r", ch );
 	    return;
@@ -3581,7 +3475,7 @@ void do_mset( CHAR_DATA *ch, char *argument )
 
     if ( !str_prefix( arg2, "drunk" ) )
     {
-	if ( IS_NPC(victim) )
+	if ( IS_NPC( victim ) )
 	{
 	    send_to_char( "Not on NPC's.\n\r", ch );
 	    return;
@@ -3599,7 +3493,7 @@ void do_mset( CHAR_DATA *ch, char *argument )
 
     if ( !str_prefix( arg2, "full" ) )
     {
-	if ( IS_NPC(victim) )
+	if ( IS_NPC( victim ) )
 	{
 	    send_to_char( "Not on NPC's.\n\r", ch );
 	    return;
@@ -3617,69 +3511,68 @@ void do_mset( CHAR_DATA *ch, char *argument )
 
     if ( !str_prefix( arg2, "hunger" ) )
     {
-        if ( IS_NPC(victim) )
-        {
-            send_to_char( "Not on NPC's.\n\r", ch );
-            return;
-        }
- 
-        if ( value < -1 || value > 100 )
-        {
-            send_to_char( "Full range is -1 to 100.\n\r", ch );
-            return;
-        }
- 
-        victim->pcdata->condition[COND_HUNGER] = value;
-        return;
-    }
-
-    if (!str_prefix( arg2, "race" ) )
-    {
-	int race;
-
-	race = race_lookup(arg3);
-
-	if ( race == 0)
+	if ( IS_NPC( victim ) )
 	{
-	    send_to_char("That is not a valid race.\n\r",ch);
+	    send_to_char( "Not on NPC's.\n\r", ch );
 	    return;
 	}
 
-	if (!IS_NPC(victim) && !race_table[race].pc_race)
+	if ( value < -1 || value > 100 )
 	{
-	    send_to_char("That is not a valid player race.\n\r",ch);
+	    send_to_char( "Full range is -1 to 100.\n\r", ch );
+	    return;
+	}
+
+	victim->pcdata->condition[COND_HUNGER] = value;
+	return;
+    }
+
+    if ( !str_prefix( arg2, "race" ) )
+    {
+	int race;
+
+	race = race_lookup( arg3 );
+
+	if ( race == 0 )
+	{
+	    send_to_char( "That is not a valid race.\n\r", ch );
+	    return;
+	}
+
+	if ( !IS_NPC( victim ) && !race_table[race].pc_race )
+	{
+	    send_to_char( "That is not a valid player race.\n\r", ch );
 	    return;
 	}
 
 	victim->race = race;
 	return;
     }
-   
-    if (!str_prefix(arg2,"group"))
+
+    if ( !str_prefix( arg2, "group" ) )
     {
-	if (!IS_NPC(victim))
+	if ( !IS_NPC( victim ) )
 	{
-	    send_to_char("Only on NPCs.\n\r",ch);
+	    send_to_char( "Only on NPCs.\n\r", ch );
 	    return;
 	}
 	victim->group = value;
 	return;
     }
 
-
     /*
      * Generate usage message.
      */
-    do_function(ch, &do_mset, "" );
+    do_function( ch, &do_mset, "" );
     return;
 }
 
 void do_string( CHAR_DATA *ch, char *argument )
 {
-    char type [MAX_INPUT_LENGTH];
-    char arg1 [MAX_INPUT_LENGTH];
-    char arg2 [MAX_INPUT_LENGTH];
-    char arg3 [MAX_INPUT_LENGTH];
+    char type[MAX_INPUT_LENGTH];
+    char arg1[MAX_INPUT_LENGTH];
+    char arg2[MAX_INPUT_LENGTH];
+    char arg3[MAX_INPUT_LENGTH];
     CHAR_DATA *victim;
     OBJ_DATA *obj;
 
@@ -3690,155 +3583,153 @@ void do_string( CHAR_DATA *ch, char *argument )
     argument = one_argument( argument, arg2 );
     strcpy( arg3, argument );
 
-    if ( type[0] == '\0' || arg1[0] == '\0' || arg2[0] == '\0' || arg3[0] == '\0' )
+    if ( type[0] == '\0' || arg1[0] == '\0' || arg2[0] == '\0'
+	 || arg3[0] == '\0' )
     {
-	send_to_char("Syntax:\n\r",ch);
-	send_to_char("  string char <name> <field> <string>\n\r",ch);
-	send_to_char("    fields: name short long desc title spec\n\r",ch);
-	send_to_char("  string obj  <name> <field> <string>\n\r",ch);
-	send_to_char("    fields: name short long extended\n\r",ch);
+	send_to_char( "Syntax:\n\r", ch );
+	send_to_char( "  string char <name> <field> <string>\n\r", ch );
+	send_to_char( "    fields: name short long desc title spec\n\r", ch );
+	send_to_char( "  string obj  <name> <field> <string>\n\r", ch );
+	send_to_char( "    fields: name short long extended\n\r", ch );
 	return;
     }
-    
-    if (!str_prefix(type,"character") || !str_prefix(type,"mobile"))
+
+    if ( !str_prefix( type, "character" ) || !str_prefix( type, "mobile" ) )
     {
-    	if ( ( victim = get_char_world( ch, arg1 ) ) == NULL )
-    	{
+	if ( ( victim = get_char_world( ch, arg1 ) ) == NULL )
+	{
 	    send_to_char( "They aren't here.\n\r", ch );
 	    return;
-    	}
+	}
 
 	/* clear zone for mobs */
 	victim->zone = NULL;
 
 	/* string something */
 
-     	if ( !str_prefix( arg2, "name" ) )
-    	{
-	    if ( !IS_NPC(victim) )
+	if ( !str_prefix( arg2, "name" ) )
+	{
+	    if ( !IS_NPC( victim ) )
 	    {
-	    	send_to_char( "Not on PC's.\n\r", ch );
-	    	return;
+		send_to_char( "Not on PC's.\n\r", ch );
+		return;
 	    }
 	    free_string( victim->name );
 	    victim->name = str_dup( arg3 );
 	    return;
-    	}
-    	
-    	if ( !str_prefix( arg2, "description" ) )
-    	{
-    	    free_string(victim->description);
-    	    victim->description = str_dup(arg3);
-    	    return;
-    	}
+	}
 
-    	if ( !str_prefix( arg2, "short" ) )
-    	{
+	if ( !str_prefix( arg2, "description" ) )
+	{
+	    free_string( victim->description );
+	    victim->description = str_dup( arg3 );
+	    return;
+	}
+
+	if ( !str_prefix( arg2, "short" ) )
+	{
 	    free_string( victim->short_descr );
 	    victim->short_descr = str_dup( arg3 );
 	    return;
-    	}
+	}
 
-    	if ( !str_prefix( arg2, "long" ) )
-    	{
+	if ( !str_prefix( arg2, "long" ) )
+	{
 	    free_string( victim->long_descr );
-	    strcat(arg3,"\n\r");
+	    strcat( arg3, "\n\r" );
 	    victim->long_descr = str_dup( arg3 );
 	    return;
-    	}
+	}
 
-    	if ( !str_prefix( arg2, "title" ) )
-    	{
-	    if ( IS_NPC(victim) )
+	if ( !str_prefix( arg2, "title" ) )
+	{
+	    if ( IS_NPC( victim ) )
 	    {
-	    	send_to_char( "Not on NPC's.\n\r", ch );
-	    	return;
+		send_to_char( "Not on NPC's.\n\r", ch );
+		return;
 	    }
 
 	    set_title( victim, arg3 );
 	    return;
-    	}
+	}
 
-    	if ( !str_prefix( arg2, "spec" ) )
-    	{
-	    if ( !IS_NPC(victim) )
+	if ( !str_prefix( arg2, "spec" ) )
+	{
+	    if ( !IS_NPC( victim ) )
 	    {
-	    	send_to_char( "Not on PC's.\n\r", ch );
-	    	return;
+		send_to_char( "Not on PC's.\n\r", ch );
+		return;
 	    }
 
 	    if ( ( victim->spec_fun = spec_lookup( arg3 ) ) == 0 )
 	    {
-	    	send_to_char( "No such spec fun.\n\r", ch );
-	    	return;
+		send_to_char( "No such spec fun.\n\r", ch );
+		return;
 	    }
 
 	    return;
-    	}
+	}
     }
-    
-    if (!str_prefix(type,"object"))
+
+    if ( !str_prefix( type, "object" ) )
     {
-    	/* string an obj */
-    	
-   	if ( ( obj = get_obj_world( ch, arg1 ) ) == NULL )
-    	{
+	/* string an obj */
+
+	if ( ( obj = get_obj_world( ch, arg1 ) ) == NULL )
+	{
 	    send_to_char( "Nothing like that in heaven or earth.\n\r", ch );
 	    return;
-    	}
-    	
-        if ( !str_prefix( arg2, "name" ) )
-    	{
+	}
+
+	if ( !str_prefix( arg2, "name" ) )
+	{
 	    free_string( obj->name );
 	    obj->name = str_dup( arg3 );
 	    return;
-    	}
+	}
 
-    	if ( !str_prefix( arg2, "short" ) )
-    	{
+	if ( !str_prefix( arg2, "short" ) )
+	{
 	    free_string( obj->short_descr );
 	    obj->short_descr = str_dup( arg3 );
 	    return;
-    	}
+	}
 
-    	if ( !str_prefix( arg2, "long" ) )
-    	{
+	if ( !str_prefix( arg2, "long" ) )
+	{
 	    free_string( obj->description );
 	    obj->description = str_dup( arg3 );
 	    return;
-    	}
+	}
 
-    	if ( !str_prefix( arg2, "ed" ) || !str_prefix( arg2, "extended"))
-    	{
+	if ( !str_prefix( arg2, "ed" ) || !str_prefix( arg2, "extended" ) )
+	{
 	    EXTRA_DESCR_DATA *ed;
 	    char buf[MAX_STRING_LENGTH];
 
 	    argument = one_argument( argument, arg3 );
 	    if ( argument[0] == '\0' )
 	    {
-	    	send_to_char( "Syntax: oset <object> ed <keyword> <string>\n\r",
-		    ch );
-	    	return;
+		send_to_char( "Syntax: oset <object> ed <keyword> <string>\n\r",
+			      ch );
+		return;
 	    }
 
-	    snprintf( buf, sizeof(buf), "%s\n\r", argument );
+	    snprintf( buf, sizeof( buf ), "%s\n\r", argument );
 
 	    ed = new_extra_descr();
 
-	    ed->keyword		= str_dup( arg3     );
-	    ed->description	= str_dup( buf );
-	    ed->next		= obj->extra_descr;
-	    obj->extra_descr	= ed;
+	    ed->keyword = str_dup( arg3 );
+	    ed->description = str_dup( buf );
+	    ed->next = obj->extra_descr;
+	    obj->extra_descr = ed;
 	    return;
-    	}
+	}
     }
-    
-    	
+
     /* echo bad use message */
-    do_function(ch, &do_string, "");
+    do_function( ch, &do_string, "" );
 }
-
-
 
 /*
  * Some values of some objects are indexes into tables.
@@ -3855,14 +3746,14 @@ static bool valid_obj_value( OBJ_DATA *obj, int i, int value )
 	if ( i == 0 )
 	    return true;
 	return value >= 0 && value < MAX_SKILL
-	    && skill_table[value].name != NULL;
+	       && skill_table[value].name != NULL;
 
     case ITEM_WAND:
     case ITEM_STAFF:
 	if ( i != 3 )
 	    return true;
 	return value >= 0 && value < MAX_SKILL
-	    && skill_table[value].name != NULL;
+	       && skill_table[value].name != NULL;
 
     case ITEM_DRINK_CON:
     case ITEM_FOUNTAIN:
@@ -3881,20 +3772,19 @@ static bool valid_obj_value( OBJ_DATA *obj, int i, int value )
     case ITEM_JUKEBOX:
 	if ( i == 0 )
 	    return value >= -1;
-	return value == -1 || ( value >= 0 && value < MAX_SONGS
-	    && song_table[value].name != NULL );
+	return value == -1
+	       || ( value >= 0 && value < MAX_SONGS
+		    && song_table[value].name != NULL );
     }
 
     return true;
 }
 
-
-
 void do_oset( CHAR_DATA *ch, char *argument )
 {
-    char arg1 [MAX_INPUT_LENGTH];
-    char arg2 [MAX_INPUT_LENGTH];
-    char arg3 [MAX_INPUT_LENGTH];
+    char arg1[MAX_INPUT_LENGTH];
+    char arg2[MAX_INPUT_LENGTH];
+    char arg3[MAX_INPUT_LENGTH];
     OBJ_DATA *obj;
     int value;
     int i;
@@ -3906,11 +3796,12 @@ void do_oset( CHAR_DATA *ch, char *argument )
 
     if ( arg1[0] == '\0' || arg2[0] == '\0' || arg3[0] == '\0' )
     {
-	send_to_char("Syntax:\n\r",ch);
-	send_to_char("  set obj <object> <field> <value>\n\r",ch);
-	send_to_char("  Field being one of:\n\r",				ch );
-	send_to_char("    value0 value1 value2 value3 value4 (v1-v4)\n\r",	ch );
-	send_to_char("    extra wear level weight cost timer\n\r",		ch );
+	send_to_char( "Syntax:\n\r", ch );
+	send_to_char( "  set obj <object> <field> <value>\n\r", ch );
+	send_to_char( "  Field being one of:\n\r", ch );
+	send_to_char( "    value0 value1 value2 value3 value4 (v1-v4)\n\r",
+		      ch );
+	send_to_char( "    extra wear level weight cost timer\n\r", ch );
 	return;
     }
 
@@ -3932,7 +3823,7 @@ void do_oset( CHAR_DATA *ch, char *argument )
 	full[5] += i;
 	brief[1] += i;
 	if ( ( !str_cmp( arg2, full ) || !str_cmp( arg2, brief ) )
-	&&   !valid_obj_value( obj, i, value ) )
+	     && !valid_obj_value( obj, i, value ) )
 	{
 	    send_to_char( "That value is not valid for that object.\n\r", ch );
 	    return;
@@ -3944,7 +3835,7 @@ void do_oset( CHAR_DATA *ch, char *argument )
      */
     if ( !str_cmp( arg2, "value0" ) || !str_cmp( arg2, "v0" ) )
     {
-	obj->value[0] = UMIN(50,value);
+	obj->value[0] = UMIN( 50, value );
 	return;
     }
 
@@ -3989,7 +3880,7 @@ void do_oset( CHAR_DATA *ch, char *argument )
 	obj->level = value;
 	return;
     }
-	
+
     if ( !str_prefix( arg2, "weight" ) )
     {
 	obj->weight = value;
@@ -4007,21 +3898,19 @@ void do_oset( CHAR_DATA *ch, char *argument )
 	obj->timer = value;
 	return;
     }
-	
+
     /*
      * Generate usage message.
      */
-    do_function(ch, &do_oset, "" );
+    do_function( ch, &do_oset, "" );
     return;
 }
 
-
-
 void do_rset( CHAR_DATA *ch, char *argument )
 {
-    char arg1 [MAX_INPUT_LENGTH];
-    char arg2 [MAX_INPUT_LENGTH];
-    char arg3 [MAX_INPUT_LENGTH];
+    char arg1[MAX_INPUT_LENGTH];
+    char arg2[MAX_INPUT_LENGTH];
+    char arg3[MAX_INPUT_LENGTH];
     ROOM_INDEX_DATA *location;
     int value;
 
@@ -4032,10 +3921,10 @@ void do_rset( CHAR_DATA *ch, char *argument )
 
     if ( arg1[0] == '\0' || arg2[0] == '\0' || arg3[0] == '\0' )
     {
-	send_to_char( "Syntax:\n\r",ch);
-	send_to_char( "  set room <location> <field> <value>\n\r",ch);
-	send_to_char( "  Field being one of:\n\r",			ch );
-	send_to_char( "    flags sector\n\r",				ch );
+	send_to_char( "Syntax:\n\r", ch );
+	send_to_char( "  set room <location> <field> <value>\n\r", ch );
+	send_to_char( "  Field being one of:\n\r", ch );
+	send_to_char( "    flags sector\n\r", ch );
 	return;
     }
 
@@ -4045,11 +3934,11 @@ void do_rset( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    if (!is_room_owner(ch,location) && ch->in_room != location 
-    &&  room_is_private(location) && !IS_TRUSTED(ch,IMPLEMENTOR))
+    if ( !is_room_owner( ch, location ) && ch->in_room != location
+	 && room_is_private( location ) && !IS_TRUSTED( ch, IMPLEMENTOR ) )
     {
-        send_to_char("That room is private right now.\n\r",ch);
-        return;
+	send_to_char( "That room is private right now.\n\r", ch );
+	return;
     }
 
     /*
@@ -4067,24 +3956,22 @@ void do_rset( CHAR_DATA *ch, char *argument )
      */
     if ( !str_prefix( arg2, "flags" ) )
     {
-	location->room_flags	= value;
+	location->room_flags = value;
 	return;
     }
 
     if ( !str_prefix( arg2, "sector" ) )
     {
-	location->sector_type	= value;
+	location->sector_type = value;
 	return;
     }
 
     /*
      * Generate usage message.
      */
-    do_function(ch, &do_rset, "");
+    do_function( ch, &do_rset, "" );
     return;
 }
-
-
 
 void do_sockets( CHAR_DATA *ch, char *argument )
 {
@@ -4093,40 +3980,38 @@ void do_sockets( CHAR_DATA *ch, char *argument )
     DESCRIPTOR_DATA *d;
     int count;
 
-    count	= 0;
-    output	= g_string_new( NULL );
+    count = 0;
+    output = g_string_new( NULL );
 
-    one_argument(argument,arg);
+    one_argument( argument, arg );
     for ( d = descriptor_list; d != NULL; d = d->next )
     {
-	if ( d->character != NULL && can_see( ch, d->character ) 
-	&& (arg[0] == '\0' || is_name(arg,d->character->name)
-			   || (d->original && is_name(arg,d->original->name))))
+	if ( d->character != NULL && can_see( ch, d->character )
+	     && ( arg[0] == '\0' || is_name( arg, d->character->name )
+		  || ( d->original && is_name( arg, d->original->name ) ) ) )
 	{
 	    count++;
 	    g_string_append_printf( output, "[%3d %2d] %s@%s\n\r",
-		d->descriptor,
-		d->connected,
-		d->original  ? d->original->name  :
-		d->character ? d->character->name : "(none)",
-		d->host
-		);
+				    d->descriptor, d->connected,
+				    d->original	   ? d->original->name
+				    : d->character ? d->character->name
+						   : "(none)",
+				    d->host );
 	}
     }
-    if (count == 0)
+    if ( count == 0 )
     {
-	send_to_char("No one by that name is connected.\n\r",ch);
+	send_to_char( "No one by that name is connected.\n\r", ch );
 	g_string_free( output, true );
 	return;
     }
 
-    g_string_append_printf( output, "%d user%s\n\r", count, count == 1 ? "" : "s" );
+    g_string_append_printf( output, "%d user%s\n\r", count,
+			    count == 1 ? "" : "s" );
     page_to_char( output->str, ch );
     g_string_free( output, true );
     return;
 }
-
-
 
 /*
  * Thanks to Grodyn for pointing out bugs in this function.
@@ -4145,11 +4030,11 @@ void do_force( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    one_argument(argument,arg2);
-  
-    if (!str_cmp(arg2,"delete"))
+    one_argument( argument, arg2 );
+
+    if ( !str_cmp( arg2, "delete" ) )
     {
-	send_to_char("That will NOT be done.\n\r",ch);
+	send_to_char( "That will NOT be done.\n\r", ch );
 	return;
     }
 
@@ -4160,9 +4045,9 @@ void do_force( CHAR_DATA *ch, char *argument )
 	CHAR_DATA *vch;
 	CHAR_DATA *vch_next;
 
-	if (get_trust(ch) < MAX_LEVEL - 3)
+	if ( get_trust( ch ) < MAX_LEVEL - 3 )
 	{
-	    send_to_char("Not at your level!\n\r",ch);
+	    send_to_char( "Not at your level!\n\r", ch );
 	    return;
 	}
 
@@ -4170,58 +4055,61 @@ void do_force( CHAR_DATA *ch, char *argument )
 	{
 	    vch_next = vch->next;
 
-	    if ( IS_VALID(vch) && !IS_NPC(vch) && get_trust( vch ) < get_trust( ch ) )
+	    if ( IS_VALID( vch ) && !IS_NPC( vch )
+		 && get_trust( vch ) < get_trust( ch ) )
 	    {
 		act( buf, ch, argument, vch, TO_VICT );
 		interpret( vch, argument );
 	    }
 	}
     }
-    else if (!str_cmp(arg,"players"))
+    else if ( !str_cmp( arg, "players" ) )
     {
-        CHAR_DATA *vch;
-        CHAR_DATA *vch_next;
- 
-        if (get_trust(ch) < MAX_LEVEL - 2)
-        {
-            send_to_char("Not at your level!\n\r",ch);
-            return;
-        }
- 
-        for ( vch = char_list; vch != NULL; vch = vch_next )
-        {
-            vch_next = vch->next;
- 
-            if ( IS_VALID(vch) && !IS_NPC(vch) && get_trust( vch ) < get_trust( ch ) 
-	    &&	 vch->level < LEVEL_HERO)
-            {
-                act( buf, ch, argument, vch, TO_VICT );
-                interpret( vch, argument );
-            }
-        }
+	CHAR_DATA *vch;
+	CHAR_DATA *vch_next;
+
+	if ( get_trust( ch ) < MAX_LEVEL - 2 )
+	{
+	    send_to_char( "Not at your level!\n\r", ch );
+	    return;
+	}
+
+	for ( vch = char_list; vch != NULL; vch = vch_next )
+	{
+	    vch_next = vch->next;
+
+	    if ( IS_VALID( vch ) && !IS_NPC( vch )
+		 && get_trust( vch ) < get_trust( ch )
+		 && vch->level < LEVEL_HERO )
+	    {
+		act( buf, ch, argument, vch, TO_VICT );
+		interpret( vch, argument );
+	    }
+	}
     }
-    else if (!str_cmp(arg,"gods"))
+    else if ( !str_cmp( arg, "gods" ) )
     {
-        CHAR_DATA *vch;
-        CHAR_DATA *vch_next;
- 
-        if (get_trust(ch) < MAX_LEVEL - 2)
-        {
-            send_to_char("Not at your level!\n\r",ch);
-            return;
-        }
- 
-        for ( vch = char_list; vch != NULL; vch = vch_next )
-        {
-            vch_next = vch->next;
- 
-            if ( IS_VALID(vch) && !IS_NPC(vch) && get_trust( vch ) < get_trust( ch )
-            &&   vch->level >= LEVEL_HERO)
-            {
-                act( buf, ch, argument, vch, TO_VICT );
-                interpret( vch, argument );
-            }
-        }
+	CHAR_DATA *vch;
+	CHAR_DATA *vch_next;
+
+	if ( get_trust( ch ) < MAX_LEVEL - 2 )
+	{
+	    send_to_char( "Not at your level!\n\r", ch );
+	    return;
+	}
+
+	for ( vch = char_list; vch != NULL; vch = vch_next )
+	{
+	    vch_next = vch->next;
+
+	    if ( IS_VALID( vch ) && !IS_NPC( vch )
+		 && get_trust( vch ) < get_trust( ch )
+		 && vch->level >= LEVEL_HERO )
+	    {
+		act( buf, ch, argument, vch, TO_VICT );
+		interpret( vch, argument );
+	    }
+	}
     }
     else
     {
@@ -4239,13 +4127,14 @@ void do_force( CHAR_DATA *ch, char *argument )
 	    return;
 	}
 
-    	if (!is_room_owner(ch,victim->in_room) 
-	&&  ch->in_room != victim->in_room 
-        &&  room_is_private(victim->in_room) && !IS_TRUSTED(ch,IMPLEMENTOR))
-    	{
-            send_to_char("That character is in a private room.\n\r",ch);
-            return;
-        }
+	if ( !is_room_owner( ch, victim->in_room )
+	     && ch->in_room != victim->in_room
+	     && room_is_private( victim->in_room )
+	     && !IS_TRUSTED( ch, IMPLEMENTOR ) )
+	{
+	    send_to_char( "That character is in a private room.\n\r", ch );
+	    return;
+	}
 
 	if ( get_trust( victim ) >= get_trust( ch ) )
 	{
@@ -4253,9 +4142,9 @@ void do_force( CHAR_DATA *ch, char *argument )
 	    return;
 	}
 
-	if ( !IS_NPC(victim) && get_trust(ch) < MAX_LEVEL -3)
+	if ( !IS_NPC( victim ) && get_trust( ch ) < MAX_LEVEL - 3 )
 	{
-	    send_to_char("Not at your level!\n\r",ch);
+	    send_to_char( "Not at your level!\n\r", ch );
 	    return;
 	}
 
@@ -4266,8 +4155,6 @@ void do_force( CHAR_DATA *ch, char *argument )
     send_to_char( "Ok.\n\r", ch );
     return;
 }
-
-
 
 /*
  * New routines by Dionysos.
@@ -4280,175 +4167,173 @@ void do_invis( CHAR_DATA *ch, char *argument )
     /* RT code for taking a level argument */
     one_argument( argument, arg );
 
-    if ( arg[0] == '\0' ) 
-    /* take the default path */
+    if ( arg[0] == '\0' )
+	/* take the default path */
 
-      if ( ch->invis_level)
-      {
-	  ch->invis_level = 0;
-	  act( "$n slowly fades into existence.", ch, NULL, NULL, TO_ROOM );
-	  send_to_char( "You slowly fade back into existence.\n\r", ch );
-      }
-      else
-      {
-	  ch->invis_level = get_trust(ch);
-	  act( "$n slowly fades into thin air.", ch, NULL, NULL, TO_ROOM );
-	  send_to_char( "You slowly vanish into thin air.\n\r", ch );
-      }
+	if ( ch->invis_level )
+	{
+	    ch->invis_level = 0;
+	    act( "$n slowly fades into existence.", ch, NULL, NULL, TO_ROOM );
+	    send_to_char( "You slowly fade back into existence.\n\r", ch );
+	}
+	else
+	{
+	    ch->invis_level = get_trust( ch );
+	    act( "$n slowly fades into thin air.", ch, NULL, NULL, TO_ROOM );
+	    send_to_char( "You slowly vanish into thin air.\n\r", ch );
+	}
     else
     /* do the level thing */
     {
-      level = atoi(arg);
-      if (level < 2 || level > get_trust(ch))
-      {
-	send_to_char("Invis level must be between 2 and your level.\n\r",ch);
-        return;
-      }
-      else
-      {
-	  ch->reply = NULL;
-          ch->invis_level = level;
-          act( "$n slowly fades into thin air.", ch, NULL, NULL, TO_ROOM );
-          send_to_char( "You slowly vanish into thin air.\n\r", ch );
-      }
+	level = atoi( arg );
+	if ( level < 2 || level > get_trust( ch ) )
+	{
+	    send_to_char( "Invis level must be between 2 and your level.\n\r",
+			  ch );
+	    return;
+	}
+	else
+	{
+	    ch->reply = NULL;
+	    ch->invis_level = level;
+	    act( "$n slowly fades into thin air.", ch, NULL, NULL, TO_ROOM );
+	    send_to_char( "You slowly vanish into thin air.\n\r", ch );
+	}
     }
 
     return;
 }
-
 
 void do_incognito( CHAR_DATA *ch, char *argument )
 {
     int level;
     char arg[MAX_STRING_LENGTH];
- 
+
     /* RT code for taking a level argument */
     one_argument( argument, arg );
- 
+
     if ( arg[0] == '\0' )
-    /* take the default path */
- 
-      if ( ch->incog_level)
-      {
-          ch->incog_level = 0;
-          act( "$n is no longer cloaked.", ch, NULL, NULL, TO_ROOM );
-          send_to_char( "You are no longer cloaked.\n\r", ch );
-      }
-      else
-      {
-          ch->incog_level = get_trust(ch);
-          act( "$n cloaks $s presence.", ch, NULL, NULL, TO_ROOM );
-          send_to_char( "You cloak your presence.\n\r", ch );
-      }
+	/* take the default path */
+
+	if ( ch->incog_level )
+	{
+	    ch->incog_level = 0;
+	    act( "$n is no longer cloaked.", ch, NULL, NULL, TO_ROOM );
+	    send_to_char( "You are no longer cloaked.\n\r", ch );
+	}
+	else
+	{
+	    ch->incog_level = get_trust( ch );
+	    act( "$n cloaks $s presence.", ch, NULL, NULL, TO_ROOM );
+	    send_to_char( "You cloak your presence.\n\r", ch );
+	}
     else
     /* do the level thing */
     {
-      level = atoi(arg);
-      if (level < 2 || level > get_trust(ch))
-      {
-        send_to_char("Incog level must be between 2 and your level.\n\r",ch);
-        return;
-      }
-      else
-      {
-          ch->reply = NULL;
-          ch->incog_level = level;
-          act( "$n cloaks $s presence.", ch, NULL, NULL, TO_ROOM );
-          send_to_char( "You cloak your presence.\n\r", ch );
-      }
+	level = atoi( arg );
+	if ( level < 2 || level > get_trust( ch ) )
+	{
+	    send_to_char( "Incog level must be between 2 and your level.\n\r",
+			  ch );
+	    return;
+	}
+	else
+	{
+	    ch->reply = NULL;
+	    ch->incog_level = level;
+	    act( "$n cloaks $s presence.", ch, NULL, NULL, TO_ROOM );
+	    send_to_char( "You cloak your presence.\n\r", ch );
+	}
     }
- 
+
     return;
 }
 
-
-
 void do_holylight( CHAR_DATA *ch, char *argument )
 {
-    if ( IS_NPC(ch) )
+    if ( IS_NPC( ch ) )
 	return;
 
-    if ( IS_SET(ch->act, PLR_HOLYLIGHT) )
+    if ( IS_SET( ch->act, PLR_HOLYLIGHT ) )
     {
-	REMOVE_BIT(ch->act, PLR_HOLYLIGHT);
+	REMOVE_BIT( ch->act, PLR_HOLYLIGHT );
 	send_to_char( "Holy light mode off.\n\r", ch );
     }
     else
     {
-	SET_BIT(ch->act, PLR_HOLYLIGHT);
+	SET_BIT( ch->act, PLR_HOLYLIGHT );
 	send_to_char( "Holy light mode on.\n\r", ch );
     }
 
     return;
 }
 
+int flag_lookup( const char *name, const struct flag_type *flag_table );
 
-
-int flag_lookup ( const char *name, const struct flag_type *flag_table);
-
-void do_flag(CHAR_DATA *ch, char *argument)
+void do_flag( CHAR_DATA *ch, char *argument )
 {
-    char arg1[MAX_INPUT_LENGTH],arg2[MAX_INPUT_LENGTH],arg3[MAX_INPUT_LENGTH];
+    char arg1[MAX_INPUT_LENGTH], arg2[MAX_INPUT_LENGTH], arg3[MAX_INPUT_LENGTH];
     char word[MAX_INPUT_LENGTH];
     CHAR_DATA *victim;
     long *flag, old = 0, new = 0, marked = 0, pos;
     char type;
     const struct flag_type *flag_table;
 
-    argument = one_argument(argument,arg1);
-    argument = one_argument(argument,arg2);
-    argument = one_argument(argument,arg3);
+    argument = one_argument( argument, arg1 );
+    argument = one_argument( argument, arg2 );
+    argument = one_argument( argument, arg3 );
 
     type = argument[0];
 
-    if (type == '=' || type == '-' || type == '+')
-        argument = one_argument(argument,word);
+    if ( type == '=' || type == '-' || type == '+' )
+	argument = one_argument( argument, word );
 
-    if (arg1[0] == '\0')
+    if ( arg1[0] == '\0' )
     {
-	send_to_char("Syntax:\n\r",ch);
-	send_to_char("  flag mob  <name> <field> <flags>\n\r",ch);
-	send_to_char("  flag char <name> <field> <flags>\n\r",ch);
-	send_to_char("  mob  flags: act,aff,off,imm,res,vuln,form,part\n\r",ch);
-	send_to_char("  char flags: plr,comm,aff,imm,res,vuln,\n\r",ch);
-	send_to_char("  +: add flag, -: remove flag, = set equal to\n\r",ch);
-	send_to_char("  otherwise flag toggles the flags listed.\n\r",ch);
+	send_to_char( "Syntax:\n\r", ch );
+	send_to_char( "  flag mob  <name> <field> <flags>\n\r", ch );
+	send_to_char( "  flag char <name> <field> <flags>\n\r", ch );
+	send_to_char( "  mob  flags: act,aff,off,imm,res,vuln,form,part\n\r",
+		      ch );
+	send_to_char( "  char flags: plr,comm,aff,imm,res,vuln,\n\r", ch );
+	send_to_char( "  +: add flag, -: remove flag, = set equal to\n\r", ch );
+	send_to_char( "  otherwise flag toggles the flags listed.\n\r", ch );
 	return;
     }
 
-    if (arg2[0] == '\0')
+    if ( arg2[0] == '\0' )
     {
-	send_to_char("What do you wish to set flags on?\n\r",ch);
+	send_to_char( "What do you wish to set flags on?\n\r", ch );
 	return;
     }
 
-    if (arg3[0] == '\0')
+    if ( arg3[0] == '\0' )
     {
-	send_to_char("You need to specify a flag to set.\n\r",ch);
+	send_to_char( "You need to specify a flag to set.\n\r", ch );
 	return;
     }
 
-    if (argument[0] == '\0')
+    if ( argument[0] == '\0' )
     {
-	send_to_char("Which flags do you wish to change?\n\r",ch);
+	send_to_char( "Which flags do you wish to change?\n\r", ch );
 	return;
     }
 
-    if (!str_prefix(arg1,"mob") || !str_prefix(arg1,"char"))
+    if ( !str_prefix( arg1, "mob" ) || !str_prefix( arg1, "char" ) )
     {
-	victim = get_char_world(ch,arg2);
-	if (victim == NULL)
+	victim = get_char_world( ch, arg2 );
+	if ( victim == NULL )
 	{
-	    send_to_char("You can't find them.\n\r",ch);
+	    send_to_char( "You can't find them.\n\r", ch );
 	    return;
 	}
 
-        /* select a flag to set */
-	if (!str_prefix(arg3,"act"))
+	/* select a flag to set */
+	if ( !str_prefix( arg3, "act" ) )
 	{
-	    if (!IS_NPC(victim))
+	    if ( !IS_NPC( victim ) )
 	    {
-		send_to_char("Use plr for PCs.\n\r",ch);
+		send_to_char( "Use plr for PCs.\n\r", ch );
 		return;
 	    }
 
@@ -4456,11 +4341,11 @@ void do_flag(CHAR_DATA *ch, char *argument)
 	    flag_table = act_flags;
 	}
 
-	else if (!str_prefix(arg3,"plr"))
+	else if ( !str_prefix( arg3, "plr" ) )
 	{
-	    if (IS_NPC(victim))
+	    if ( IS_NPC( victim ) )
 	    {
-		send_to_char("Use act for NPCs.\n\r",ch);
+		send_to_char( "Use act for NPCs.\n\r", ch );
 		return;
 	    }
 
@@ -4468,35 +4353,35 @@ void do_flag(CHAR_DATA *ch, char *argument)
 	    flag_table = plr_flags;
 	}
 
- 	else if (!str_prefix(arg3,"aff"))
+	else if ( !str_prefix( arg3, "aff" ) )
 	{
 	    flag = &victim->affected_by;
 	    flag_table = affect_flags;
 	}
 
-  	else if (!str_prefix(arg3,"immunity"))
+	else if ( !str_prefix( arg3, "immunity" ) )
 	{
 	    flag = &victim->imm_flags;
 	    flag_table = imm_flags;
 	}
 
-	else if (!str_prefix(arg3,"resist"))
+	else if ( !str_prefix( arg3, "resist" ) )
 	{
 	    flag = &victim->res_flags;
 	    flag_table = imm_flags;
 	}
 
-	else if (!str_prefix(arg3,"vuln"))
+	else if ( !str_prefix( arg3, "vuln" ) )
 	{
 	    flag = &victim->vuln_flags;
 	    flag_table = imm_flags;
 	}
 
-	else if (!str_prefix(arg3,"form"))
+	else if ( !str_prefix( arg3, "form" ) )
 	{
-	    if (!IS_NPC(victim))
+	    if ( !IS_NPC( victim ) )
 	    {
-	 	send_to_char("Form can't be set on PCs.\n\r",ch);
+		send_to_char( "Form can't be set on PCs.\n\r", ch );
 		return;
 	    }
 
@@ -4504,11 +4389,11 @@ void do_flag(CHAR_DATA *ch, char *argument)
 	    flag_table = form_flags;
 	}
 
-	else if (!str_prefix(arg3,"parts"))
+	else if ( !str_prefix( arg3, "parts" ) )
 	{
-	    if (!IS_NPC(victim))
+	    if ( !IS_NPC( victim ) )
 	    {
-		send_to_char("Parts can't be set on PCs.\n\r",ch);
+		send_to_char( "Parts can't be set on PCs.\n\r", ch );
 		return;
 	    }
 
@@ -4516,11 +4401,11 @@ void do_flag(CHAR_DATA *ch, char *argument)
 	    flag_table = part_flags;
 	}
 
-	else if (!str_prefix(arg3,"comm"))
+	else if ( !str_prefix( arg3, "comm" ) )
 	{
-	    if (IS_NPC(victim))
+	    if ( IS_NPC( victim ) )
 	    {
-		send_to_char("Comm can't be set on NPCs.\n\r",ch);
+		send_to_char( "Comm can't be set on NPCs.\n\r", ch );
 		return;
 	    }
 
@@ -4528,60 +4413,57 @@ void do_flag(CHAR_DATA *ch, char *argument)
 	    flag_table = comm_flags;
 	}
 
-	else 
+	else
 	{
-	    send_to_char("That's not an acceptable flag.\n\r",ch);
+	    send_to_char( "That's not an acceptable flag.\n\r", ch );
 	    return;
 	}
 
 	old = *flag;
 	victim->zone = NULL;
 
-	if (type != '=')
+	if ( type != '=' )
 	    new = old;
 
-        /* mark the words */
-        for (; ;)
-        {
-	    argument = one_argument(argument,word);
+	/* mark the words */
+	for ( ;; )
+	{
+	    argument = one_argument( argument, word );
 
-	    if (word[0] == '\0')
+	    if ( word[0] == '\0' )
 		break;
 
-	    pos = flag_lookup(word,flag_table);
-	    if (pos == 0)
+	    pos = flag_lookup( word, flag_table );
+	    if ( pos == 0 )
 	    {
-		send_to_char("That flag doesn't exist!\n\r",ch);
+		send_to_char( "That flag doesn't exist!\n\r", ch );
 		return;
 	    }
 	    else
-		SET_BIT(marked,pos);
+		SET_BIT( marked, pos );
 	}
 
-	for (pos = 0; flag_table[pos].name != NULL; pos++)
+	for ( pos = 0; flag_table[pos].name != NULL; pos++ )
 	{
-	    if (!flag_table[pos].settable && IS_SET(old,flag_table[pos].bit))
+	    if ( !flag_table[pos].settable
+		 && IS_SET( old, flag_table[pos].bit ) )
 	    {
-		SET_BIT(new,flag_table[pos].bit);
+		SET_BIT( new, flag_table[pos].bit );
 		continue;
 	    }
 
-	    if (IS_SET(marked,flag_table[pos].bit))
+	    if ( IS_SET( marked, flag_table[pos].bit ) )
 	    {
-		switch(type)
+		switch ( type )
 		{
-		    case '=':
-		    case '+':
-			SET_BIT(new,flag_table[pos].bit);
-			break;
-		    case '-':
-			REMOVE_BIT(new,flag_table[pos].bit);
-			break;
-		    default:
-			if (IS_SET(new,flag_table[pos].bit))
-			    REMOVE_BIT(new,flag_table[pos].bit);
-			else
-			    SET_BIT(new,flag_table[pos].bit);
+		case '=':
+		case '+': SET_BIT( new, flag_table[pos].bit ); break;
+		case '-': REMOVE_BIT( new, flag_table[pos].bit ); break;
+		default:
+		    if ( IS_SET( new, flag_table[pos].bit ) )
+			REMOVE_BIT( new, flag_table[pos].bit );
+		    else
+			SET_BIT( new, flag_table[pos].bit );
 		}
 	    }
 	}
@@ -4589,8 +4471,6 @@ void do_flag(CHAR_DATA *ch, char *argument)
 	return;
     }
 }
-
-
 
 BAN_DATA *ban_list;
 
@@ -4601,51 +4481,52 @@ static void save_bans( CHAR_DATA *ch )
     bool saved;
 
     out = g_string_new( NULL );
-    for (pban = ban_list; pban != NULL; pban = pban->next)
+    for ( pban = ban_list; pban != NULL; pban = pban->next )
     {
-	if (IS_SET(pban->ban_flags,BAN_PERMANENT))
-	    g_string_append_printf(out,"%-20s %-2d %s\n",pban->name,pban->level,
-		print_flags(pban->ban_flags));
+	if ( IS_SET( pban->ban_flags, BAN_PERMANENT ) )
+	    g_string_append_printf( out, "%-20s %-2d %s\n", pban->name,
+				    pban->level,
+				    print_flags( pban->ban_flags ) );
     }
 
-    if (out->len > 0)
-	saved = save_file(BAN_FILE,out);
+    if ( out->len > 0 )
+	saved = save_file( BAN_FILE, out );
     else
     {
-	g_string_free(out,true);
-	saved = unlink(BAN_FILE) == 0 || errno == ENOENT;
+	g_string_free( out, true );
+	saved = unlink( BAN_FILE ) == 0 || errno == ENOENT;
     }
 
-    if (!saved)
-	send_to_char("The ban list could not be saved!\n\r",ch);
+    if ( !saved )
+	send_to_char( "The ban list could not be saved!\n\r", ch );
 }
 
-void load_bans(void)
+void load_bans( void )
 {
     FILE *fp;
     BAN_DATA *ban_last;
- 
-    if ( ( fp = fopen( BAN_FILE, "r" ) ) == NULL )
-        return;
- 
-    ban_last = NULL;
-    for ( ; ; )
-    {
-        BAN_DATA *pban;
-        if ( feof(fp) )
-        {
-            fclose( fp );
-            return;
-        }
- 
-        pban = new_ban();
- 
-        pban->name = str_dup(fread_word(fp));
-	pban->level = fread_number(fp);
-	pban->ban_flags = fread_flag(fp);
-	fread_to_eol(fp);
 
-        if (ban_list == NULL)
+    if ( ( fp = fopen( BAN_FILE, "r" ) ) == NULL )
+	return;
+
+    ban_last = NULL;
+    for ( ;; )
+    {
+	BAN_DATA *pban;
+	if ( feof( fp ) )
+	{
+	    fclose( fp );
+	    return;
+	}
+
+	pban = new_ban();
+
+	pban->name = str_dup( fread_word( fp ) );
+	pban->level = fread_number( fp );
+	pban->ban_flags = fread_flag( fp );
+	fread_to_eol( fp );
+
+	if ( ban_list == NULL )
 	    ban_list = pban;
 	else
 	    /* NOLINTNEXTLINE(clang-analyzer-core.NullDereference) */
@@ -4654,116 +4535,117 @@ void load_bans(void)
     }
 }
 
-bool check_ban(char *site,int type)
+bool check_ban( char *site, int type )
 {
     BAN_DATA *pban;
     char host[MAX_STRING_LENGTH];
 
-    strcpy(host,capitalize(site));
-    host[0] = LOWER(host[0]);
+    strcpy( host, capitalize( site ) );
+    host[0] = LOWER( host[0] );
 
-    for ( pban = ban_list; pban != NULL; pban = pban->next ) 
+    for ( pban = ban_list; pban != NULL; pban = pban->next )
     {
-	if(!IS_SET(pban->ban_flags,type))
+	if ( !IS_SET( pban->ban_flags, type ) )
 	    continue;
 
-	if (IS_SET(pban->ban_flags,BAN_PREFIX) 
-	&&  IS_SET(pban->ban_flags,BAN_SUFFIX)  
-	&&  strstr(host,pban->name) != NULL)
+	if ( IS_SET( pban->ban_flags, BAN_PREFIX )
+	     && IS_SET( pban->ban_flags, BAN_SUFFIX )
+	     && strstr( host, pban->name ) != NULL )
 	    return true;
 
-	if (IS_SET(pban->ban_flags,BAN_PREFIX)
-	&&  !str_suffix(pban->name,host))
+	if ( IS_SET( pban->ban_flags, BAN_PREFIX )
+	     && !str_suffix( pban->name, host ) )
 	    return true;
 
-	if (IS_SET(pban->ban_flags,BAN_SUFFIX)
-	&&  !str_prefix(pban->name,host))
+	if ( IS_SET( pban->ban_flags, BAN_SUFFIX )
+	     && !str_prefix( pban->name, host ) )
 	    return true;
 
-	if (!IS_SET(pban->ban_flags,BAN_PREFIX)
-	&&  !IS_SET(pban->ban_flags,BAN_SUFFIX)
-	&&  !str_cmp(pban->name,host))
+	if ( !IS_SET( pban->ban_flags, BAN_PREFIX )
+	     && !IS_SET( pban->ban_flags, BAN_SUFFIX )
+	     && !str_cmp( pban->name, host ) )
 	    return true;
     }
 
     return false;
 }
 
-
-void ban_site(CHAR_DATA *ch, char *argument, bool fPerm)
+void ban_site( CHAR_DATA *ch, char *argument, bool fPerm )
 {
-    char buf[MAX_STRING_LENGTH],buf2[MAX_INPUT_LENGTH + 2];
+    char buf[MAX_STRING_LENGTH], buf2[MAX_INPUT_LENGTH + 2];
     char arg1[MAX_INPUT_LENGTH], arg2[MAX_INPUT_LENGTH];
     char *name;
     GString *buffer;
     BAN_DATA *pban, *pban_next, *prev;
-    bool prefix = false,suffix = false;
+    bool prefix = false, suffix = false;
     int type;
 
-    argument = one_argument(argument,arg1);
-    argument = one_argument(argument,arg2);
+    argument = one_argument( argument, arg1 );
+    argument = one_argument( argument, arg2 );
 
     if ( arg1[0] == '\0' )
     {
-	if (ban_list == NULL)
+	if ( ban_list == NULL )
 	{
-	    send_to_char("No sites banned at this time.\n\r",ch);
+	    send_to_char( "No sites banned at this time.\n\r", ch );
 	    return;
-  	}
-	buffer = g_string_new(NULL);
+	}
+	buffer = g_string_new( NULL );
 
-        g_string_append(buffer,"Banned sites  level  type     status\n\r");
-        for (pban = ban_list;pban != NULL;pban = pban->next)
-        {
-	    snprintf(buf2,sizeof(buf2),"%s%s%s",
-		IS_SET(pban->ban_flags,BAN_PREFIX) ? "*" : "",
-		pban->name,
-		IS_SET(pban->ban_flags,BAN_SUFFIX) ? "*" : "");
-	    snprintf(buf,sizeof(buf),"%-12s    %-3d  %-7s  %s\n\r",
-		buf2, pban->level,
-		IS_SET(pban->ban_flags,BAN_NEWBIES) ? "newbies" :
-		IS_SET(pban->ban_flags,BAN_PERMIT)  ? "permit"  :
-		IS_SET(pban->ban_flags,BAN_ALL)     ? "all"	: "",
-	    	IS_SET(pban->ban_flags,BAN_PERMANENT) ? "perm" : "temp");
-	    g_string_append(buffer,buf);
-        }
+	g_string_append( buffer, "Banned sites  level  type     status\n\r" );
+	for ( pban = ban_list; pban != NULL; pban = pban->next )
+	{
+	    snprintf( buf2, sizeof( buf2 ), "%s%s%s",
+		      IS_SET( pban->ban_flags, BAN_PREFIX ) ? "*" : "",
+		      pban->name,
+		      IS_SET( pban->ban_flags, BAN_SUFFIX ) ? "*" : "" );
+	    snprintf( buf, sizeof( buf ), "%-12s    %-3d  %-7s  %s\n\r", buf2,
+		      pban->level,
+		      IS_SET( pban->ban_flags, BAN_NEWBIES )  ? "newbies"
+		      : IS_SET( pban->ban_flags, BAN_PERMIT ) ? "permit"
+		      : IS_SET( pban->ban_flags, BAN_ALL )    ? "all"
+							      : "",
+		      IS_SET( pban->ban_flags, BAN_PERMANENT ) ? "perm"
+							       : "temp" );
+	    g_string_append( buffer, buf );
+	}
 
-        page_to_char( buffer->str, ch );
-	g_string_free(buffer,true);
-        return;
+	page_to_char( buffer->str, ch );
+	g_string_free( buffer, true );
+	return;
     }
 
     /* find out what type of ban */
-    if (arg2[0] == '\0' || !str_prefix(arg2,"all"))
+    if ( arg2[0] == '\0' || !str_prefix( arg2, "all" ) )
 	type = BAN_ALL;
-    else if (!str_prefix(arg2,"newbies"))
+    else if ( !str_prefix( arg2, "newbies" ) )
 	type = BAN_NEWBIES;
-    else if (!str_prefix(arg2,"permit"))
+    else if ( !str_prefix( arg2, "permit" ) )
 	type = BAN_PERMIT;
     else
     {
-	send_to_char("Acceptable ban types are all, newbies, and permit.\n\r",
-	    ch); 
+	send_to_char( "Acceptable ban types are all, newbies, and permit.\n\r",
+		      ch );
 	return;
     }
 
     name = arg1;
 
-    if (name[0] == '*')
+    if ( name[0] == '*' )
     {
 	prefix = true;
 	name++;
     }
 
-    if (name[strlen(name) - 1] == '*')
+    if ( name[strlen( name ) - 1] == '*' )
     {
 	suffix = true;
-	name[strlen(name) - 1] = '\0';
+	name[strlen( name ) - 1] = '\0';
     }
 
-    if (strlen(name) == 0)
+    if ( strlen( name ) == 0 )
     {
-	send_to_char("You have to ban SOMETHING.\n\r",ch);
+	send_to_char( "You have to ban SOMETHING.\n\r", ch );
 	return;
     }
 
@@ -4771,58 +4653,58 @@ void ban_site(CHAR_DATA *ch, char *argument, bool fPerm)
     for ( pban = ban_list; pban != NULL; pban = pban_next )
     {
 	pban_next = pban->next;
-        if (!str_cmp(name,pban->name))
-        {
-	    if (pban->level > get_trust(ch))
+	if ( !str_cmp( name, pban->name ) )
+	{
+	    if ( pban->level > get_trust( ch ) )
 	    {
-            	send_to_char( "That ban was set by a higher power.\n\r", ch );
-            	return;
+		send_to_char( "That ban was set by a higher power.\n\r", ch );
+		return;
 	    }
 	    else
 	    {
-		if (prev == NULL)
+		if ( prev == NULL )
 		    ban_list = pban->next;
 		else
 		    prev->next = pban->next;
-		free_ban(pban);
+		free_ban( pban );
 		continue;
 	    }
-        }
+	}
 	prev = pban;
     }
 
     pban = new_ban();
-    pban->name = str_dup(name);
-    pban->level = get_trust(ch);
+    pban->name = str_dup( name );
+    pban->level = get_trust( ch );
 
     /* set ban type */
     pban->ban_flags = type;
 
-    if (prefix)
-	SET_BIT(pban->ban_flags,BAN_PREFIX);
-    if (suffix)
-	SET_BIT(pban->ban_flags,BAN_SUFFIX);
-    if (fPerm)
-	SET_BIT(pban->ban_flags,BAN_PERMANENT);
+    if ( prefix )
+	SET_BIT( pban->ban_flags, BAN_PREFIX );
+    if ( suffix )
+	SET_BIT( pban->ban_flags, BAN_SUFFIX );
+    if ( fPerm )
+	SET_BIT( pban->ban_flags, BAN_PERMANENT );
 
-    pban->next  = ban_list;
-    ban_list    = pban;
+    pban->next = ban_list;
+    ban_list = pban;
     save_bans( ch );
-    printf_to_char( ch, "%s has been banned.\n\r",pban->name );
+    printf_to_char( ch, "%s has been banned.\n\r", pban->name );
     return;
 }
 
-void do_ban(CHAR_DATA *ch, char *argument)
+void do_ban( CHAR_DATA *ch, char *argument )
 {
-    ban_site(ch,argument,false);
+    ban_site( ch, argument, false );
 }
 
-void do_permban(CHAR_DATA *ch, char *argument)
+void do_permban( CHAR_DATA *ch, char *argument )
 {
-    ban_site(ch,argument,true);
+    ban_site( ch, argument, true );
 }
 
-void do_allow( CHAR_DATA *ch, char *argument )                        
+void do_allow( CHAR_DATA *ch, char *argument )
 {
     char arg[MAX_INPUT_LENGTH];
     BAN_DATA *prev;
@@ -4832,31 +4714,31 @@ void do_allow( CHAR_DATA *ch, char *argument )
 
     if ( arg[0] == '\0' )
     {
-        send_to_char( "Remove which site from the ban list?\n\r", ch );
-        return;
+	send_to_char( "Remove which site from the ban list?\n\r", ch );
+	return;
     }
 
     prev = NULL;
     for ( curr = ban_list; curr != NULL; prev = curr, curr = curr->next )
     {
-        if ( !str_cmp( arg, curr->name ) )
-        {
-	    if (curr->level > get_trust(ch))
+	if ( !str_cmp( arg, curr->name ) )
+	{
+	    if ( curr->level > get_trust( ch ) )
 	    {
 		send_to_char(
-		   "You are not powerful enough to lift that ban.\n\r",ch);
+		    "You are not powerful enough to lift that ban.\n\r", ch );
 		return;
 	    }
-            if ( prev == NULL )
-                ban_list   = ban_list->next;
-            else
-                prev->next = curr->next;
+	    if ( prev == NULL )
+		ban_list = ban_list->next;
+	    else
+		prev->next = curr->next;
 
-            free_ban(curr);
-	    printf_to_char( ch, "Ban on %s lifted.\n\r",arg );
+	    free_ban( curr );
+	    printf_to_char( ch, "Ban on %s lifted.\n\r", arg );
 	    save_bans( ch );
-            return;
-        }
+	    return;
+	}
     }
 
     send_to_char( "Site is not banned.\n\r", ch );
