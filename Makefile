@@ -40,6 +40,10 @@ build/compile_commands.json: Makefile | $(BUILD)
 	        "$$sep" '$(CURDIR)' "$$f" '$(COMPILE) -c '"$$f"; sep=','; \
 	done; printf '\n]\n'; } > $@
 
+# Play the game. To use another port: make run PORT=4000
+run: all
+	@tools/startup $(PORT)
+
 # Run the integration tests in tests/. To run some of them: make test T=pit
 test: $(BUILD)/rom
 	ROM_BIN=$(abspath $(BUILD)/rom) python3 tests/run.py $(T)
@@ -67,11 +71,11 @@ GDB = gdb -q -iex 'set debuginfod enabled off' -x tools/rom.gdb
 gdb: debug
 	$(GDB) build/debug/rom
 
-# Look at the last crash of a server that was started with area/startup.
+# Look at the last crash of a server that was started with tools/startup.
 core:
-	@core=$$(ls -t area/core* 2>/dev/null | head -n 1); \
+	@core=$$(ls -t var/core* 2>/dev/null | head -n 1); \
 	if [ -z "$$core" ]; then \
-	    echo "No core dump in area/. If your system collects them, try: coredumpctl gdb"; \
+	    echo "No core dump in var/. If your system collects them, try: coredumpctl gdb"; \
 	    exit 1; \
 	fi; \
 	$(GDB) -ex backtrace build/normal/rom "$$core"
@@ -79,6 +83,6 @@ core:
 clean:
 	rm -rf build
 
-.PHONY: all test sanitize stress debug gdb core clean
+.PHONY: all run test sanitize stress debug gdb core clean
 
 -include $(O_FILES:.o=.d)

@@ -30,10 +30,6 @@ PET = (
     "HMV  20 20 100 100 100 100\nAct  AISa\nAfBy S\nPos  8\nACs  90 90 90 90\n"
     "Attr 11 11 11 11 11\nAMod 0 0 0 0 0\nEnd\n")
 
-# Files the server writes in area/; never copy a developer's own into a test.
-RUNTIME_FILES = shutil.ignore_patterns(
-    "*.not", "*.dmp", "ban.txt", "bugs.txt", "typos.txt", "shutdown.txt")
-
 
 class GameError(AssertionError):
     """The server or a session did not behave as a test needed it to."""
@@ -176,19 +172,23 @@ class Client:
 class Server:
     """A server in its own temporary directory, on its own port.
 
-    With startup=True it is run by area/startup, as in normal use.
+    With startup=True it is run by tools/startup, as in normal use.
     """
 
     def __init__(self, startup=False, pulse_ms=PULSE_MS):
         if not ROM_BIN.is_file():
             raise GameError(f"{ROM_BIN} not found; run 'make' first")
         self.root = Path(tempfile.mkdtemp(prefix="rom-test-"))
-        shutil.copytree(ROOT / "area", self.root / "area", ignore=RUNTIME_FILES)
-        for name in ("player", "log", "build/normal"):
-            (self.root / name).mkdir(parents=True)
-        # Not a copy: running a file just written by another thread can fail
-        # with "Text file busy".
-        (self.root / "build/normal/rom").symlink_to(ROM_BIN)
+        self.var = self.root / "var"
+        for name in ("player", "notes", "log"):
+            (self.var / name).mkdir(parents=True)
+        # Links, not copies: the server only reads data/, and running a file
+        # just written by another thread can fail with "Text file busy".
+        (self.root / "data").symlink_to(ROOT / "data")
+        for name, target in (("build/normal/rom", ROM_BIN),
+                             ("tools/startup", ROOT / "tools/startup")):
+            (self.root / name).parent.mkdir(parents=True)
+            (self.root / name).symlink_to(target)
         self.pick_port()
         self.startup = startup
         self.pulse_ms = pulse_ms
@@ -206,7 +206,7 @@ class Server:
                 return self._start()
             except GameError:
                 # Something else may have taken the port since pick_port.
-                log = self.root / "log" / "1000.log"
+                log = self.var / "log/1000.log"
                 if self.startup or not log.exists() or (
                         "bind: Address already in use" not in self.log()):
                     raise
@@ -216,11 +216,11 @@ class Server:
         raise GameError("no free port")
 
     def _start(self):
-        program = "./startup" if self.startup else "../build/normal/rom"
-        output = self.root / ("startup.out" if self.startup else "log/1000.log")
+        program = "../tools/startup" if self.startup else "../build/normal/rom"
+        output = self.var / ("startup.out" if self.startup else "log/1000.log")
         with open(output, "ab") as stream:
             self.process = subprocess.Popen(
-                [program, str(self.port)], cwd=self.root / "area",
+                [program, str(self.port)], cwd=self.var,
                 stdin=subprocess.DEVNULL, stdout=stream, stderr=stream,
                 env=dict(os.environ, ROM_RESTART_DELAY="0",
                          ROM_PULSE_MS=str(self.pulse_ms)),
@@ -240,10 +240,10 @@ class Server:
 
     def log(self):
         return "".join(path.read_text("latin-1")
-                       for path in sorted((self.root / "log").glob("*.log")))
+                       for path in sorted((self.var / "log").glob("*.log")))
 
     def rom_pid(self):
-        """Return the pid of the rom process that area/startup is running."""
+        """Return the pid of the rom process that tools/startup is running."""
         for stat in Path("/proc").glob("[0-9]*/stat"):
             try:
                 pid, rest = stat.read_text().split(" (", 1)
@@ -261,7 +261,7 @@ class Server:
                          (hard if size is None else size, hard))
 
     def player_path(self, name):
-        return self.root / "player" / name
+        return self.var / "player" / name
 
     def add_player(self, name, **fields):
         self.player_path(name).write_text(player_file(name, **fields), "latin-1")
@@ -314,7 +314,7 @@ class GameTest(unittest.TestCase):
     reported undefined behavior or a memory error (in a sanitizer build).
     """
 
-    startup = False             # run the server through area/startup
+    startup = False             # run the server through tools/startup
     pulse_ms = PULSE_MS         # game speed; 250 is normal play
     may_exit = False            # the test shuts the server down itself
     allowed_bugs = ()           # BUG messages the test causes on purpose

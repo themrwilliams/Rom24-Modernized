@@ -4,7 +4,7 @@
 #
 # Usage: startup [port]        (default port: 9000)
 #
-# Each run logs to ../log/NNNN.log, counting up from 1000. The loop ends when
+# Each run logs to var/log/NNNN.log, counting up from 1000. The loop ends when
 # the server leaves a shutdown.txt behind, which it does on an in-game
 # 'shutdown' and on a fatal error while loading the area files.
 #
@@ -20,8 +20,10 @@ if [[ ! $port =~ ^[1-9][0-9]{3,4}$ ]] || (( port <= 1024 || port > 65535 )); the
     exit 1
 fi
 
-# The server finds all of its files relative to the area directory.
-cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
+# The server runs in var/, and finds all of its files relative to it.
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
+mkdir -p var/player var/notes var/log || exit 1
+cd var || exit 1
 
 if [[ ! -x ../build/normal/rom ]]; then
     echo "startup: build/normal/rom not found; run 'make' first" >&2
@@ -31,7 +33,6 @@ fi
 # Keep a core dump if the server crashes. 'make core' opens it.
 ulimit -S -c "$(ulimit -H -c)" 2>/dev/null
 
-mkdir -p ../player ../log || exit 1
 rm -f shutdown.txt
 
 # Stopping this script stops the server too.
@@ -46,12 +47,12 @@ trap 'stop 143' TERM
 
 index=1000
 while :; do
-    while [[ -e ../log/$index.log ]]; do
+    while [[ -e log/$index.log ]]; do
         (( index++ ))
     done
-    logfile=../log/$index.log
+    logfile=log/$index.log
 
-    echo "startup: running on port $port, logging to log/$index.log"
+    echo "startup: running on port $port, logging to var/log/$index.log"
     ../build/normal/rom "$port" > "$logfile" 2>&1 &
     child=$!
     wait "$child"

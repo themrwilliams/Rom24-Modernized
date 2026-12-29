@@ -82,7 +82,7 @@ def read_areas():
     """Return the vnums of mobs, objects, rooms, shopkeepers and shop rooms."""
     found = {"MOBILES": [], "OBJECTS": [], "ROOMS": []}
     keepers, places = set(), {}
-    for path in sorted((ROOT / "area").glob("*.are")):
+    for path in sorted((ROOT / "data/area").glob("*.are")):
         text = path.read_text("latin-1")
         for section, vnums in found.items():
             body = re.search(rf"^#{section}\n(.*?)^#0\s*$", text, re.S | re.M)
@@ -392,7 +392,7 @@ class Session:
                 last_output = time.monotonic()
             if time.monotonic() - last_output > TIMEOUT:
                 raise GameError("the server stopped responding")
-            if (server.root / "log/1000.log").stat().st_size > MAX_LOG:
+            if (server.var / "log/1000.log").stat().st_size > MAX_LOG:
                 raise GameError("the server flooded its log")
             for player in players:
                 try:

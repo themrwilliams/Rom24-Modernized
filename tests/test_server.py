@@ -1,4 +1,4 @@
-"""Starting, stopping and restarting through area/startup."""
+"""Starting, stopping and restarting through tools/startup."""
 
 import os
 import re
@@ -67,18 +67,18 @@ class ShutdownTest(GameTest):
         client.send_line("shutdown")
         client.expect_closed()
         self.assertEqual(self.server.process.wait(TIMEOUT), 0)
-        self.assertFalse((self.server.root / "area/shutdown.txt").exists())
+        self.assertFalse((self.server.var / "shutdown.txt").exists())
 
     def test_old_core_dumps_are_removed(self):
-        area = self.server.root / "area"
+        var = self.server.var
         for age in range(1, 6):
-            path = area / f"core.{age}"
+            path = var / f"core.{age}"
             path.write_text("")
             os.utime(path, (1_000_000 - age, 1_000_000 - age))
         # Not a signal that dumps core, so that the result is the same anywhere.
         os.kill(self.server.rom_pid(), signal.SIGKILL)
         self.server.wait_ready(boots=2)
-        self.assertEqual(sorted(path.name for path in area.glob("core*")),
+        self.assertEqual(sorted(path.name for path in var.glob("core*")),
                          ["core.1", "core.2", "core.3"])
 
     def test_shutdown_by_an_invisible_immortal(self):
@@ -98,7 +98,7 @@ class ShutdownTest(GameTest):
         for port in ("80", "abc", "99999"):
             with self.subTest(port=port):
                 result = subprocess.run(
-                    [self.server.root / "area/startup", port],
+                    [self.server.root / "tools/startup", port],
                     capture_output=True, text=True, timeout=TIMEOUT)
                 self.assertEqual(result.returncode, 1)
                 self.assertIn("port must be", result.stderr)

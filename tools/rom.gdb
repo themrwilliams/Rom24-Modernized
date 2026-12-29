@@ -1,8 +1,8 @@
 # Loaded by 'make gdb' and 'make core'. Run gdb from the top of the repository.
 # 'help rom' lists the commands defined here.
 
-# The server expects to run in area/. 'run 4000' uses another port.
-set cwd area
+# The server expects to run in var/. 'run 4000' uses another port.
+set cwd var
 set args 9000
 
 # The game ignores this signal: it only means that a player has disconnected.

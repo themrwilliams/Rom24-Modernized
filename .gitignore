@@ -2,14 +2,7 @@
 .cache/
 __pycache__/
 
-# Runtime data
-/player/*
-/log/*
-!.gitkeep
-/area/*.not
-/area/*.dmp
-/area/ban.txt
-/area/bugs.txt
-/area/typos.txt
-/area/shutdown.txt
-/area/core*
+# What the server writes. Git keeps only the empty directories.
+/var/**
+!/var/*/
+!/var/*/.gitkeep

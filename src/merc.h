@@ -1852,27 +1852,25 @@ extern		WEATHER_DATA		weather_info;
 
 
 /*
- * Data files used by the server.
+ * Files used by the server, which runs in var/.
  *
- * AREA_LIST contains a list of areas to boot.
- * All files are read in completely at bootup.
- * Most output files (bug, idea, typo, shutdown) are append-only.
+ * data/ holds what people write: the server only reads it, once at startup.
+ * var/ holds what the server writes.
  */
+#define AREA_DIR	"../data/area/"
+#define AREA_LIST	AREA_DIR "area.lst"	/* The areas to load */
+#define MUSIC_FILE	"../data/music.txt"
 
-
-#define PLAYER_DIR      "../player/"        	/* Player files */
-
-#define AREA_LIST       "area.lst"  /* List of areas*/
-#define BUG_FILE        "bugs.txt" /* For 'bug' and bug()*/
-#define TYPO_FILE       "typos.txt" /* For 'typo'*/
-#define NOTE_FILE       "notes.not"/* For 'notes'*/
-#define IDEA_FILE	"ideas.not"
-#define PENALTY_FILE	"penal.not"
-#define NEWS_FILE	"news.not"
-#define CHANGES_FILE	"chang.not"
-#define SHUTDOWN_FILE   "shutdown.txt"/* For 'shutdown'*/
+#define PLAYER_DIR	"player/"
+#define NOTE_FILE	"notes/notes.not"
+#define IDEA_FILE	"notes/ideas.not"
+#define PENALTY_FILE	"notes/penal.not"
+#define NEWS_FILE	"notes/news.not"
+#define CHANGES_FILE	"notes/chang.not"
 #define BAN_FILE	"ban.txt"
-#define MUSIC_FILE	"music.txt"
+#define BUG_FILE	"bugs.txt"		/* From the 'bug' command */
+#define TYPO_FILE	"typos.txt"		/* From the 'typo' command */
+#define SHUTDOWN_FILE	"shutdown.txt"		/* Stops tools/startup */
 
 
 

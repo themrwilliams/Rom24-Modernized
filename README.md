@@ -5,6 +5,7 @@ and runs on 64-bit Linux. This is a derivative of ROM 2.4, not an official ROM
 release; see [License and credits](#license-and-credits).
 
 - [Getting started](#getting-started)
+  - [Where things are](#where-things-are)
 - [Developer information](#developer-information)
   - [Quick reference](#quick-reference)
   - [Build variants](#build-variants)
@@ -28,7 +29,7 @@ release; see [License and credits](#license-and-credits).
 
    ```sh
    make
-   area/startup            # or another port: area/startup 4000
+   make run                # or another port: make run PORT=4000
    ```
 
 3. Connect from another terminal:
@@ -37,23 +38,29 @@ release; see [License and credits](#license-and-credits).
    telnet localhost 9000
    ```
 
-`area/startup` restarts the server if it crashes. To stop it, press Ctrl-C, or
-type `shutdown` in the game as an immortal.
+`make run` starts `tools/startup`, which restarts the server if it crashes. To
+stop it, press Ctrl-C, or type `shutdown` in the game as an immortal.
 
 **Your first immortal:** create a character, reach level 2 and `quit`. In the
-character's file in `player/`, change the `Levl` line to `Levl 60`, then log in
-again.
+character's file in `var/player/`, change the `Levl` line to `Levl 60`, then log
+in again.
 
-| Directory | Contents |
-|---|---|
-| `area/` | The world, help and songs, plus the notes and bans the server saves |
-| `build/` | Everything that `make` creates |
-| `doc/` | Original ROM, Merc and Diku documentation and licenses |
-| `log/` | One log for each time the server started |
-| `player/` | Saved characters |
-| `src/` | The server |
-| `tests/` | Tests, in Python |
-| `tools/` | Commands for debugging the game in gdb |
+### Where things are
+
+Directories are sorted by who writes to them:
+
+| Directory | Contents | Written by |
+|---|---|---|
+| `data/` | The world, help and socials in `area/`, and the songs | World builders |
+| `var/` | Characters, notes, logs, bans, bug reports and crash dumps | The server |
+| `src/` | The server | Developers |
+| `tests/` | Tests, in Python | Developers |
+| `tools/` | The startup script, and commands for gdb | Developers |
+| `doc/` | Original ROM, Merc and Diku documentation and licenses | |
+| `build/` | Everything that `make` creates | `make` |
+
+The server only reads `data/`. Git ignores `var/`, so back it up yourself: it is
+the only copy of everything that players have done.
 
 ## Developer information
 
@@ -66,6 +73,7 @@ Run these at the top of the repository.
 | Command | What it does |
 |---|---|
 | `make` | Build the server |
+| `make run` | Build the server and start the game |
 | `make test` | Run all the tests, in a few seconds |
 | `make test T=pit` | Run only the tests with "pit" in their name |
 | `make sanitize` | Run the tests on a build that finds memory errors |
@@ -94,10 +102,10 @@ other.
   memory leaks at shutdown. On Fedora it needs `libasan` and `libubsan`.
 - **Debug** is not optimized, so every line and variable is there in gdb.
 
-To play on a variant yourself, start it from `area/`:
+To play on a variant yourself, start it from `var/`:
 
 ```sh
-cd area
+cd var
 ../build/sanitize/rom 4000
 ```
 
@@ -111,9 +119,9 @@ characters are never touched. A failed test shows the game session and the log.
   starts servers, creates characters and sends commands.
 - Tests run the game 25 times faster than normal. If timing might matter, use
   `make test TEST_PULSE_MS=250` for normal speed.
-- `make stress` picks up new commands, spells and areas by itself. If a game goes
-  wrong, its log is saved in `build/sanitize/`. `STRESS_SECONDS=300` plays for
-  longer.
+- `make stress` picks up new commands, spells and areas by itself. If a game
+  goes wrong, its log is saved in `build/sanitize/`. `STRESS_SECONDS=300` plays
+  for longer.
 
 A good routine is `make test` while you work, `make sanitize` before a commit,
 and `make stress` after changes to combat, death, or anything that frees memory.
@@ -163,7 +171,7 @@ These commands come from `tools/rom.gdb`, and also work on a core dump:
 
 #### After a crash
 
-`area/startup` keeps the newest three core dumps in `area/`. `make core` opens
+`tools/startup` keeps the newest three core dumps in `var/`. `make core` opens
 the last one and shows where it crashed.
 
 - Do this before you rebuild. A dump only matches the server that made it.
@@ -181,8 +189,8 @@ Run `make debug`, then from the top of the repository:
 :Termdebug build/debug/rom
 ```
 
-In the gdb window, type `source tools/rom.gdb`, and then use it as above. To load
-the script every time in Neovim, add this to your configuration:
+In the gdb window, type `source tools/rom.gdb`, and then use it as above. To
+load the script every time in Neovim, add this to your configuration:
 
 ```lua
 vim.g.termdebug_config = { command = { 'gdb', '-x', 'tools/rom.gdb' } }

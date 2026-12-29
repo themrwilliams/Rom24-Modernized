@@ -1,5 +1,15 @@
 # Worklog
 
+## 2026-12-29: Content and state in separate directories
+
+- `data/` holds what people write (areas, songs), and the server only reads it.
+  `var/` holds what the server writes (characters, notes, logs, bans, dumps),
+  and git ignores it. The server now runs in `var/`.
+- `area/startup` is now `tools/startup`, and `make run` starts it.
+- To update an older checkout, move `player/*` to `var/player/`, `area/*.not` to
+  `var/notes/`, and `area/ban.txt`, `area/bugs.txt` and `area/typos.txt` to
+  `var/`.
+
 ## 2026-12-29: Separate build directory
 
 - `make` now runs at the top of the repository and writes everything to

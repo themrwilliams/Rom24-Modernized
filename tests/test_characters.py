@@ -121,7 +121,7 @@ class FailedSaveTest(GameTest):
 
     def test_notes(self):
         client = self.server.login("Tester", level=60)
-        path = self.server.root / "area" / "notes.not"
+        path = self.server.var / "notes/notes.not"
 
         def post(subject):
             return client.run("note to all", f"note subject {subject}",
@@ -142,7 +142,7 @@ class FailedSaveTest(GameTest):
 
     def test_bans(self):
         client = self.server.login("Tester", level=60)
-        path = self.server.root / "area" / "ban.txt"
+        path = self.server.var / "ban.txt"
         client.run("permban 10.0.0.1", "permban 10.0.0.2")
         before = path.read_bytes()
         self.assertEqual(before.count(b"\n"), 2)

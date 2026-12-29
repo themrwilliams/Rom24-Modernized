@@ -288,9 +288,12 @@ void boot_db( void )
 	    }
 	    else
 	    {
-		if ( ( fpArea = fopen( strArea, "r" ) ) == NULL )
+		char path[sizeof(AREA_DIR) + sizeof(strArea)];
+
+		snprintf( path, sizeof(path), "%s%s", AREA_DIR, strArea );
+		if ( ( fpArea = fopen( path, "r" ) ) == NULL )
 		{
-		    perror( strArea );
+		    perror( path );
 		    exit( 1 );
 		}
 	    }
