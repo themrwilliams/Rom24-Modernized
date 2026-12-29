@@ -1231,6 +1231,7 @@ struct mob_index_data
     long act;
     long affected_by;
     short alignment;
+    short ethos;
     short level;
     short hitroll;
     short hit[3];

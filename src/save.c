@@ -289,7 +289,7 @@ void fwrite_pet( CHAR_DATA *pet, GString *out )
 	g_string_append_printf( out, "Save %d\n", pet->saving_throw );
     if ( pet->alignment != pet->pIndexData->alignment )
 	g_string_append_printf( out, "Alig %d\n", pet->alignment );
-    if ( pet->ethos != ETHOS_NONE )
+    if ( pet->ethos != pet->pIndexData->ethos )
 	g_string_append_printf( out, "Etho %s~\n", ethos_table[pet->ethos].name );
     if ( pet->hitroll != pet->pIndexData->hitroll )
 	g_string_append_printf( out, "Hit  %d\n", pet->hitroll );

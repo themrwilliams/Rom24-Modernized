@@ -1,5 +1,11 @@
 # Worklog
 
+## 2026-12-29: Ethos on mob prototypes
+
+- Mobs now take their ethos from their prototype, like their alignment. It is
+  none for every mob, because area files cannot set it yet.
+- Pets save their ethos only if it differs from their prototype's.
+
 ## 2026-12-29: Mob damage and experience modifiers
 
 - Give mobs a damage and an experience modifier, from 0 to 200 percent. The

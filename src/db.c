@@ -1152,6 +1152,7 @@ CHAR_DATA *create_mobile( MOB_INDEX_DATA *pMobIndex )
     mob->comm = COMM_NOCHANNELS | COMM_NOSHOUT | COMM_NOTELL;
     mob->affected_by = pMobIndex->affected_by;
     mob->alignment = pMobIndex->alignment;
+    mob->ethos = pMobIndex->ethos;
     mob->level = pMobIndex->level;
     mob->hitroll = pMobIndex->hitroll;
     mob->damroll = pMobIndex->damage[DICE_BONUS];
@@ -2735,6 +2736,7 @@ void load_mobiles( FILE *fp )
 	pMobIndex->affected_by = fread_flag( fp ) | race_table[pMobIndex->race].aff;
 	pMobIndex->pShop = NULL;
 	pMobIndex->alignment = fread_number( fp );
+	pMobIndex->ethos = ETHOS_NONE;
 	pMobIndex->group = fread_number( fp );
 
 	pMobIndex->level = fread_number( fp );
