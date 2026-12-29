@@ -202,9 +202,10 @@ vim.g.termdebug_config = { command = { 'gdb', '-x', 'tools/rom.gdb' } }
 
 ### Code style
 
-`make format` puts all the code in one style, close to ROM's own. It needs
-clang-format 17 or later, and `make lint` also needs clang-tidy. The style was
-written for version 21, and other versions may format a few lines differently.
+`make format` puts all the code in one style, close to ROM's own but with lines
+of up to 140 columns. It needs clang-format 17 or later, and `make lint` also
+needs clang-tidy. The style was written for version 21, and other versions may
+format a few lines differently.
 
 - `.clang-format` has the style. Between `/* clang-format off */` and
   `/* clang-format on */`, code stays as it is. Use that for tables and other
@@ -215,7 +216,8 @@ written for version 21, and other versions may format a few lines differently.
   never changes your files. `git commit --no-verify` skips it once, and
   `git config unset core.hooksPath` turns it off.
 
-One commit reformatted everything. To make `git blame` skip it, run this once:
+A few commits only changed the format. To make `git blame` skip them, run this
+once:
 
 ```sh
 git config blame.ignoreRevsFile .git-blame-ignore-revs

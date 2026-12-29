@@ -2,3 +2,6 @@
 
 # style: format all code with clang-format
 bf79d43584a6c59ae0acf103b905bbf4b3ad15fa
+
+# style: widen lines to 140 columns
+84392c97ab79705ee62586da3b9d0452f13639c2

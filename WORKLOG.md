@@ -2,11 +2,12 @@
 
 ## 2026-12-29: Code style
 
-- Format all code with clang-format, in a style close to ROM's. Tables and other
-  code lined up by hand are marked, and keep their layout.
+- Format all code with clang-format, in a style close to ROM's, but with lines of
+  up to 140 columns. Tables and other code lined up by hand are marked, and keep
+  their layout.
 - Add `make format`, `make format-check` and `make lint`, and an optional
   pre-commit hook with `make hooks`.
-- `.git-blame-ignore-revs` lists the commit that only changed the format.
+- `.git-blame-ignore-revs` lists the commits that only changed the format.
 - Fix `get_skill` reading before the start of `skill_table` when a dazed
   character fights with an exotic weapon. clang-tidy found it.
 
