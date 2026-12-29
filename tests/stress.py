@@ -431,7 +431,7 @@ def frames(report):
 def find_problems(log):
     """Return a Counter of the distinct problems in a server log."""
     problems = Counter()
-    for line in re.findall(r"^\S*/?(\w+\.c:\d+:\d+: runtime error: .*)", log, re.M):
+    for line in re.findall(r"^(?:\S*/)?(\w+\.c:\d+:\d+: runtime error: .*)", log, re.M):
         problems[re.sub(r"0x\w+", "ADDRESS", line)] += 1
     for start in re.finditer(r"ERROR: AddressSanitizer: ([\w-]+)", log):
         report = log[start.start():start.start() + 20_000]

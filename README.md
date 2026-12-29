@@ -27,7 +27,7 @@ release; see [License and credits](#license-and-credits).
 2. Build the server and start it:
 
    ```sh
-   make -C src
+   make
    area/startup            # or another port: area/startup 4000
    ```
 
@@ -47,11 +47,13 @@ again.
 | Directory | Contents |
 |---|---|
 | `area/` | The world, help and songs, plus the notes and bans the server saves |
+| `build/` | Everything that `make` creates |
 | `doc/` | Original ROM, Merc and Diku documentation and licenses |
 | `log/` | One log for each time the server started |
 | `player/` | Saved characters |
 | `src/` | The server |
 | `tests/` | Tests, in Python |
+| `tools/` | Commands for debugging the game in gdb |
 
 ## Developer information
 
@@ -59,7 +61,7 @@ again.
 
 ### Quick reference
 
-Run these in `src/`.
+Run these at the top of the repository.
 
 | Command | What it does |
 |---|---|
@@ -76,13 +78,14 @@ Run these in `src/`.
 
 ### Build variants
 
-Each variant has its own directory, so they do not overwrite each other.
+Each variant has its own directory in `build/`, so they do not overwrite each
+other.
 
 | Variant | Command | Server | When to use it |
 |---|---|---|---|
-| Normal | `make` | `src/rom` | Running the game, and everyday work |
-| Sanitize | `make sanitize`, `make stress` | `src/sanitize-build/rom` | Before you commit, and when something crashes or behaves oddly |
-| Debug | `make debug`, `make gdb` | `src/debug-build/rom` | Stepping through code |
+| Normal | `make` | `build/normal/rom` | Running the game, and everyday work |
+| Sanitize | `make sanitize`, `make stress` | `build/sanitize/rom` | Before you commit, and when something crashes or behaves oddly |
+| Debug | `make debug`, `make gdb` | `build/debug/rom` | Stepping through code |
 
 - **Normal** is optimized. If a C string function would overflow an array, it
   stops the server instead (`_FORTIFY_SOURCE`).
@@ -95,7 +98,7 @@ To play on a variant yourself, start it from `area/`:
 
 ```sh
 cd area
-../src/sanitize-build/rom 4000
+../build/sanitize/rom 4000
 ```
 
 ### Testing
@@ -108,8 +111,9 @@ characters are never touched. A failed test shows the game session and the log.
   starts servers, creates characters and sends commands.
 - Tests run the game 25 times faster than normal. If timing might matter, use
   `make test TEST_PULSE_MS=250` for normal speed.
-- `make stress` picks up new commands, spells and areas by itself. It keeps its
-  logs in `src/sanitize-build/`. `STRESS_SECONDS=300` plays for longer.
+- `make stress` picks up new commands, spells and areas by itself. If a game goes
+  wrong, its log is saved in `build/sanitize/`. `STRESS_SECONDS=300` plays for
+  longer.
 
 A good routine is `make test` while you work, `make sanitize` before a commit,
 and `make stress` after changes to combat, death, or anything that frees memory.
@@ -146,7 +150,7 @@ Connect, then type the command in the game. gdb stops there:
 Press Ctrl-C to stop the game at any time. While it is stopped, it is stopped
 for everyone who is connected.
 
-These commands come from `src/rom.gdb`, and also work on a core dump:
+These commands come from `tools/rom.gdb`, and also work on a core dump:
 
 | Command | Shows |
 |---|---|
@@ -170,25 +174,25 @@ the last one and shows where it crashed.
 
 #### In Neovim or Vim
 
-Run `make debug`, then from `src/`:
+Run `make debug`, then from the top of the repository:
 
 ```vim
 :packadd termdebug
-:Termdebug debug-build/rom
+:Termdebug build/debug/rom
 ```
 
-In the gdb window, type `source rom.gdb`, and then use it as above. To load the
-script every time in Neovim, add this to your configuration:
+In the gdb window, type `source tools/rom.gdb`, and then use it as above. To load
+the script every time in Neovim, add this to your configuration:
 
 ```lua
-vim.g.termdebug_config = { command = { 'gdb', '-x', 'rom.gdb' } }
+vim.g.termdebug_config = { command = { 'gdb', '-x', 'tools/rom.gdb' } }
 ```
 
 ### Editor setup
 
-`make` writes `src/compile_commands.json`, which tells clangd how each file is
-compiled. Run `make` once after cloning, then open the code. If you add a `.c`
-file, add it to `OBJECTS` in `src/Makefile`.
+`make` writes `build/compile_commands.json`, which tells clangd how each file is
+compiled. Run `make` once after cloning, and again after `make clean`. If you
+add a `.c` file, add it to `OBJECTS` in the `Makefile`.
 
 `.editorconfig` sets the indentation: 4 columns, with 8-column tabs. Use
 `.clang-format` on new code only, as it would rewrite most of an old file.

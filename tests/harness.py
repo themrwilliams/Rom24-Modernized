@@ -15,7 +15,7 @@ import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ROM_BIN = Path(os.environ.get("ROM_BIN", ROOT / "src" / "rom")).resolve()
+ROM_BIN = Path(os.environ.get("ROM_BIN", ROOT / "build/normal/rom")).resolve()
 TIMEOUT = 20            # seconds to wait for anything before failing
 NORMAL_PULSE_MS = 250   # the length of a game pulse in normal play
 PULSE_MS = int(os.environ.get("TEST_PULSE_MS", 10))     # and in tests
@@ -181,14 +181,14 @@ class Server:
 
     def __init__(self, startup=False, pulse_ms=PULSE_MS):
         if not ROM_BIN.is_file():
-            raise GameError(f"{ROM_BIN} not found; run 'make' in src first")
+            raise GameError(f"{ROM_BIN} not found; run 'make' first")
         self.root = Path(tempfile.mkdtemp(prefix="rom-test-"))
         shutil.copytree(ROOT / "area", self.root / "area", ignore=RUNTIME_FILES)
-        for name in ("player", "log", "src"):
-            (self.root / name).mkdir()
+        for name in ("player", "log", "build/normal"):
+            (self.root / name).mkdir(parents=True)
         # Not a copy: running a file just written by another thread can fail
         # with "Text file busy".
-        (self.root / "src" / "rom").symlink_to(ROM_BIN)
+        (self.root / "build/normal/rom").symlink_to(ROM_BIN)
         self.pick_port()
         self.startup = startup
         self.pulse_ms = pulse_ms
@@ -216,7 +216,7 @@ class Server:
         raise GameError("no free port")
 
     def _start(self):
-        program = "./startup" if self.startup else "../src/rom"
+        program = "./startup" if self.startup else "../build/normal/rom"
         output = self.root / ("startup.out" if self.startup else "log/1000.log")
         with open(output, "ab") as stream:
             self.process = subprocess.Popen(

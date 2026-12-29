@@ -3,7 +3,7 @@
 
 Usage: run.py [text ...]    Only run tests whose names contain some of the text.
 
-ROM_BIN is the server to test (default: src/rom). TEST_JOBS is the number of
+ROM_BIN is the server to test (default: build/normal/rom). TEST_JOBS is the number of
 tests to run at once.
 """
 

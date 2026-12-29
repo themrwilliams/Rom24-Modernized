@@ -1,5 +1,13 @@
 # Worklog
 
+## 2026-12-29: Separate build directory
+
+- `make` now runs at the top of the repository and writes everything to
+  `build/`: `normal`, `sanitize`, `debug` and `compile_commands.json`. `src/`
+  holds only source, and `rom.gdb` is in `tools/`.
+- After updating an older checkout, delete the old build files in `src/`,
+  above all `src/compile_commands.json`: clangd would prefer it to the new one.
+
 ## 2026-12-29: Fewer, clearer source files
 
 - `spells.c` holds every spell, from `magic.c` and `magic2.c`. `magic.c` keeps

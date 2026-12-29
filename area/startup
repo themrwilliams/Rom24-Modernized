@@ -23,12 +23,12 @@ fi
 # The server finds all of its files relative to the area directory.
 cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
 
-if [[ ! -x ../src/rom ]]; then
-    echo "startup: ../src/rom not found; run 'make' in src first" >&2
+if [[ ! -x ../build/normal/rom ]]; then
+    echo "startup: build/normal/rom not found; run 'make' first" >&2
     exit 1
 fi
 
-# Keep a core dump if the server crashes. 'make core' in src opens it.
+# Keep a core dump if the server crashes. 'make core' opens it.
 ulimit -S -c "$(ulimit -H -c)" 2>/dev/null
 
 mkdir -p ../player ../log || exit 1
@@ -52,7 +52,7 @@ while :; do
     logfile=../log/$index.log
 
     echo "startup: running on port $port, logging to log/$index.log"
-    ../src/rom "$port" > "$logfile" 2>&1 &
+    ../build/normal/rom "$port" > "$logfile" 2>&1 &
     child=$!
     wait "$child"
     status=$?

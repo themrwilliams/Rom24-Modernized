@@ -1,9 +1,4 @@
-*.o
-*.d
-/src/rom
-/src/sanitize-build/
-/src/debug-build/
-/src/compile_commands.json
+/build/
 .cache/
 __pycache__/
 
