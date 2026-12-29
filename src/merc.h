@@ -1238,6 +1238,8 @@ struct mob_index_data
     short damage[3];
     short ac[4];
     short dam_type;
+    short dam_mod; /* percent of normal physical damage dealt (NPCs only) */
+    short exp_mod; /* percent of normal experience given (NPCs only) */
     long off_flags;
     long imm_flags;
     long res_flags;
@@ -1341,6 +1343,8 @@ struct char_data
     long off_flags;
     short damage[3];
     short dam_type;
+    short dam_mod; /* percent of normal physical damage dealt (NPCs only) */
+    short exp_mod; /* percent of normal experience given (NPCs only) */
     short start_pos;
     short default_pos;
 };

@@ -352,7 +352,7 @@ class Session:
             ["permban test.example newbies", "allow test.example"],
             [f"set char {target} " + rng.choice(
                 ["str", "sex", "class", "level", "gold", "hp", "mana", "practice",
-                 "align", "ethos", "thirst", "hunger", "race", "group"]) + " "
+                 "align", "ethos", "dammod", "expmod", "thirst", "hunger", "race", "group"]) + " "
              + rng.choice([number, "elf", "mage", "lawful"])],
             [f"set skill {target} {rng.choice(SKILLS + ['all'])} {number}"],
             [f"set obj {rng.choice(['sword', 'potion', 'bag'])} " + rng.choice(

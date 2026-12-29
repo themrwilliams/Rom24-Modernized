@@ -27,6 +27,7 @@
 
 #include <stdio.h>
 #include "merc.h"
+#include "magic.h"
 #include "interp.h"
 
 /*
@@ -701,6 +702,10 @@ bool damage( CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, bo
     /*
      * Damage modifiers.
      */
+
+    /* Only physical hits: not spells, breath, poison or weapon effects (type 0). */
+    if ( dam > 0 && IS_NPC( ch ) && ch->dam_mod != 100 && dt > 0 && ( dt >= TYPE_HIT || skill_table[dt].spell_fun == spell_null ) )
+	dam = ch->dam_mod == 0 ? 0 : UMAX( 1, dam * ch->dam_mod / 100 );
 
     if ( dam > 1 && !IS_NPC( victim ) && victim->pcdata->condition[COND_DRUNK] > 10 )
 	dam = 9 * dam / 10;
@@ -1812,6 +1817,9 @@ int xp_compute( CHAR_DATA *gch, CHAR_DATA *victim, int total_levels )
 
     /* adjust for grouping */
     xp = xp * gch->level / ( UMAX( 1, total_levels - 1 ) );
+
+    if ( IS_NPC( victim ) )
+	xp = xp * victim->exp_mod / 100;
 
     return xp;
 }

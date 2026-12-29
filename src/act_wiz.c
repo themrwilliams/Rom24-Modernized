@@ -1421,6 +1421,7 @@ void do_mstat( CHAR_DATA *ch, char *argument )
 	sprintf( buf, "Damage: %dd%d  Message:  %s\n\r", victim->damage[DICE_NUMBER], victim->damage[DICE_TYPE],
 		 attack_table[victim->dam_type].noun );
 	send_to_char( buf, ch );
+	printf_to_char( ch, "Dam Mod: %d%%  Exp Mod: %d%%\n\r", victim->dam_mod, victim->exp_mod );
     }
     sprintf( buf, "Fighting: %s\n\r", victim->fighting ? victim->fighting->name : "(none)" );
     send_to_char( buf, ch );
@@ -3036,6 +3037,7 @@ void do_mset( CHAR_DATA *ch, char *argument )
 	send_to_char( "    str int wis dex con sex class level\n\r", ch );
 	send_to_char( "    race group gold silver hp mana move prac\n\r", ch );
 	send_to_char( "    align ethos train thirst hunger drunk full\n\r", ch );
+	send_to_char( "    dammod expmod\n\r", ch );
 	return;
     }
 
@@ -3275,6 +3277,38 @@ void do_mset( CHAR_DATA *ch, char *argument )
 	    return;
 	}
 	victim->alignment = value;
+	return;
+    }
+
+    if ( !str_prefix( arg2, "dammod" ) )
+    {
+	if ( !IS_NPC( victim ) )
+	{
+	    send_to_char( "Only on NPCs.\n\r", ch );
+	    return;
+	}
+	if ( value < 0 || value > 200 )
+	{
+	    send_to_char( "Damage modifier range is 0 to 200.\n\r", ch );
+	    return;
+	}
+	victim->dam_mod = value;
+	return;
+    }
+
+    if ( !str_prefix( arg2, "expmod" ) )
+    {
+	if ( !IS_NPC( victim ) )
+	{
+	    send_to_char( "Only on NPCs.\n\r", ch );
+	    return;
+	}
+	if ( value < 0 || value > 200 )
+	{
+	    send_to_char( "Experience modifier range is 0 to 200.\n\r", ch );
+	    return;
+	}
+	victim->exp_mod = value;
 	return;
     }
 

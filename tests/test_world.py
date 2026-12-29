@@ -135,6 +135,79 @@ class WorldTest(GameTest):
         client.run("holylight", "flag char tester plr = permit")
         self.assertIn("holy_light", client.run("stat mob tester"))
 
+    def fight_sailor(self, dam_mod):
+        """Return the damage verbs of a sailor who normally hits for 28-31."""
+        boss = self.server.login("Boss", level=60, room=VOID)
+        player = self.server.login("Tester", level=20, room=VOID)
+        # Players can't attack him while he is a trainer.
+        boss.run("load mob 3007", "flag mob sailor act = sentinel",
+                 "flag mob sailor off = kick",
+                 f"set char sailor dammod {dam_mod}")
+        player.send_line("kill sailor")
+        verbs = []
+        while len(verbs) < 12:
+            match = player.expect(r"sailor's beating (.+?) you[.!]")
+            verbs += re.findall(r"sailor's beating (.+?) you[.!]", match)
+        return player, set(verbs)
+
+    def test_normal_mob_damage(self):
+        _, verbs = self.fight_sailor(100)
+        self.assertTrue(verbs & {"decimates", "devastates"}, verbs)
+
+    def test_doubled_mob_damage(self):
+        """Hits of 56-62, or 44-48 if they were doubled too early."""
+        _, verbs = self.fight_sailor(200)
+        self.assertTrue(verbs & {"MANGLES", "*** DEMOLISHES ***"}, verbs)
+        self.assertFalse(verbs & {"decimates", "devastates", "maims",
+                                  "MUTILATES", "DISEMBOWELS", "DISMEMBERS"})
+
+    def test_mob_that_deals_no_damage(self):
+        player, verbs = self.fight_sailor(0)
+        self.assertEqual(verbs, {"misses"})
+        self.assertIn("1000/1000 hit", player.run("score"))
+
+    def test_damage_modifier_is_only_for_physical_hits(self):
+        boss = self.server.login("Boss", level=60, room=VOID)
+        player = self.server.login("Tester", level=20, room=VOID)
+        boss.run("load mob 3007", "set char sailor dammod 0",
+                 "flag mob sailor off = kick", "switch sailor")
+        for _ in range(6):
+            boss.run("cast 'acid blast' tester", "kick")
+        text = player.run("score")
+        spells = re.findall(r"sailor's acid blast (.+?) you[.!]", text)
+        kicks = re.findall(r"sailor's kick (.+?) you[.!]", text)
+        self.assertTrue(spells and kicks, text)
+        self.assertNotIn("misses", spells)
+        self.assertEqual(set(kicks), {"misses"})
+
+    def test_mob_experience_modifier(self):
+        """The random part of the reward keeps these ranges apart."""
+        boss = self.server.login("Boss", level=60, room=VOID)
+        player = self.server.login("Tester", level=20, room=VOID,
+                                   skills=["hand to hand"])
+        for percent, low, high in ((100, 33, 62), (50, 16, 31), (200, 66, 124),
+                                   (0, 0, 0)):
+            boss.run("load mob 3090", "set char kitten level 30",
+                     "flag mob kitten off = kick",
+                     f"set char kitten expmod {percent}")
+            player.send_line("kill kitten")
+            text = player.expect(r"You receive (\d+) experience points")
+            gained = int(re.search(r"You receive (\d+)", text)[1])
+            self.assertTrue(low <= gained <= high, (percent, gained))
+
+    def test_modifier_fields(self):
+        client = self.server.login("Tester", level=60, room=BAKERY, pet=PET)
+        self.assertIn("Dam Mod: 100%  Exp Mod: 100%",
+                      client.run("stat mob rex"))
+        self.assertIn("range is 0 to 200", client.run("set char rex dammod 201"))
+        self.assertIn("range is 0 to 200", client.run("set char rex expmod -1"))
+        self.assertIn("Only on NPCs", client.run("set char tester dammod 50"))
+        self.assertNotIn("Dam Mod", client.run("stat mob tester"))
+        client.run("set char rex dammod 150", "set char rex expmod 25")
+        client.quit()
+        client = self.server.login("Tester")
+        self.assertIn("Dam Mod: 150%  Exp Mod: 25%", client.run("stat mob rex"))
+
     def test_gate_to_own_pet(self):
         client = self.server.login("Tester", level=60, room=BAKERY,
                                    skills=["gate"], pet=PET)

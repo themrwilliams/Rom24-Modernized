@@ -1161,6 +1161,8 @@ CHAR_DATA *create_mobile( MOB_INDEX_DATA *pMobIndex )
     mob->mana = mob->max_mana;
     mob->damage[DICE_NUMBER] = pMobIndex->damage[DICE_NUMBER];
     mob->damage[DICE_TYPE] = pMobIndex->damage[DICE_TYPE];
+    mob->dam_mod = pMobIndex->dam_mod;
+    mob->exp_mod = pMobIndex->exp_mod;
     mob->dam_type = pMobIndex->dam_type;
     if ( mob->dam_type == 0 )
 	switch ( number_range( 1, 3 ) )
@@ -1342,6 +1344,8 @@ void clone_mobile( CHAR_DATA *parent, CHAR_DATA *clone )
     clone->material = str_dup( parent->material );
     clone->off_flags = parent->off_flags;
     clone->dam_type = parent->dam_type;
+    clone->dam_mod = parent->dam_mod;
+    clone->exp_mod = parent->exp_mod;
     clone->start_pos = parent->start_pos;
     clone->default_pos = parent->default_pos;
     clone->spec_fun = parent->spec_fun;
@@ -2757,6 +2761,8 @@ void load_mobiles( FILE *fp )
 	fread_letter( fp );
 	pMobIndex->damage[DICE_BONUS] = fread_number( fp );
 	pMobIndex->dam_type = attack_lookup( fread_word( fp ) );
+	pMobIndex->dam_mod = 100;
+	pMobIndex->exp_mod = 100;
 
 	/* read armor class */
 	pMobIndex->ac[AC_PIERCE] = fread_number( fp ) * 10;

@@ -295,6 +295,10 @@ void fwrite_pet( CHAR_DATA *pet, GString *out )
 	g_string_append_printf( out, "Hit  %d\n", pet->hitroll );
     if ( pet->damroll != pet->pIndexData->damage[DICE_BONUS] )
 	g_string_append_printf( out, "Dam  %d\n", pet->damroll );
+    if ( pet->dam_mod != pet->pIndexData->dam_mod )
+	g_string_append_printf( out, "DMod %d\n", pet->dam_mod );
+    if ( pet->exp_mod != pet->pIndexData->exp_mod )
+	g_string_append_printf( out, "XMod %d\n", pet->exp_mod );
     g_string_append_printf( out, "ACs  %d %d %d %d\n", pet->armor[0], pet->armor[1], pet->armor[2], pet->armor[3] );
     g_string_append_printf( out, "Attr %d %d %d %d %d\n", pet->perm_stat[STAT_STR], pet->perm_stat[STAT_INT], pet->perm_stat[STAT_WIS],
 			    pet->perm_stat[STAT_DEX], pet->perm_stat[STAT_CON] );
@@ -1000,6 +1004,7 @@ void fread_pet( CHAR_DATA *ch, FILE *fp )
 
 	case 'D':
 	    KEY( "Dam", pet->damroll, fread_number( fp ) );
+	    KEY( "DMod", pet->dam_mod, fread_number( fp ) );
 	    KEYS( "Desc", pet->description, fread_string( fp ) );
 	    break;
 
@@ -1061,6 +1066,8 @@ void fread_pet( CHAR_DATA *ch, FILE *fp )
 	    KEYS( "ShD", pet->short_descr, fread_string( fp ) );
 	    KEY( "Silv", pet->silver, fread_number( fp ) );
 	    break;
+
+	case 'X': KEY( "XMod", pet->exp_mod, fread_number( fp ) ); break;
 	}
 
 	if ( !fMatch )

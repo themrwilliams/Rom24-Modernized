@@ -1,5 +1,14 @@
 # Worklog
 
+## 2026-12-29: Mob damage and experience modifiers
+
+- Give mobs a damage and an experience modifier, from 0 to 200 percent. The
+  first scales a mob's physical hits: weapons, punches, and skills such as kick
+  and bash. Spells, breath, poison and magical weapon effects are not scaled.
+  The second scales the experience for killing it. Immortals see them with
+  `stat` and change them with `set char`. Players are not told.
+- All mobs have 100 for now. Area files cannot set them yet.
+
 ## 2026-12-29: Ethos
 
 - Give characters an ethos: lawful, neutral, chaotic or none. New players choose
