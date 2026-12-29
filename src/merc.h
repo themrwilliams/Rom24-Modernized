@@ -177,12 +177,13 @@ struct weather_data
 #define CON_GET_NEW_SEX		 7
 #define CON_GET_NEW_CLASS	 8
 #define CON_GET_ALIGNMENT	 9
-#define CON_DEFAULT_CHOICE	 10
-#define CON_GEN_GROUPS		 11
-#define CON_PICK_WEAPON		 12
-#define CON_READ_IMOTD		 13
-#define CON_READ_MOTD		 14
-#define CON_BREAK_CONNECT	 15
+#define CON_GET_ETHOS		 10
+#define CON_DEFAULT_CHOICE	 11
+#define CON_GEN_GROUPS		 12
+#define CON_PICK_WEAPON		 13
+#define CON_READ_IMOTD		 14
+#define CON_READ_MOTD		 15
+#define CON_BREAK_CONNECT	 16
 
 /*
  * Descriptor (channel) structure.
@@ -726,6 +727,14 @@ struct affect_data
 #define SEX_NEUTRAL		      0
 #define SEX_MALE		      1
 #define SEX_FEMALE		      2
+
+/*
+ * Ethos. The names are in ethos_table.
+ */
+#define ETHOS_NONE		      0
+#define ETHOS_LAWFUL		      1
+#define ETHOS_NEUTRAL		      2
+#define ETHOS_CHAOTIC		      3
 
 /* AC types */
 #define AC_PIERCE			0
@@ -1315,6 +1324,7 @@ struct char_data
     short carry_number;
     short saving_throw;
     short alignment;
+    short ethos;
     short hitroll;
     short damroll;
     short armor[4];

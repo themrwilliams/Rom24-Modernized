@@ -184,6 +184,7 @@ void fwrite_char( CHAR_DATA *ch, GString *out )
     if ( ch->saving_throw != 0 )
 	g_string_append_printf( out, "Save  %d\n", ch->saving_throw );
     g_string_append_printf( out, "Alig  %d\n", ch->alignment );
+    g_string_append_printf( out, "Etho %s~\n", ethos_table[ch->ethos].name );
     if ( ch->hitroll != 0 )
 	g_string_append_printf( out, "Hit   %d\n", ch->hitroll );
     if ( ch->damroll != 0 )
@@ -288,6 +289,8 @@ void fwrite_pet( CHAR_DATA *pet, GString *out )
 	g_string_append_printf( out, "Save %d\n", pet->saving_throw );
     if ( pet->alignment != pet->pIndexData->alignment )
 	g_string_append_printf( out, "Alig %d\n", pet->alignment );
+    if ( pet->ethos != ETHOS_NONE )
+	g_string_append_printf( out, "Etho %s~\n", ethos_table[pet->ethos].name );
     if ( pet->hitroll != pet->pIndexData->hitroll )
 	g_string_append_printf( out, "Hit  %d\n", pet->hitroll );
     if ( pet->damroll != pet->pIndexData->damage[DICE_BONUS] )
@@ -557,6 +560,19 @@ static int fread_lookup( FILE *fp, int ( *lookup )( const char *name ) )
     return index;
 }
 
+static int fread_ethos( FILE *fp )
+{
+    int ethos = fread_lookup( fp, ethos_lookup );
+
+    if ( ethos < 0 )
+    {
+	bug( "Fread_ethos: unknown ethos.", 0 );
+	return ETHOS_NONE;
+    }
+
+    return ethos;
+}
+
 #define KEY( literal, field, value )                                                                                                       \
     if ( !str_cmp( word, literal ) )                                                                                                       \
     {                                                                                                                                      \
@@ -701,6 +717,7 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
 		}
 		return;
 	    }
+	    KEY( "Etho", ch->ethos, fread_ethos( fp ) );
 	    KEY( "Exp", ch->exp, fread_number( fp ) );
 	    break;
 
@@ -1004,6 +1021,7 @@ void fread_pet( CHAR_DATA *ch, FILE *fp )
 		}
 		return;
 	    }
+	    KEY( "Etho", pet->ethos, fread_ethos( fp ) );
 	    KEY( "Exp", pet->exp, fread_number( fp ) );
 	    break;
 

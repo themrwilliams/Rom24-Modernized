@@ -1359,6 +1359,27 @@ void nanny( DESCRIPTOR_DATA *d, char *argument )
 	}
 
 	write_to_buffer( d, "\n\r", 0 );
+	write_to_buffer( d, "You may be lawful, neutral, or chaotic.\n\r", 0 );
+	write_to_buffer( d, "Which ethos (L/N/C)? ", 0 );
+	d->connected = CON_GET_ETHOS;
+	break;
+
+    case CON_GET_ETHOS:
+	switch ( argument[0] )
+	{
+	case 'l':
+	case 'L': ch->ethos = ETHOS_LAWFUL; break;
+	case 'n':
+	case 'N': ch->ethos = ETHOS_NEUTRAL; break;
+	case 'c':
+	case 'C': ch->ethos = ETHOS_CHAOTIC; break;
+	default:
+	    write_to_buffer( d, "That's not a valid ethos.\n\r", 0 );
+	    write_to_buffer( d, "Which ethos (L/N/C)? ", 0 );
+	    return;
+	}
+
+	write_to_buffer( d, "\n\r", 0 );
 
 	group_add( ch, "rom basics", false );
 	group_add( ch, class_table[ch->class].base_group, false );

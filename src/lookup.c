@@ -74,6 +74,19 @@ int position_lookup( const char *name )
     return -1;
 }
 
+int ethos_lookup( const char *name )
+{
+    int ethos;
+
+    for ( ethos = 0; ethos_table[ethos].name != NULL; ethos++ )
+    {
+	if ( LOWER( name[0] ) == LOWER( ethos_table[ethos].name[0] ) && !str_prefix( name, ethos_table[ethos].name ) )
+	    return ethos;
+    }
+
+    return -1;
+}
+
 int sex_lookup( const char *name )
 {
     int sex;

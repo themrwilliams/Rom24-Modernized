@@ -1341,6 +1341,21 @@ void do_worth( CHAR_DATA *ch, char *argument )
     return;
 }
 
+static const char *alignment_name( int alignment )
+{
+    /* clang-format off */
+    if ( alignment >  900 ) return "angelic";
+    if ( alignment >  700 ) return "saintly";
+    if ( alignment >  350 ) return "good";
+    if ( alignment >  100 ) return "kind";
+    if ( alignment > -100 ) return "neutral";
+    if ( alignment > -350 ) return "mean";
+    if ( alignment > -700 ) return "evil";
+    if ( alignment > -900 ) return "demonic";
+    return "satanic";
+    /* clang-format on */
+}
+
 void do_score( CHAR_DATA *ch, char *argument )
 {
     char buf[MAX_STRING_LENGTH];
@@ -1513,24 +1528,7 @@ void do_score( CHAR_DATA *ch, char *argument )
 	send_to_char( buf, ch );
     }
 
-    if ( ch->level >= 10 )
-    {
-	sprintf( buf, "Alignment: %d.  ", ch->alignment );
-	send_to_char( buf, ch );
-    }
-
-    send_to_char( "You are ", ch );
-    /* clang-format off */
-         if ( ch->alignment >  900 ) send_to_char( "angelic.\n\r", ch );
-    else if ( ch->alignment >  700 ) send_to_char( "saintly.\n\r", ch );
-    else if ( ch->alignment >  350 ) send_to_char( "good.\n\r",    ch );
-    else if ( ch->alignment >  100 ) send_to_char( "kind.\n\r",    ch );
-    else if ( ch->alignment > -100 ) send_to_char( "neutral.\n\r", ch );
-    else if ( ch->alignment > -350 ) send_to_char( "mean.\n\r",    ch );
-    else if ( ch->alignment > -700 ) send_to_char( "evil.\n\r",    ch );
-    else if ( ch->alignment > -900 ) send_to_char( "demonic.\n\r", ch );
-    else                             send_to_char( "satanic.\n\r", ch );
-    /* clang-format on */
+    printf_to_char( ch, "Alignment: %s  Ethos: %s\n\r", alignment_name( ch->alignment ), ethos_table[ch->ethos].name );
 
     if ( IS_SET( ch->comm, COMM_SHOW_AFFECTS ) )
 	do_function( ch, &do_affects, "" );

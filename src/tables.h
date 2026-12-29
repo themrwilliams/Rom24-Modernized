@@ -51,6 +51,11 @@ struct position_type
     char *short_name;
 };
 
+struct ethos_type
+{
+    char *name;
+};
+
 struct sex_type
 {
     char *name;
@@ -63,6 +68,7 @@ struct size_type
 
 /* game tables */
 extern const struct clan_type clan_table[MAX_CLAN];
+extern const struct ethos_type ethos_table[];
 extern const struct position_type position_table[];
 extern const struct sex_type sex_table[];
 extern const struct size_type size_table[];

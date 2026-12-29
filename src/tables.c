@@ -269,6 +269,15 @@ const	struct	dex_app_type	dex_app		[26]		=
     { -120 }    /* 25 */
 };
 
+const struct ethos_type ethos_table[] =
+{
+   {	"none"		},
+   {	"lawful"	},
+   {	"neutral"	},
+   {	"chaotic"	},
+   {	NULL		}
+};
+
 const struct flag_type form_flags[] =
 {
     {	"edible",		FORM_EDIBLE,		true	},

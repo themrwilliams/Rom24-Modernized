@@ -29,7 +29,9 @@ class CharacterTest(GameTest):
                 (r"What is your race .*\? ", "human"),
                 (r"your sex \(M/F\)\? ", "male"),
                 (r"Select a class .*: ", "warrior"),
-                (r"alignment \(G/N/E\)\? ", "neutral"),
+                (r"alignment \(G/N/E\)\? ", "good"),
+                (r"ethos \(L/N/C\)\? ", "good"),
+                (r"not a valid ethos\.\s+Which ethos \(L/N/C\)\? ", "lawful"),
                 (r"Customize \(Y/N\)\? ", "n"),
                 (r"Your choice\? ", "sword")):
             if prompt:
@@ -38,10 +40,31 @@ class CharacterTest(GameTest):
         client.enter_game()
         self.assertIn("Mud School", client.run("look"))
         self.assertIn("sword", client.run("equipment"))
+        self.assertIn("Alignment: saintly  Ethos: lawful", client.run("score"))
         client.quit()
+        self.assertIn("\nEtho lawful~\n",
+                      self.server.player_path("Newbie").read_text("latin-1"))
 
         client = self.server.login("Newbie")
         self.assertIn("Mud School", client.run("look"))
+        self.assertIn("Ethos: lawful", client.run("score"))
+
+    def test_ethos_of_players_and_pets(self):
+        """A file without an ethos means none."""
+        client = self.server.login("Tester", level=60, pet=PET)
+        self.assertIn("Alignment: neutral  Ethos: none", client.run("score"))
+        self.assertRegex(client.run("stat mob rex"), r"Align: -?\d+  Ethos: none")
+
+        client.run("set char tester ethos chaotic", "set char rex ethos law")
+        self.assertIn("must be none, lawful, neutral, or chaotic",
+                      client.run("set char rex ethos good"))
+        client.quit()
+        client = self.server.login("Tester")
+        self.assertIn("Ethos: chaotic", client.run("stat mob tester"))
+        self.assertIn("Ethos: lawful", client.run("stat mob rex"))
+
+        client.run("set char rex ethos none")
+        self.assertIn("Ethos: none", client.run("stat mob rex"))
 
     def test_wrong_password_is_rejected(self):
         self.server.add_player("Tester")
@@ -241,3 +264,11 @@ class RemovedFieldTest(GameTest):
         client.quit()
         saved = self.server.player_path("Tester").read_text("latin-1")
         self.assertNotIn("Alias", saved)
+
+
+class UnknownEthosTest(GameTest):
+    allowed_bugs = ("Fread_ethos: unknown ethos",)
+
+    def test_unknown_saved_ethos_becomes_none(self):
+        client = self.server.login("Tester", level=5, extra="Etho wobbly~\n")
+        self.assertIn("Ethos: none", client.run("score"))

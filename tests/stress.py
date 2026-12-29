@@ -182,6 +182,7 @@ class Player:
                 (r"[Pp]assword.*: $", lambda: PASSWORD),
                 (r"Hit Return", lambda: ""),
                 (r"alignment \(G/N/E\)\? $", lambda: rng.choice("gne")),
+                (r"ethos \(L/N/C\)\? $", lambda: rng.choice("lnc")),
                 (r"sex.*\? $", lambda: rng.choice("mf")),
                 (r"race.*\? $",
                  lambda: rng.choice(["human", "elf", "dwarf", "giant"])),
@@ -351,8 +352,8 @@ class Session:
             ["permban test.example newbies", "allow test.example"],
             [f"set char {target} " + rng.choice(
                 ["str", "sex", "class", "level", "gold", "hp", "mana", "practice",
-                 "align", "thirst", "hunger", "race", "group"]) + " "
-             + rng.choice([number, "elf", "mage"])],
+                 "align", "ethos", "thirst", "hunger", "race", "group"]) + " "
+             + rng.choice([number, "elf", "mage", "lawful"])],
             [f"set skill {target} {rng.choice(SKILLS + ['all'])} {number}"],
             [f"set obj {rng.choice(['sword', 'potion', 'bag'])} " + rng.choice(
                 ["v0", "v1", "v2", "v3", "v4", "extra", "wear", "level", "weight",

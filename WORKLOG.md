@@ -1,5 +1,12 @@
 # Worklog
 
+## 2026-12-29: Ethos
+
+- Give characters an ethos: lawful, neutral, chaotic or none. New players choose
+  one after their alignment. Mobs and existing players have none. Immortals can
+  see it with `stat` and change it with `set char`. Nothing uses it yet.
+- `score` shows alignment as a word at all levels, and no longer as a number.
+
 ## 2026-12-29: Protected flags
 
 - Make `flag` refuse the flags that its tables mark as not settable. It only

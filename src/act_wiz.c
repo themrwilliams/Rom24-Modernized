@@ -1403,8 +1403,9 @@ void do_mstat( CHAR_DATA *ch, char *argument )
 	     victim->move, victim->max_move, IS_NPC( ch ) ? 0 : victim->practice );
     send_to_char( buf, ch );
 
-    sprintf( buf, "Lv: %d  Class: %s  Align: %d  Gold: %ld  Silver: %ld  Exp: %d\n\r", victim->level,
-	     IS_NPC( victim ) ? "mobile" : class_table[victim->class].name, victim->alignment, victim->gold, victim->silver, victim->exp );
+    sprintf( buf, "Lv: %d  Class: %s  Align: %d  Ethos: %s  Gold: %ld  Silver: %ld  Exp: %d\n\r", victim->level,
+	     IS_NPC( victim ) ? "mobile" : class_table[victim->class].name, victim->alignment, ethos_table[victim->ethos].name,
+	     victim->gold, victim->silver, victim->exp );
     send_to_char( buf, ch );
 
     sprintf( buf, "Armor: pierce: %d  bash: %d  slash: %d  magic: %d\n\r", GET_AC( victim, AC_PIERCE ), GET_AC( victim, AC_BASH ),
@@ -3034,7 +3035,7 @@ void do_mset( CHAR_DATA *ch, char *argument )
 	send_to_char( "  Field being one of:\n\r", ch );
 	send_to_char( "    str int wis dex con sex class level\n\r", ch );
 	send_to_char( "    race group gold silver hp mana move prac\n\r", ch );
-	send_to_char( "    align train thirst hunger drunk full\n\r", ch );
+	send_to_char( "    align ethos train thirst hunger drunk full\n\r", ch );
 	return;
     }
 
@@ -3274,6 +3275,19 @@ void do_mset( CHAR_DATA *ch, char *argument )
 	    return;
 	}
 	victim->alignment = value;
+	return;
+    }
+
+    if ( !str_prefix( arg2, "ethos" ) )
+    {
+	int ethos = ethos_lookup( arg3 );
+
+	if ( ethos < 0 )
+	{
+	    send_to_char( "Ethos must be none, lawful, neutral, or chaotic.\n\r", ch );
+	    return;
+	}
+	victim->ethos = ethos;
 	return;
     }
 

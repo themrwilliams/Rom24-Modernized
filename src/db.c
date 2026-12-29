@@ -1331,6 +1331,7 @@ void clone_mobile( CHAR_DATA *parent, CHAR_DATA *clone )
     clone->train = parent->train;
     clone->saving_throw = parent->saving_throw;
     clone->alignment = parent->alignment;
+    clone->ethos = parent->ethos;
     clone->hitroll = parent->hitroll;
     clone->damroll = parent->damroll;
     clone->wimpy = parent->wimpy;
