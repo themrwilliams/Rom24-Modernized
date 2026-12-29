@@ -111,6 +111,18 @@ class WorldTest(GameTest):
         self.assertIn("can't be set on PCs",
                       client.run("flag char tester off + bash"))
 
+    def test_flag_prefers_exact_names(self):
+        client = self.server.login("Tester", level=60, room=BAKERY, pet=PET)
+        client.run("flag mob rex imm + light")
+        self.assertRegex(client.run("stat mob rex"), r"Immune:.* light\b")
+        self.assertNotIn("lightning", client.run("stat mob rex"))
+
+        # stat does not show noclan itself.
+        client.run("flag char tester comm + noclan")
+        self.assertNotIn("no_auction", client.run("stat mob tester"))
+        client.run("flag char tester comm + noauction")
+        self.assertIn("no_auction", client.run("stat mob tester"))
+
     def test_gate_to_own_pet(self):
         client = self.server.login("Tester", level=60, room=BAKERY,
                                    skills=["gate"], pet=PET)

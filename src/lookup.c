@@ -32,6 +32,13 @@ int flag_lookup( const char *name, const struct flag_type *flag_table )
 {
     int flag;
 
+    /* "light" must not find "lightning". */
+    for ( flag = 0; flag_table[flag].name != NULL; flag++ )
+    {
+	if ( !str_cmp( name, flag_table[flag].name ) )
+	    return flag_table[flag].bit;
+    }
+
     for ( flag = 0; flag_table[flag].name != NULL; flag++ )
     {
 	if ( LOWER( name[0] ) == LOWER( flag_table[flag].name[0] ) && !str_prefix( name, flag_table[flag].name ) )

@@ -185,7 +185,7 @@ const struct flag_type comm_flags[] =
     {	"quiet",		COMM_QUIET,		true	},
     {   "deaf",			COMM_DEAF,		true	},
     {   "nowiz",		COMM_NOWIZ,		true	},
-    {   "noclangossip",	COMM_NOAUCTION,		true	},
+    {   "noauction",		COMM_NOAUCTION,		true	},
     {   "nogossip",		COMM_NOGOSSIP,		true	},
     {   "noquestion",		COMM_NOQUESTION,	true	},
     {   "nomusic",		COMM_NOMUSIC,		true	},

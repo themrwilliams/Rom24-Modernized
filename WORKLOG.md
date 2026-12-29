@@ -4,6 +4,9 @@
 
 - Use the macros from `merc.h` in all flag tables and `race_table`, instead of
   letters.
+- Rename the flag `noclangossip` to `noauction`, which is what it sets.
+- Make `flag` prefer exact names. `light` set `lightning`, and `noclan` set
+  `noclangossip`.
 
 ## 2026-12-29: Dead code
 
