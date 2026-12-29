@@ -35,63 +35,63 @@
 
 const struct flag_type act_flags[] =
 {
-    {	"npc",			A,	false	},
-    {	"sentinel",		B,	true	},
-    {	"scavenger",		C,	true	},
-    {	"aggressive",		F,	true	},
-    {	"stay_area",		G,	true	},
-    {	"wimpy",		H,	true	},
-    {	"pet",			I,	true	},
-    {	"train",		J,	true	},
-    {	"practice",		K,	true	},
-    {	"undead",		O,	true	},
-    {	"cleric",		Q,	true	},
-    {	"mage",			R,	true	},
-    {	"thief",		S,	true	},
-    {	"warrior",		T,	true	},
-    {	"noalign",		U,	true	},
-    {	"nopurge",		V,	true	},
-    {	"outdoors",		W,	true	},
-    {	"indoors",		Y,	true	},
-    {	"healer",		aa,	true	},
-    {	"gain",			bb,	true	},
-    {	"update_always",	cc,	true	},
-    {	"changer",		dd,	true	},
-    {	NULL,			0,	false	}
+    {	"npc",			ACT_IS_NPC,		false	},
+    {	"sentinel",		ACT_SENTINEL,		true	},
+    {	"scavenger",		ACT_SCAVENGER,		true	},
+    {	"aggressive",		ACT_AGGRESSIVE,		true	},
+    {	"stay_area",		ACT_STAY_AREA,		true	},
+    {	"wimpy",		ACT_WIMPY,		true	},
+    {	"pet",			ACT_PET,		true	},
+    {	"train",		ACT_TRAIN,		true	},
+    {	"practice",		ACT_PRACTICE,		true	},
+    {	"undead",		ACT_UNDEAD,		true	},
+    {	"cleric",		ACT_CLERIC,		true	},
+    {	"mage",			ACT_MAGE,		true	},
+    {	"thief",		ACT_THIEF,		true	},
+    {	"warrior",		ACT_WARRIOR,		true	},
+    {	"noalign",		ACT_NOALIGN,		true	},
+    {	"nopurge",		ACT_NOPURGE,		true	},
+    {	"outdoors",		ACT_OUTDOORS,		true	},
+    {	"indoors",		ACT_INDOORS,		true	},
+    {	"healer",		ACT_IS_HEALER,		true	},
+    {	"gain",			ACT_GAIN,		true	},
+    {	"update_always",	ACT_UPDATE_ALWAYS,	true	},
+    {	"changer",		ACT_IS_CHANGER,		true	},
+    {	NULL,			0,			false	}
 };
 
 const struct flag_type affect_flags[] =
 {
-    {	"blind",		A,	true	},
-    {	"invisible",		B,	true	},
-    {	"detect_evil",		C,	true	},
-    {	"detect_invis",		D,	true	},
-    {	"detect_magic",		E,	true	},
-    {	"detect_hidden",	F,	true	},
-    {	"detect_good",		G,	true	},
-    {	"sanctuary",		H,	true	},
-    {	"faerie_fire",		I,	true	},
-    {	"infrared",		J,	true	},
-    {	"curse",		K,	true	},
-    {	"poison",		M,	true	},
-    {	"protect_evil",		N,	true	},
-    {	"protect_good",		O,	true	},
-    {	"sneak",		P,	true	},
-    {	"hide",			Q,	true	},
-    {	"sleep",		R,	true	},
-    {	"charm",		S,	true	},
-    {	"flying",		T,	true	},
-    {	"pass_door",		U,	true	},
-    {	"haste",		V,	true	},
-    {	"calm",			W,	true	},
-    {	"plague",		X,	true	},
-    {	"weaken",		Y,	true	},
-    {	"dark_vision",		Z,	true	},
-    {	"berserk",		aa,	true	},
-    {	"swim",			bb,	true	},
-    {	"regeneration",		cc,	true	},
-    {	"slow",			dd,	true	},
-    {	NULL,			0,	0	}
+    {	"blind",		AFF_BLIND,		true	},
+    {	"invisible",		AFF_INVISIBLE,		true	},
+    {	"detect_evil",		AFF_DETECT_EVIL,	true	},
+    {	"detect_invis",		AFF_DETECT_INVIS,	true	},
+    {	"detect_magic",		AFF_DETECT_MAGIC,	true	},
+    {	"detect_hidden",	AFF_DETECT_HIDDEN,	true	},
+    {	"detect_good",		AFF_DETECT_GOOD,	true	},
+    {	"sanctuary",		AFF_SANCTUARY,		true	},
+    {	"faerie_fire",		AFF_FAERIE_FIRE,	true	},
+    {	"infrared",		AFF_INFRARED,		true	},
+    {	"curse",		AFF_CURSE,		true	},
+    {	"poison",		AFF_POISON,		true	},
+    {	"protect_evil",		AFF_PROTECT_EVIL,	true	},
+    {	"protect_good",		AFF_PROTECT_GOOD,	true	},
+    {	"sneak",		AFF_SNEAK,		true	},
+    {	"hide",			AFF_HIDE,		true	},
+    {	"sleep",		AFF_SLEEP,		true	},
+    {	"charm",		AFF_CHARM,		true	},
+    {	"flying",		AFF_FLYING,		true	},
+    {	"pass_door",		AFF_PASS_DOOR,		true	},
+    {	"haste",		AFF_HASTE,		true	},
+    {	"calm",			AFF_CALM,		true	},
+    {	"plague",		AFF_PLAGUE,		true	},
+    {	"weaken",		AFF_WEAKEN,		true	},
+    {	"dark_vision",		AFF_DARK_VISION,	true	},
+    {	"berserk",		AFF_BERSERK,		true	},
+    {	"swim",			AFF_SWIM,		true	},
+    {	"regeneration",		AFF_REGENERATION,	true	},
+    {	"slow",			AFF_SLOW,		true	},
+    {	NULL,			0,			0	}
 };
 
 /* attack table  -- not very organized :( */
@@ -185,7 +185,7 @@ const struct flag_type comm_flags[] =
     {	"quiet",		COMM_QUIET,		true	},
     {   "deaf",			COMM_DEAF,		true	},
     {   "nowiz",		COMM_NOWIZ,		true	},
-    {   "noclangossip",		COMM_NOAUCTION,		true	},
+    {   "noclangossip",	COMM_NOAUCTION,		true	},
     {   "nogossip",		COMM_NOGOSSIP,		true	},
     {   "noquestion",		COMM_NOQUESTION,	true	},
     {   "nomusic",		COMM_NOMUSIC,		true	},
@@ -462,30 +462,30 @@ const   struct  group_type      group_table     [MAX_GROUP]     =
 
 const struct flag_type imm_flags[] =
 {
-    {	"summon",		A,	true	},
-    {	"charm",		B,	true	},
-    {	"magic",		C,	true	},
-    {	"weapon",		D,	true	},
-    {	"bash",			E,	true	},
-    {	"pierce",		F,	true	},
-    {	"slash",		G,	true	},
-    {	"fire",			H,	true	},
-    {	"cold",			I,	true	},
-    {	"lightning",		J,	true	},
-    {	"acid",			K,	true	},
-    {	"poison",		L,	true	},
-    {	"negative",		M,	true	},
-    {	"holy",			N,	true	},
-    {	"energy",		O,	true	},
-    {	"mental",		P,	true	},
-    {	"disease",		Q,	true	},
-    {	"drowning",		R,	true	},
-    {	"light",		S,	true	},
-    {	"sound",		T,	true	},
-    {	"wood",			X,	true	},
-    {	"silver",		Y,	true	},
-    {	"iron",			Z,	true	},
-    {	NULL,			0,	0	}
+    {	"summon",		IMM_SUMMON,		true	},
+    {	"charm",		IMM_CHARM,		true	},
+    {	"magic",		IMM_MAGIC,		true	},
+    {	"weapon",		IMM_WEAPON,		true	},
+    {	"bash",			IMM_BASH,		true	},
+    {	"pierce",		IMM_PIERCE,		true	},
+    {	"slash",		IMM_SLASH,		true	},
+    {	"fire",			IMM_FIRE,		true	},
+    {	"cold",			IMM_COLD,		true	},
+    {	"lightning",		IMM_LIGHTNING,		true	},
+    {	"acid",			IMM_ACID,		true	},
+    {	"poison",		IMM_POISON,		true	},
+    {	"negative",		IMM_NEGATIVE,		true	},
+    {	"holy",			IMM_HOLY,		true	},
+    {	"energy",		IMM_ENERGY,		true	},
+    {	"mental",		IMM_MENTAL,		true	},
+    {	"disease",		IMM_DISEASE,		true	},
+    {	"drowning",		IMM_DROWNING,		true	},
+    {	"light",		IMM_LIGHT,		true	},
+    {	"sound",		IMM_SOUND,		true	},
+    {	"wood",			IMM_WOOD,		true	},
+    {	"silver",		IMM_SILVER,		true	},
+    {	"iron",			IMM_IRON,		true	},
+    {	NULL,			0,			0	}
 };
 
 /* Intelligence bonuses. */
@@ -609,28 +609,28 @@ const	struct	liq_type	liq_table	[]	=
 
 const struct flag_type off_flags[] =
 {
-    {	"area_attack",		A,	true	},
-    {	"backstab",		B,	true	},
-    {	"bash",			C,	true	},
-    {	"berserk",		D,	true	},
-    {	"disarm",		E,	true	},
-    {	"dodge",		F,	true	},
-    {	"fade",			G,	true	},
-    {	"fast",			H,	true	},
-    {	"kick",			I,	true	},
-    {	"dirt_kick",		J,	true	},
-    {	"parry",		K,	true	},
-    {	"rescue",		L,	true	},
-    {	"tail",			M,	true	},
-    {	"trip",			N,	true	},
-    {	"crush",		O,	true	},
-    {	"assist_all",		P,	true	},
-    {	"assist_align",		Q,	true	},
-    {	"assist_race",		R,	true	},
-    {	"assist_players",	S,	true	},
-    {	"assist_guard",		T,	true	},
-    {	"assist_vnum",		U,	true	},
-    {	NULL,			0,	0	}
+    {	"area_attack",		OFF_AREA_ATTACK,	true	},
+    {	"backstab",		OFF_BACKSTAB,		true	},
+    {	"bash",			OFF_BASH,		true	},
+    {	"berserk",		OFF_BERSERK,		true	},
+    {	"disarm",		OFF_DISARM,		true	},
+    {	"dodge",		OFF_DODGE,		true	},
+    {	"fade",			OFF_FADE,		true	},
+    {	"fast",			OFF_FAST,		true	},
+    {	"kick",			OFF_KICK,		true	},
+    {	"dirt_kick",		OFF_KICK_DIRT,		true	},
+    {	"parry",		OFF_PARRY,		true	},
+    {	"rescue",		OFF_RESCUE,		true	},
+    {	"tail",			OFF_TAIL,		true	},
+    {	"trip",			OFF_TRIP,		true	},
+    {	"crush",		OFF_CRUSH,		true	},
+    {	"assist_all",		ASSIST_ALL,		true	},
+    {	"assist_align",		ASSIST_ALIGN,		true	},
+    {	"assist_race",		ASSIST_RACE,		true	},
+    {	"assist_players",	ASSIST_PLAYERS,		true	},
+    {	"assist_guard",		ASSIST_GUARD,		true	},
+    {	"assist_vnum",		ASSIST_VNUM,		true	},
+    {	NULL,			0,			0	}
 };
 
 const struct flag_type part_flags[] =
@@ -699,24 +699,24 @@ const	struct	pc_race_type	pc_race_table	[]	=
 
 const struct flag_type plr_flags[] =
 {
-    {	"npc",			A,	false	},
-    {	"autoassist",		C,	false	},
-    {	"autoexit",		D,	false	},
-    {	"autoloot",		E,	false	},
-    {	"autosac",		F,	false	},
-    {	"autogold",		G,	false	},
-    {	"autosplit",		H,	false	},
-    {	"holylight",		N,	false	},
-    {	"can_loot",		P,	false	},
-    {	"nosummon",		Q,	false	},
-    {	"nofollow",		R,	false	},
-    {	"permit",		U,	true	},
-    {	"log",			W,	false	},
-    {	"deny",			X,	false	},
-    {	"freeze",		Y,	false	},
-    {	"thief",		Z,	false	},
-    {	"killer",		aa,	false	},
-    {	NULL,			0,	0	}
+    {	"npc",			PLR_IS_NPC,		false	},
+    {	"autoassist",		PLR_AUTOASSIST,		false	},
+    {	"autoexit",		PLR_AUTOEXIT,		false	},
+    {	"autoloot",		PLR_AUTOLOOT,		false	},
+    {	"autosac",		PLR_AUTOSAC,		false	},
+    {	"autogold",		PLR_AUTOGOLD,		false	},
+    {	"autosplit",		PLR_AUTOSPLIT,		false	},
+    {	"holylight",		PLR_HOLYLIGHT,		false	},
+    {	"can_loot",		PLR_CANLOOT,		false	},
+    {	"nosummon",		PLR_NOSUMMON,		false	},
+    {	"nofollow",		PLR_NOFOLLOW,		false	},
+    {	"permit",		PLR_PERMIT,		true	},
+    {	"log",			PLR_LOG,		false	},
+    {	"deny",			PLR_DENY,		false	},
+    {	"freeze",		PLR_FREEZE,		false	},
+    {	"thief",		PLR_THIEF,		false	},
+    {	"killer",		PLR_KILLER,		false	},
+    {	NULL,			0,			0	}
 };
 
 /* for position */
@@ -751,63 +751,80 @@ const 	struct	race_type	race_table	[]		=
 	"human",		true,
 	0,		0, 		0,
 	0, 		0,		0,
-	A|H|M|V,	A|B|C|D|E|F|G|H|I|J|K
+	FORM_EDIBLE|FORM_SENTIENT|FORM_BIPED|FORM_MAMMAL,
+	PART_HEAD|PART_ARMS|PART_LEGS|PART_HEART|PART_BRAINS|PART_GUTS|PART_HANDS|PART_FEET
+	|PART_FINGERS|PART_EAR|PART_EYE
     },
 
     {
 	"elf",			true,
 	0,		AFF_INFRARED,	0,
 	0,		RES_CHARM,	VULN_IRON,
-	A|H|M|V,	A|B|C|D|E|F|G|H|I|J|K
+	FORM_EDIBLE|FORM_SENTIENT|FORM_BIPED|FORM_MAMMAL,
+	PART_HEAD|PART_ARMS|PART_LEGS|PART_HEART|PART_BRAINS|PART_GUTS|PART_HANDS|PART_FEET
+	|PART_FINGERS|PART_EAR|PART_EYE
     },
 
     {
 	"dwarf",		true,
 	0,		AFF_INFRARED,	0,
 	0,		RES_POISON|RES_DISEASE, VULN_DROWNING,
-	A|H|M|V,	A|B|C|D|E|F|G|H|I|J|K
+	FORM_EDIBLE|FORM_SENTIENT|FORM_BIPED|FORM_MAMMAL,
+	PART_HEAD|PART_ARMS|PART_LEGS|PART_HEART|PART_BRAINS|PART_GUTS|PART_HANDS|PART_FEET
+	|PART_FINGERS|PART_EAR|PART_EYE
     },
 
     {
 	"giant",		true,
 	0,		0,		0,
 	0,		RES_FIRE|RES_COLD,	VULN_MENTAL|VULN_LIGHTNING,
-	A|H|M|V,	A|B|C|D|E|F|G|H|I|J|K
+	FORM_EDIBLE|FORM_SENTIENT|FORM_BIPED|FORM_MAMMAL,
+	PART_HEAD|PART_ARMS|PART_LEGS|PART_HEART|PART_BRAINS|PART_GUTS|PART_HANDS|PART_FEET
+	|PART_FINGERS|PART_EAR|PART_EYE
     },
 
     {
 	"bat",			false,
 	0,		AFF_FLYING|AFF_DARK_VISION,	OFF_DODGE|OFF_FAST,
 	0,		0,		VULN_LIGHT,
-	A|G|V,		A|C|D|E|F|H|J|K|P
+	FORM_EDIBLE|FORM_ANIMAL|FORM_MAMMAL,
+	PART_HEAD|PART_LEGS|PART_HEART|PART_BRAINS|PART_GUTS|PART_FEET|PART_EAR|PART_EYE
+	|PART_WINGS
     },
 
     {
 	"bear",			false,
 	0,		0,		OFF_CRUSH|OFF_DISARM|OFF_BERSERK,
 	0,		RES_BASH|RES_COLD,	0,
-	A|G|V,		A|B|C|D|E|F|H|J|K|U|V
+	FORM_EDIBLE|FORM_ANIMAL|FORM_MAMMAL,
+	PART_HEAD|PART_ARMS|PART_LEGS|PART_HEART|PART_BRAINS|PART_GUTS|PART_FEET|PART_EAR
+	|PART_EYE|PART_CLAWS|PART_FANGS
     },
 
     {
 	"cat",			false,
 	0,		AFF_DARK_VISION,	OFF_FAST|OFF_DODGE,
 	0,		0,		0,
-	A|G|V,		A|C|D|E|F|H|J|K|Q|U|V
+	FORM_EDIBLE|FORM_ANIMAL|FORM_MAMMAL,
+	PART_HEAD|PART_LEGS|PART_HEART|PART_BRAINS|PART_GUTS|PART_FEET|PART_EAR|PART_EYE
+	|PART_TAIL|PART_CLAWS|PART_FANGS
     },
 
     {
 	"centipede",		false,
 	0,		AFF_DARK_VISION,	0,
 	0,		RES_PIERCE|RES_COLD,	VULN_BASH,
- 	A|B|G|O,		A|C|K
+	FORM_EDIBLE|FORM_POISON|FORM_ANIMAL|FORM_INSECT,
+	PART_HEAD|PART_LEGS|PART_EYE
     },
 
     {
 	"dog",			false,
 	0,		0,		OFF_FAST,
 	0,		0,		0,
-	A|G|V,		A|C|D|E|F|H|J|K|U|V
+	FORM_EDIBLE|FORM_ANIMAL|FORM_MAMMAL,
+	PART_HEAD|PART_LEGS|PART_HEART|PART_BRAINS|PART_GUTS|PART_FEET|PART_EAR|PART_EYE
+	|PART_CLAWS|PART_FANGS
     },
 
     {
@@ -816,56 +833,71 @@ const 	struct	race_type	race_table	[]		=
 	IMM_COLD|IMM_POISON|IMM_HOLY|IMM_NEGATIVE|IMM_MENTAL|IMM_DISEASE
 	|IMM_DROWNING,	RES_BASH|RES_LIGHT,
 	VULN_SLASH|VULN_FIRE|VULN_ACID|VULN_LIGHTNING|VULN_ENERGY,
-	E|J|M|cc,	A|B|C|G|H|K
+	FORM_OTHER|FORM_CONSTRUCT|FORM_BIPED|FORM_COLD_BLOOD,
+	PART_HEAD|PART_ARMS|PART_LEGS|PART_HANDS|PART_FEET|PART_EYE
     },
 
     { 	"dragon", 		false,
 	0, 			AFF_INFRARED|AFF_FLYING,	0,
 	0,			RES_FIRE|RES_BASH|RES_CHARM,
 	VULN_PIERCE|VULN_COLD,
-	A|H|Z,		A|C|D|E|F|G|H|I|J|K|P|Q|U|V|X
+	FORM_EDIBLE|FORM_SENTIENT|FORM_DRAGON,
+	PART_HEAD|PART_LEGS|PART_HEART|PART_BRAINS|PART_GUTS|PART_HANDS|PART_FEET|PART_FINGERS
+	|PART_EAR|PART_EYE|PART_WINGS|PART_TAIL|PART_CLAWS|PART_FANGS|PART_SCALES
     },
 
     {
 	"fido",			false,
 	0,		0,		OFF_DODGE|ASSIST_RACE,
 	0,		0,			VULN_MAGIC,
-	A|B|G|V,	A|C|D|E|F|H|J|K|Q|V
+	FORM_EDIBLE|FORM_POISON|FORM_ANIMAL|FORM_MAMMAL,
+	PART_HEAD|PART_LEGS|PART_HEART|PART_BRAINS|PART_GUTS|PART_FEET|PART_EAR|PART_EYE
+	|PART_TAIL|PART_FANGS
     },
 
     {
 	"fox",			false,
 	0,		AFF_DARK_VISION,	OFF_FAST|OFF_DODGE,
 	0,		0,		0,
-	A|G|V,		A|C|D|E|F|H|J|K|Q|V
+	FORM_EDIBLE|FORM_ANIMAL|FORM_MAMMAL,
+	PART_HEAD|PART_LEGS|PART_HEART|PART_BRAINS|PART_GUTS|PART_FEET|PART_EAR|PART_EYE
+	|PART_TAIL|PART_FANGS
     },
 
     {
 	"goblin",		false,
 	0,		AFF_INFRARED,	0,
 	0,		RES_DISEASE,	VULN_MAGIC,
-	A|H|M|V,	A|B|C|D|E|F|G|H|I|J|K
+	FORM_EDIBLE|FORM_SENTIENT|FORM_BIPED|FORM_MAMMAL,
+	PART_HEAD|PART_ARMS|PART_LEGS|PART_HEART|PART_BRAINS|PART_GUTS|PART_HANDS|PART_FEET
+	|PART_FINGERS|PART_EAR|PART_EYE
     },
 
     {
 	"hobgoblin",		false,
 	0,		AFF_INFRARED,	0,
 	0,		RES_DISEASE|RES_POISON,	0,
-	A|H|M|V,        A|B|C|D|E|F|G|H|I|J|K|Y
+	FORM_EDIBLE|FORM_SENTIENT|FORM_BIPED|FORM_MAMMAL,
+	PART_HEAD|PART_ARMS|PART_LEGS|PART_HEART|PART_BRAINS|PART_GUTS|PART_HANDS|PART_FEET
+	|PART_FINGERS|PART_EAR|PART_EYE|PART_TUSKS
     },
 
     {
 	"kobold",		false,
 	0,		AFF_INFRARED,	0,
 	0,		RES_POISON,	VULN_MAGIC,
-	A|B|H|M|V,	A|B|C|D|E|F|G|H|I|J|K|Q
+	FORM_EDIBLE|FORM_POISON|FORM_SENTIENT|FORM_BIPED|FORM_MAMMAL,
+	PART_HEAD|PART_ARMS|PART_LEGS|PART_HEART|PART_BRAINS|PART_GUTS|PART_HANDS|PART_FEET
+	|PART_FINGERS|PART_EAR|PART_EYE|PART_TAIL
     },
 
     {
 	"lizard",		false,
 	0,		0,		0,
 	0,		RES_POISON,	VULN_COLD,
-	A|G|X|cc,	A|C|D|E|F|H|K|Q|V
+	FORM_EDIBLE|FORM_ANIMAL|FORM_REPTILE|FORM_COLD_BLOOD,
+	PART_HEAD|PART_LEGS|PART_HEART|PART_BRAINS|PART_GUTS|PART_FEET|PART_EYE|PART_TAIL
+	|PART_FANGS
     },
 
     {
@@ -873,49 +905,59 @@ const 	struct	race_type	race_table	[]		=
 	0,		AFF_INFRARED,		ASSIST_RACE|ASSIST_ALIGN,
 	IMM_CHARM|IMM_DISEASE|IMM_MENTAL|IMM_HOLY|IMM_NEGATIVE,
 			RES_FIRE|RES_COLD|RES_ACID,	0,
-	H,		A|B|C|G|H|J|K
+	FORM_SENTIENT,
+	PART_HEAD|PART_ARMS|PART_LEGS|PART_HANDS|PART_FEET|PART_EAR|PART_EYE
     },
 
     {
 	"orc",			false,
 	0,		AFF_INFRARED,	0,
 	0,		RES_DISEASE,	VULN_LIGHT,
-	A|H|M|V,	A|B|C|D|E|F|G|H|I|J|K
+	FORM_EDIBLE|FORM_SENTIENT|FORM_BIPED|FORM_MAMMAL,
+	PART_HEAD|PART_ARMS|PART_LEGS|PART_HEART|PART_BRAINS|PART_GUTS|PART_HANDS|PART_FEET
+	|PART_FINGERS|PART_EAR|PART_EYE
     },
 
     {
 	"pig",			false,
 	0,		0,		0,
 	0,		0,		0,
-	A|G|V,	 	A|C|D|E|F|H|J|K
+	FORM_EDIBLE|FORM_ANIMAL|FORM_MAMMAL,
+	PART_HEAD|PART_LEGS|PART_HEART|PART_BRAINS|PART_GUTS|PART_FEET|PART_EAR|PART_EYE
     },
 
     {
 	"rabbit",		false,
 	0,		0,		OFF_DODGE|OFF_FAST,
 	0,		0,		0,
-	A|G|V,		A|C|D|E|F|H|J|K
+	FORM_EDIBLE|FORM_ANIMAL|FORM_MAMMAL,
+	PART_HEAD|PART_LEGS|PART_HEART|PART_BRAINS|PART_GUTS|PART_FEET|PART_EAR|PART_EYE
     },
 
     {
 	"school monster",	false,
 	ACT_NOALIGN,		0,		0,
 	IMM_CHARM|IMM_SUMMON,	0,		VULN_MAGIC,
-	A|M|V,		A|B|C|D|E|F|H|J|K|Q|U
+	FORM_EDIBLE|FORM_BIPED|FORM_MAMMAL,
+	PART_HEAD|PART_ARMS|PART_LEGS|PART_HEART|PART_BRAINS|PART_GUTS|PART_FEET|PART_EAR
+	|PART_EYE|PART_TAIL|PART_CLAWS
     },
 
     {
 	"snake",		false,
 	0,		0,		0,
 	0,		RES_POISON,	VULN_COLD,
-	A|G|X|Y|cc,	A|D|E|F|K|L|Q|V|X
+	FORM_EDIBLE|FORM_ANIMAL|FORM_REPTILE|FORM_SNAKE|FORM_COLD_BLOOD,
+	PART_HEAD|PART_HEART|PART_BRAINS|PART_GUTS|PART_EYE|PART_LONG_TONGUE|PART_TAIL
+	|PART_FANGS|PART_SCALES
     },
 
     {
 	"song bird",		false,
 	0,		AFF_FLYING,		OFF_FAST|OFF_DODGE,
 	0,		0,		0,
-	A|G|W,		A|C|D|E|F|H|K|P
+	FORM_EDIBLE|FORM_ANIMAL|FORM_BIRD,
+	PART_HEAD|PART_LEGS|PART_HEART|PART_BRAINS|PART_GUTS|PART_FEET|PART_EYE|PART_WINGS
     },
 
     {
@@ -923,21 +965,26 @@ const 	struct	race_type	race_table	[]		=
 	0,		AFF_REGENERATION|AFF_INFRARED|AFF_DETECT_HIDDEN,
 	OFF_BERSERK,
  	0,	RES_CHARM|RES_BASH,	VULN_FIRE|VULN_ACID,
-	A|B|H|M|V,		A|B|C|D|E|F|G|H|I|J|K|U|V
+	FORM_EDIBLE|FORM_POISON|FORM_SENTIENT|FORM_BIPED|FORM_MAMMAL,
+	PART_HEAD|PART_ARMS|PART_LEGS|PART_HEART|PART_BRAINS|PART_GUTS|PART_HANDS|PART_FEET
+	|PART_FINGERS|PART_EAR|PART_EYE|PART_CLAWS|PART_FANGS
     },
 
     {
 	"water fowl",		false,
 	0,		AFF_SWIM|AFF_FLYING,	0,
 	0,		RES_DROWNING,		0,
-	A|G|W,		A|C|D|E|F|H|K|P
+	FORM_EDIBLE|FORM_ANIMAL|FORM_BIRD,
+	PART_HEAD|PART_LEGS|PART_HEART|PART_BRAINS|PART_GUTS|PART_FEET|PART_EYE|PART_WINGS
     },
 
     {
 	"wolf",			false,
 	0,		AFF_DARK_VISION,	OFF_FAST|OFF_DODGE,
 	0,		0,		0,
-	A|G|V,		A|C|D|E|F|J|K|Q|V
+	FORM_EDIBLE|FORM_ANIMAL|FORM_MAMMAL,
+	PART_HEAD|PART_LEGS|PART_HEART|PART_BRAINS|PART_GUTS|PART_EAR|PART_EYE|PART_TAIL
+	|PART_FANGS
     },
 
     {
@@ -945,7 +992,9 @@ const 	struct	race_type	race_table	[]		=
 	0,		AFF_FLYING|AFF_DETECT_INVIS|AFF_DETECT_HIDDEN,
 	OFF_BASH|OFF_FAST|OFF_DODGE,
 	IMM_POISON,	0,	VULN_LIGHT,
-	A|B|G|Z,		A|C|D|E|F|H|J|K|Q|V|X
+	FORM_EDIBLE|FORM_POISON|FORM_ANIMAL|FORM_DRAGON,
+	PART_HEAD|PART_LEGS|PART_HEART|PART_BRAINS|PART_GUTS|PART_FEET|PART_EAR|PART_EYE
+	|PART_TAIL|PART_FANGS|PART_SCALES
     },
 
     {

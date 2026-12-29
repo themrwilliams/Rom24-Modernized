@@ -1,5 +1,10 @@
 # Worklog
 
+## 2026-12-29: Flag tables
+
+- Use the macros from `merc.h` in all flag tables and `race_table`, instead of
+  letters.
+
 ## 2026-12-29: Dead code
 
 - Remove commented-out code, statements that can never run, and variables and
