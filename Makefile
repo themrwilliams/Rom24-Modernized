@@ -1,6 +1,8 @@
 # ROM 2.4 - builds on 64-bit Linux with GNU make and GCC.
 
 CC      = gcc
+CLANG_FORMAT = clang-format
+CLANG_TIDY   = clang-tidy
 # _FORTIFY_SOURCE stops the server if a C string function would overflow an array.
 # -fno-optimize-sibling-calls keeps backtraces complete, even with -O2.
 CFLAGS  = -std=gnu23 -Wall -O -g -fno-optimize-sibling-calls \
@@ -80,9 +82,29 @@ core:
 	fi; \
 	$(GDB) -ex backtrace build/normal/rom "$$core"
 
+# Format all of the code, or only report what is not formatted.
+C_FILES = $(wildcard src/*.[ch])
+
+format:
+	$(CLANG_FORMAT) -i $(C_FILES)
+
+format-check:
+	$(CLANG_FORMAT) --dry-run -Werror $(C_FILES)
+
+# Look for likely mistakes, on all processors. .clang-tidy lists the checks.
+lint: format-check build/compile_commands.json
+	printf '%s\n' $(OBJECTS:%.o=src/%.c) | \
+	    xargs -n 1 -P $$(nproc) $(CLANG_TIDY) -p build --quiet
+
+# Refuse commits of unformatted code from now on. To undo it:
+# git config unset core.hooksPath
+hooks:
+	git config core.hooksPath tools/hooks
+
 clean:
 	rm -rf build
 
-.PHONY: all run test sanitize stress debug gdb core clean
+.PHONY: all run test sanitize stress debug gdb core format format-check \
+        lint hooks clean
 
 -include $(O_FILES:.o=.d)

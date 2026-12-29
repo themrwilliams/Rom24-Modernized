@@ -54,6 +54,7 @@ bool				fLogAll		= false;
 /*
  * Command table.
  */
+/* clang-format off */
 const	struct	cmd_type	cmd_table	[] =
 {
     /*
@@ -343,6 +344,7 @@ const	struct	cmd_type	cmd_table	[] =
      */
     { "",		0,		POS_DEAD,	 0,  LOG_NORMAL, 0 }
 };
+/* clang-format on */
 
 
 

@@ -1,6 +1,0 @@
-# The compiler flags come from compile_commands.json, which 'make' writes.
-Diagnostics:
-  ClangTidy:
-    # ROM lines up 'else if' chains in a way this check always reports.
-    # GCC's -Wmisleading-indentation, part of -Wall, still finds real mistakes.
-    Remove: [readability-misleading-indentation]

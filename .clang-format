@@ -1,15 +1,39 @@
-# Close to ROM's style, for formatting a selection of new code. Do not format
-# whole files: the old code does not follow any formatter exactly.
+# ROM's style, as closely as clang-format can follow it. Written for version 21.
+# 'make format' applies it. Hand-aligned tables are between 'clang-format off'
+# and 'clang-format on' comments.
 BasedOnStyle: LLVM
+
+ColumnLimit: 80
 IndentWidth: 4
 TabWidth: 8
 UseTab: Always
-ColumnLimit: 80
+
+# Braces go on their own lines, and only 'case X: ...; break;' is one line.
 BreakBeforeBraces: Allman
-IndentCaseLabels: false
-SpaceBeforeParens: ControlStatements
 AllowShortFunctionsOnASingleLine: None
-AllowShortIfStatementsOnASingleLine: Never
-AllowShortLoopsOnASingleLine: false
-PointerAlignment: Right
+AllowShortCaseLabelsOnASingleLine: true
+AlignConsecutiveShortCaseStatements:
+  Enabled: true
+
+# if ( str_cmp( a, b ) )
+SpacesInParens: Custom
+SpacesInParensOptions:
+  InConditionalStatements: true
+  Other: true
+SpaceAfterCStyleCast: true
+
+# A long condition continues with its && or || at the start of the line.
+BreakBeforeBinaryOperators: NonAssignment
+
+AlignConsecutiveMacros:
+  Enabled: true
+  AcrossComments: true
+
+# One blank line between functions, and never more than one in a row.
+SeparateDefinitionBlocks: Always
+MaxEmptyLinesToKeep: 1
+
+# Leave the text of strings and comments alone, and the order of includes.
+BreakStringLiterals: false
+ReflowComments: false
 SortIncludes: Never

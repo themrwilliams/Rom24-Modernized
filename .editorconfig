@@ -2,13 +2,14 @@ root = true
 
 [*]
 end_of_line = lf
-# Old files have many trailing spaces. Trimming them on save hides real changes.
+# Old documents and area files have many trailing spaces.
 trim_trailing_whitespace = false
 
 [*.{c,h}]
 indent_style = tab
 indent_size = 4
 tab_width = 8
+trim_trailing_whitespace = true
 
 [Makefile]
 indent_style = tab

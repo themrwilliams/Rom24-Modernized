@@ -310,6 +310,7 @@ void boot_db( void )
 
 		word = fread_word( fpArea );
 
+		     /* clang-format off */
 		     if ( word[0] == '$'               )                 break;
 		else if ( !str_cmp( word, "AREA"     ) ) load_area    (fpArea);
 		else if ( !str_cmp( word, "HELPS"    ) ) load_helps   (fpArea);
@@ -320,6 +321,7 @@ void boot_db( void )
 		else if ( !str_cmp( word, "SHOPS"    ) ) load_shops   (fpArea);
 		else if ( !str_cmp( word, "SOCIALS"  ) ) load_socials (fpArea);
 		else if ( !str_cmp( word, "SPECIALS" ) ) load_specials(fpArea);
+		     /* clang-format on */
 		else
 		{
 		    bug( "Boot_db: bad section name.", 0 );
@@ -2173,6 +2175,7 @@ void do_memory( CHAR_DATA *ch, char *argument )
 {
     char buf[MAX_STRING_LENGTH];
 
+    /* clang-format off */
     sprintf( buf, "Affects %5d\n\r", top_affect    ); send_to_char( buf, ch );
     sprintf( buf, "Areas   %5d\n\r", top_area      ); send_to_char( buf, ch );
     sprintf( buf, "ExDes   %5d\n\r", top_ed        ); send_to_char( buf, ch );
@@ -2187,6 +2190,7 @@ void do_memory( CHAR_DATA *ch, char *argument )
     sprintf( buf, "Resets  %5d\n\r", top_reset     ); send_to_char( buf, ch );
     sprintf( buf, "Rooms   %5d\n\r", top_room      ); send_to_char( buf, ch );
     sprintf( buf, "Shops   %5d\n\r", top_shop      ); send_to_char( buf, ch );
+    /* clang-format on */
 
     sprintf( buf, "Strings %5d strings of %7d bytes (max %d).\n\r",
 	nAllocString, sAllocString, MAX_STRING );

@@ -1099,6 +1099,7 @@ struct	pose_table_type
     char *	message[2*MAX_CLASS];
 };
 
+/* clang-format off */
 const	struct	pose_table_type	pose_table	[]	=
 {
     {
@@ -1322,6 +1323,7 @@ const	struct	pose_table_type	pose_table	[]	=
 	}
     }
 };
+/* clang-format on */
 
 
 

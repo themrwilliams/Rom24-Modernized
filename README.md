@@ -11,6 +11,7 @@ release; see [License and credits](#license-and-credits).
   - [Build variants](#build-variants)
   - [Testing](#testing)
   - [Debugging](#debugging)
+  - [Code style](#code-style)
   - [Editor setup](#editor-setup)
   - [Working with strings](#working-with-strings)
 - [License and credits](#license-and-credits)
@@ -82,6 +83,9 @@ Run these at the top of the repository.
 | `make debug` | Build a server that is easy to step through |
 | `make gdb` | Build that server and open it in gdb |
 | `make core` | Look at the last crash |
+| `make format` | Format all the code |
+| `make lint` | Check the format, and look for likely mistakes |
+| `make hooks` | Check the format at every commit from now on |
 | `make clean` | Delete everything that was built |
 
 ### Build variants
@@ -196,14 +200,39 @@ load the script every time in Neovim, add this to your configuration:
 vim.g.termdebug_config = { command = { 'gdb', '-x', 'tools/rom.gdb' } }
 ```
 
+### Code style
+
+`make format` puts all the code in one style, close to ROM's own. It needs
+clang-format 17 or later, and `make lint` also needs clang-tidy. The style was
+written for version 21, and other versions may format a few lines differently.
+
+- `.clang-format` has the style. Between `/* clang-format off */` and
+  `/* clang-format on */`, code stays as it is. Use that for tables and other
+  code that is lined up by hand.
+- `.clang-tidy` lists the checks that `make lint` runs, which takes up to a
+  minute. If it is wrong about a line, put a `NOLINTNEXTLINE` comment above it.
+- `make hooks` is optional. It makes git refuse commits of unformatted code, and
+  never changes your files. `git commit --no-verify` skips it once, and
+  `git config unset core.hooksPath` turns it off.
+
+One commit reformatted everything. To make `git blame` skip it, run this once:
+
+```sh
+git config blame.ignoreRevsFile .git-blame-ignore-revs
+```
+
+GitHub does that by itself. If you reformat a lot of code again, commit it
+separately and add the commit to that file.
+
 ### Editor setup
 
 `make` writes `build/compile_commands.json`, which tells clangd how each file is
 compiled. Run `make` once after cloning, and again after `make clean`. If you
 add a `.c` file, add it to `OBJECTS` in the `Makefile`.
 
-`.editorconfig` sets the indentation: 4 columns, with 8-column tabs. Use
-`.clang-format` on new code only, as it would rewrite most of an old file.
+`.editorconfig` sets the indentation: 4 columns, with 8-column tabs. Editors
+that use clangd can also format code, and show some of the `make lint` checks as
+you type.
 
 ### Working with strings
 

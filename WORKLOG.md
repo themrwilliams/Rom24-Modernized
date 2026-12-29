@@ -1,5 +1,15 @@
 # Worklog
 
+## 2026-12-29: Code style
+
+- Format all code with clang-format, in a style close to ROM's. Tables and other
+  code lined up by hand are marked, and keep their layout.
+- Add `make format`, `make format-check` and `make lint`, and an optional
+  pre-commit hook with `make hooks`.
+- `.git-blame-ignore-revs` lists the commit that only changed the format.
+- Fix `get_skill` reading before the start of `skill_table` when a dazed
+  character fights with an exotic weapon. clang-tidy found it.
+
 ## 2026-12-29: No more type shorthands
 
 - Prototypes spell out types such as `CHAR_DATA`, instead of using temporary

@@ -196,6 +196,7 @@ void spell_blindness( int sn, int level, CHAR_DATA *ch, void *vo, int target)
 void spell_burning_hands(int sn,int level, CHAR_DATA *ch, void *vo, int target)
 {
     CHAR_DATA *victim = (CHAR_DATA *) vo;
+    /* clang-format off */
     static const short dam_each[] = 
     {
 	 0,
@@ -205,6 +206,7 @@ void spell_burning_hands(int sn,int level, CHAR_DATA *ch, void *vo, int target)
 	39, 39, 40, 40,	41,	41, 42, 42, 43, 43,
 	44, 44, 45, 45,	46,	46, 47, 47, 48, 48
     };
+    /* clang-format on */
     int dam;
 
     level	= UMIN(level, sizeof(dam_each)/sizeof(dam_each[0]) - 1);
@@ -680,6 +682,7 @@ void spell_charm_person( int sn, int level, CHAR_DATA *ch, void *vo,int target )
 void spell_chill_touch( int sn, int level, CHAR_DATA *ch, void *vo,int target )
 {
     CHAR_DATA *victim = (CHAR_DATA *) vo;
+    /* clang-format off */
     static const short dam_each[] = 
     {
 	 0,
@@ -689,6 +692,7 @@ void spell_chill_touch( int sn, int level, CHAR_DATA *ch, void *vo,int target )
 	20, 21, 21, 21, 22,	22, 22, 23, 23, 23,
 	24, 24, 24, 25, 25,	25, 26, 26, 26, 27
     };
+    /* clang-format on */
     AFFECT_DATA af;
     int dam;
 
@@ -721,6 +725,7 @@ void spell_chill_touch( int sn, int level, CHAR_DATA *ch, void *vo,int target )
 void spell_colour_spray( int sn, int level, CHAR_DATA *ch, void *vo,int target )
 {
     CHAR_DATA *victim = (CHAR_DATA *) vo;
+    /* clang-format off */
     static const short dam_each[] = 
     {
 	 0,
@@ -730,6 +735,7 @@ void spell_colour_spray( int sn, int level, CHAR_DATA *ch, void *vo,int target )
 	65, 66, 67, 67, 68,	69, 70, 70, 71, 72,
 	73, 73, 74, 75, 76,	76, 77, 78, 79, 79
     };
+    /* clang-format on */
     int dam;
 
     level	= UMIN(level, sizeof(dam_each)/sizeof(dam_each[0]) - 1);
@@ -1979,6 +1985,7 @@ void spell_energy_drain( int sn, int level, CHAR_DATA *ch, void *vo,int target )
 void spell_fireball( int sn, int level, CHAR_DATA *ch, void *vo,int target )
 {
     CHAR_DATA *victim = (CHAR_DATA *) vo;
+    /* clang-format off */
     static const short dam_each[] = 
     {
 	  0,
@@ -1988,6 +1995,7 @@ void spell_fireball( int sn, int level, CHAR_DATA *ch, void *vo,int target )
 	 92,  94,  96,  98, 100,	102, 104, 106, 108, 110,
 	112, 114, 116, 118, 120,	122, 124, 126, 128, 130
     };
+    /* clang-format on */
     int dam;
 
     level	= UMIN(level, sizeof(dam_each)/sizeof(dam_each[0]) - 1);
@@ -2877,6 +2885,7 @@ void spell_know_alignment(int sn,int level,CHAR_DATA *ch,void *vo,int target )
 void spell_lightning_bolt(int sn,int level,CHAR_DATA *ch,void *vo,int target)
 {
     CHAR_DATA *victim = (CHAR_DATA *) vo;
+    /* clang-format off */
     static const short dam_each[] = 
     {
 	 0,
@@ -2886,6 +2895,7 @@ void spell_lightning_bolt(int sn,int level,CHAR_DATA *ch,void *vo,int target)
 	51, 52, 52, 53, 54,	54, 55, 56, 56, 57,
 	58, 58, 59, 60, 60,	61, 62, 62, 63, 64
     };
+    /* clang-format on */
     int dam;
 
     level	= UMIN(level, sizeof(dam_each)/sizeof(dam_each[0]) - 1);
@@ -2965,6 +2975,7 @@ void spell_locate_object( int sn, int level, CHAR_DATA *ch, void *vo,int target)
 void spell_magic_missile( int sn, int level, CHAR_DATA *ch,void *vo,int target)
 {
     CHAR_DATA *victim = (CHAR_DATA *) vo;
+    /* clang-format off */
     static const short dam_each[] = 
     {
 	 0,
@@ -2974,6 +2985,7 @@ void spell_magic_missile( int sn, int level, CHAR_DATA *ch,void *vo,int target)
 	11, 11, 11, 11, 11,	12, 12, 12, 12, 12,
 	13, 13, 13, 13, 13,	14, 14, 14, 14, 14
     };
+    /* clang-format on */
     int dam;
 
     level	= UMIN(level, sizeof(dam_each)/sizeof(dam_each[0]) - 1);
@@ -3494,6 +3506,7 @@ void spell_shield( int sn, int level, CHAR_DATA *ch, void *vo,int target)
 void spell_shocking_grasp(int sn,int level,CHAR_DATA *ch,void *vo,int target)
 {
     CHAR_DATA *victim = (CHAR_DATA *) vo;
+    /* clang-format off */
     static const int dam_each[] = 
     {
 	 0,
@@ -3503,6 +3516,7 @@ void spell_shocking_grasp(int sn,int level,CHAR_DATA *ch,void *vo,int target)
 	48, 48, 49, 49, 50,	50, 51, 51, 52, 52,
 	53, 53, 54, 54, 55,	55, 56, 56, 57, 57
     };
+    /* clang-format on */
     int dam;
 
     level	= UMIN(level, sizeof(dam_each)/sizeof(dam_each[0]) - 1);

@@ -1954,6 +1954,7 @@ void dam_message( CHAR_DATA *ch, CHAR_DATA *victim,int dam,int dt,bool immune )
     if (ch == NULL || victim == NULL)
 	return;
 
+	 /* clang-format off */
 	 if ( dam ==   0 ) { vs = "miss";	vp = "misses";		}
     else if ( dam <=   4 ) { vs = "scratch";	vp = "scratches";	}
     else if ( dam <=   8 ) { vs = "graze";	vp = "grazes";		}
@@ -1981,6 +1982,7 @@ void dam_message( CHAR_DATA *ch, CHAR_DATA *victim,int dam,int dt,bool immune )
 			     vp = "<<< ERADICATES >>>";			}
     else                   { vs = "do UNSPEAKABLE things to";
 			     vp = "does UNSPEAKABLE things to";		}
+	 /* clang-format on */
 
     punct   = (dam <= 24) ? '.' : '!';
 

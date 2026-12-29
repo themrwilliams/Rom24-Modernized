@@ -1,0 +1,29 @@
+# Checks for 'make lint', which clangd also shows in editors. The ones turned
+# off report ROM's style or its string functions hundreds of times, or were
+# wrong every time.
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-assignment-in-if-condition,
+  -bugprone-branch-clone,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-implicit-widening-of-multiplication-result,
+  -bugprone-inc-dec-in-conditions,
+  -bugprone-macro-parentheses,
+  -bugprone-multi-level-implicit-pointer-conversion,
+  -bugprone-narrowing-conversions,
+  -bugprone-switch-missing-default-case,
+  -bugprone-unchecked-string-to-number-conversion,
+  clang-analyzer-*,
+  -clang-analyzer-deadcode.DeadStores,
+  -clang-analyzer-optin.performance.Padding,
+  -clang-analyzer-security.ArrayBound,
+  -clang-analyzer-security.insecureAPI.*,
+  -clang-analyzer-unix.Malloc,
+  -clang-analyzer-unix.Stream,
+  performance-*,
+  -performance-no-int-to-ptr,
+  portability-*,
+  readability-duplicate-include
+WarningsAsErrors: '*'
+HeaderFilterRegex: 'src/'

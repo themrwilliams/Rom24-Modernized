@@ -30,7 +30,8 @@
 #include "magic.h"
 #include "tables.h"
 
-/* The tables are in alphabetical order. */
+/* The tables are in alphabetical order. Keep their columns lined up by hand. */
+/* clang-format off */
 
 const struct flag_type act_flags[] =
 {

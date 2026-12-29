@@ -77,9 +77,11 @@
 #include <arpa/inet.h>
 #include <sys/socket.h>
 #include <arpa/telnet.h>
+/* clang-format off */
 const	char	echo_off_str	[] = { IAC, WILL, TELOPT_ECHO, '\0' };
 const	char	echo_on_str	[] = { IAC, WONT, TELOPT_ECHO, '\0' };
 const	char 	go_ahead_str	[] = { IAC, GA, '\0' };
+/* clang-format on */
 
 
 
@@ -127,6 +129,7 @@ void    bust_a_prompt           ( CHAR_DATA *ch );
 int main( int argc, char **argv )
 {
     struct timeval now_time;
+    const char *pulse_setting;
     int port;
     int control;
 
@@ -140,9 +143,10 @@ int main( int argc, char **argv )
     /*
      * Tests shorten the pulse to run the game faster than real time.
      */
-    if ( getenv( "ROM_PULSE_MS" ) != NULL )
+    pulse_setting = getenv( "ROM_PULSE_MS" );
+    if ( pulse_setting != NULL )
     {
-	int pulse_ms = atoi( getenv( "ROM_PULSE_MS" ) );
+	int pulse_ms = atoi( pulse_setting );
 
 	if ( pulse_ms < 1 || pulse_ms > 1000 )
 	{
@@ -704,7 +708,7 @@ void read_from_buffer( DESCRIPTOR_DATA *d )
 
     if ( k > 1 || d->incomm[0] == '!' )
     {
-    	if ( d->incomm[0] != '!' && strcmp( d->incomm, d->inlast ) )
+    	if ( d->incomm[0] != '!' && strcmp( d->incomm, d->inlast ) != 0 )
 	{
 	    d->repeat = 0;
 	}
@@ -903,6 +907,7 @@ void bust_a_prompt( CHAR_DATA *ch )
 	    found = false;
 	    for (door = 0; door < 6; door++)
 	    {
+		/* NOLINTNEXTLINE(clang-analyzer-core.NullDereference) */
 		if ((pexit = ch->in_room->exit[door]) != NULL
 		&&  pexit ->u1.to_room != NULL
 		&&  (can_see_room(ch,pexit->u1.to_room)
@@ -1953,9 +1958,11 @@ void show_string(struct descriptor_data *d, char *input)
 void act_new( const char *format, CHAR_DATA *ch, const void *arg1, 
 	      const void *arg2, int type, int min_pos)
 {
+    /* clang-format off */
     static char * const he_she  [] = { "it",  "he",  "she" };
     static char * const him_her [] = { "it",  "him", "her" };
     static char * const his_her [] = { "its", "his", "her" };
+    /* clang-format on */
  
     GString *out;
     char fname[MAX_INPUT_LENGTH];

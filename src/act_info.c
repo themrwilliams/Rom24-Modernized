@@ -36,6 +36,7 @@
 #include "tables.h"
 #include "lookup.h"
 
+/* clang-format off */
 char *	const	where_name	[] =
 {
     "<used as light>     ",
@@ -58,6 +59,7 @@ char *	const	where_name	[] =
     "<held>              ",
     "<floating nearby>   ",
 };
+/* clang-format on */
 
 
 /* for  keeping track of the player count */
@@ -237,6 +239,7 @@ void show_char_to_char_0( CHAR_DATA *victim, CHAR_DATA *ch )
 
     buf[0] = '\0';
 
+    /* clang-format off */
     if ( IS_SET(victim->comm,COMM_AFK	  )   ) strcat( buf, "[AFK] "	     );
     if ( IS_AFFECTED(victim, AFF_INVISIBLE)   ) strcat( buf, "(Invis) "      );
     if ( victim->invis_level >= LEVEL_HERO    ) strcat( buf, "(Wizi) "	     );
@@ -253,6 +256,7 @@ void show_char_to_char_0( CHAR_DATA *victim, CHAR_DATA *ch )
 						strcat( buf, "(KILLER) "     );
     if ( !IS_NPC(victim) && IS_SET(victim->act, PLR_THIEF  ) )
 						strcat( buf, "(THIEF) "      );
+    /* clang-format on */
     if ( victim->position == victim->start_pos && victim->long_descr[0] != '\0' )
     {
 	strcat( buf, victim->long_descr );
@@ -1479,6 +1483,7 @@ void do_score( CHAR_DATA *ch, char *argument )
 
     switch ( ch->position )
     {
+    /* clang-format off */
     case POS_DEAD:     
 	send_to_char( "You are DEAD!!\n\r",		ch );
 	break;
@@ -1506,6 +1511,7 @@ void do_score( CHAR_DATA *ch, char *argument )
     case POS_FIGHTING:
 	send_to_char( "You are fighting.\n\r",		ch );
 	break;
+    /* clang-format on */
     }
 
 
@@ -1601,6 +1607,7 @@ void do_score( CHAR_DATA *ch, char *argument )
     }
 
     send_to_char( "You are ", ch );
+         /* clang-format off */
          if ( ch->alignment >  900 ) send_to_char( "angelic.\n\r", ch );
     else if ( ch->alignment >  700 ) send_to_char( "saintly.\n\r", ch );
     else if ( ch->alignment >  350 ) send_to_char( "good.\n\r",    ch );
@@ -1610,6 +1617,7 @@ void do_score( CHAR_DATA *ch, char *argument )
     else if ( ch->alignment > -700 ) send_to_char( "evil.\n\r",    ch );
     else if ( ch->alignment > -900 ) send_to_char( "demonic.\n\r", ch );
     else                             send_to_char( "satanic.\n\r", ch );
+         /* clang-format on */
 
     if (IS_SET(ch->comm,COMM_SHOW_AFFECTS))
 	do_function(ch, &do_affects, "");
@@ -1661,6 +1669,7 @@ void do_affects(CHAR_DATA *ch, char *argument )
 
 
 
+/* clang-format off */
 char *	const	day_name	[] =
 {
     "the Moon", "the Bull", "Deception", "Thunder", "Freedom",
@@ -1674,6 +1683,7 @@ char *	const	month_name	[] =
     "the Sun", "the Heat", "the Battle", "the Dark Shades", "the Shadows",
     "the Long Shadows", "the Ancient Darkness", "the Great Evil"
 };
+/* clang-format on */
 
 void do_time( CHAR_DATA *ch, char *argument )
 {

@@ -4648,6 +4648,7 @@ void load_bans(void)
         if (ban_list == NULL)
 	    ban_list = pban;
 	else
+	    /* NOLINTNEXTLINE(clang-analyzer-core.NullDereference) */
 	    ban_last->next = pban;
 	ban_last = pban;
     }

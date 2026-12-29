@@ -212,7 +212,7 @@ void load_thread(char *name, NOTE_DATA **list, int type, time_t free_time)
                 return;
             }
         }
-        while ( isspace(letter) );
+        while ( isspace( (unsigned char) letter ) );
         ungetc( letter, fp );
  
         pnote           = new_note( );
@@ -252,6 +252,7 @@ void load_thread(char *name, NOTE_DATA **list, int type, time_t free_time)
         if (*list == NULL)
             *list           = pnote;
         else
+            /* NOLINTNEXTLINE(clang-analyzer-core.NullDereference) */
             pnotelast->next     = pnote;
  
         pnotelast       = pnote;

@@ -366,7 +366,7 @@ int get_skill(CHAR_DATA *ch, int sn)
 
     if (ch->daze > 0)
     {
-	if (skill_table[sn].spell_fun != spell_null)
+	if (sn != -1 && skill_table[sn].spell_fun != spell_null)
 	    skill /= 2;
 	else
 	    skill = 2 * skill / 3;
@@ -630,6 +630,7 @@ void reset_char(CHAR_DATA *ch)
  */
 int get_trust( CHAR_DATA *ch )
 {
+    /* NOLINTNEXTLINE(clang-analyzer-core.NullDereference) */
     if ( ch->desc != NULL && ch->desc->original != NULL )
 	ch = ch->desc->original;
 
@@ -2553,6 +2554,7 @@ char *affect_bit_name( int vector )
     static char buf[512];
 
     buf[0] = '\0';
+    /* clang-format off */
     if ( vector & AFF_BLIND         ) strcat( buf, " blind"         );
     if ( vector & AFF_INVISIBLE     ) strcat( buf, " invisible"     );
     if ( vector & AFF_DETECT_EVIL   ) strcat( buf, " detect_evil"   );
@@ -2579,6 +2581,7 @@ char *affect_bit_name( int vector )
     if ( vector & AFF_SLOW          ) strcat( buf, " slow"          );
     if ( vector & AFF_PLAGUE	    ) strcat( buf, " plague" 	    );
     if ( vector & AFF_DARK_VISION   ) strcat( buf, " dark_vision"   );
+    /* clang-format on */
     return ( buf[0] != '\0' ) ? buf+1 : "none";
 }
 
@@ -2592,6 +2595,7 @@ char *extra_bit_name( int extra_flags )
     static char buf[512];
 
     buf[0] = '\0';
+    /* clang-format off */
     if ( extra_flags & ITEM_GLOW         ) strcat( buf, " glow"         );
     if ( extra_flags & ITEM_HUM          ) strcat( buf, " hum"          );
     if ( extra_flags & ITEM_DARK         ) strcat( buf, " dark"         );
@@ -2613,6 +2617,7 @@ char *extra_bit_name( int extra_flags )
     if ( extra_flags & ITEM_SELL_EXTRACT ) strcat( buf, " sell_extract" );
     if ( extra_flags & ITEM_BURN_PROOF	 ) strcat( buf, " burn_proof"	);
     if ( extra_flags & ITEM_NOUNCURSE	 ) strcat( buf, " no_uncurse"	);
+    /* clang-format on */
     return ( buf[0] != '\0' ) ? buf+1 : "none";
 }
 
@@ -2626,6 +2631,7 @@ char *act_bit_name( int act_flags )
     if (IS_SET(act_flags,ACT_IS_NPC))
     { 
  	strcat(buf," npc");
+    	/* clang-format off */
     	if (act_flags & ACT_SENTINEL 	) strcat(buf, " sentinel");
     	if (act_flags & ACT_SCAVENGER	) strcat(buf, " scavenger");
 	if (act_flags & ACT_AGGRESSIVE	) strcat(buf, " aggressive");
@@ -2645,10 +2651,12 @@ char *act_bit_name( int act_flags )
 	if (act_flags & ACT_IS_CHANGER  ) strcat(buf, " changer");
 	if (act_flags & ACT_GAIN	) strcat(buf, " skill_train");
 	if (act_flags & ACT_UPDATE_ALWAYS) strcat(buf," update_always");
+    	/* clang-format on */
     }
     else
     {
 	strcat(buf," player");
+	/* clang-format off */
 	if (act_flags & PLR_AUTOASSIST	) strcat(buf, " autoassist");
 	if (act_flags & PLR_AUTOEXIT	) strcat(buf, " autoexit");
 	if (act_flags & PLR_AUTOLOOT	) strcat(buf, " autoloot");
@@ -2662,6 +2670,7 @@ char *act_bit_name( int act_flags )
 	if (act_flags & PLR_FREEZE	) strcat(buf, " frozen");
 	if (act_flags & PLR_THIEF	) strcat(buf, " thief");
 	if (act_flags & PLR_KILLER	) strcat(buf, " killer");
+	/* clang-format on */
     }
     return ( buf[0] != '\0' ) ? buf+1 : "none";
 }
@@ -2672,6 +2681,7 @@ char *comm_bit_name(int comm_flags)
 
     buf[0] = '\0';
 
+    /* clang-format off */
     if (comm_flags & COMM_QUIET		) strcat(buf, " quiet");
     if (comm_flags & COMM_DEAF		) strcat(buf, " deaf");
     if (comm_flags & COMM_NOWIZ		) strcat(buf, " no_wiz");
@@ -2688,6 +2698,7 @@ char *comm_bit_name(int comm_flags)
     if (comm_flags & COMM_NOSHOUT	) strcat(buf, " no_shout");
     if (comm_flags & COMM_NOTELL	) strcat(buf, " no_tell");
     if (comm_flags & COMM_NOCHANNELS	) strcat(buf, " no_channels");
+    /* clang-format on */
     
 
     return ( buf[0] != '\0' ) ? buf+1 : "none";
@@ -2699,6 +2710,7 @@ char *imm_bit_name(int imm_flags)
 
     buf[0] = '\0';
 
+    /* clang-format off */
     if (imm_flags & IMM_SUMMON		) strcat(buf, " summon");
     if (imm_flags & IMM_CHARM		) strcat(buf, " charm");
     if (imm_flags & IMM_MAGIC		) strcat(buf, " magic");
@@ -2721,6 +2733,7 @@ char *imm_bit_name(int imm_flags)
     if (imm_flags & VULN_IRON		) strcat(buf, " iron");
     if (imm_flags & VULN_WOOD		) strcat(buf, " wood");
     if (imm_flags & VULN_SILVER	) strcat(buf, " silver");
+    /* clang-format on */
 
     return ( buf[0] != '\0' ) ? buf+1 : "none";
 }
@@ -2730,6 +2743,7 @@ char *wear_bit_name(int wear_flags)
     static char buf[512];
 
     buf [0] = '\0';
+    /* clang-format off */
     if (wear_flags & ITEM_TAKE		) strcat(buf, " take");
     if (wear_flags & ITEM_WEAR_FINGER	) strcat(buf, " finger");
     if (wear_flags & ITEM_WEAR_NECK	) strcat(buf, " neck");
@@ -2747,6 +2761,7 @@ char *wear_bit_name(int wear_flags)
     if (wear_flags & ITEM_HOLD		) strcat(buf, " hold");
     if (wear_flags & ITEM_NO_SAC	) strcat(buf, " nosac");
     if (wear_flags & ITEM_WEAR_FLOAT	) strcat(buf, " float");
+    /* clang-format on */
 
     return ( buf[0] != '\0' ) ? buf+1 : "none";
 }
@@ -2758,6 +2773,7 @@ char *form_bit_name(int form_flags)
     buf[0] = '\0';
     if (form_flags & FORM_POISON	) strcat(buf, " poison");
     else if (form_flags & FORM_EDIBLE	) strcat(buf, " edible");
+    /* clang-format off */
     if (form_flags & FORM_MAGICAL	) strcat(buf, " magical");
     if (form_flags & FORM_INSTANT_DECAY	) strcat(buf, " instant_rot");
     if (form_flags & FORM_OTHER		) strcat(buf, " other");
@@ -2782,6 +2798,7 @@ char *form_bit_name(int form_flags)
     if (form_flags & FORM_AMPHIBIAN	) strcat(buf, " amphibian");
     if (form_flags & FORM_FISH		) strcat(buf, " fish");
     if (form_flags & FORM_COLD_BLOOD 	) strcat(buf, " cold_blooded");
+    /* clang-format on */
 
     return ( buf[0] != '\0' ) ? buf+1 : "none";
 }
@@ -2791,6 +2808,7 @@ char *part_bit_name(int part_flags)
     static char buf[512];
 
     buf[0] = '\0';
+    /* clang-format off */
     if (part_flags & PART_HEAD		) strcat(buf, " head");
     if (part_flags & PART_ARMS		) strcat(buf, " arms");
     if (part_flags & PART_LEGS		) strcat(buf, " legs");
@@ -2812,6 +2830,7 @@ char *part_bit_name(int part_flags)
     if (part_flags & PART_FANGS		) strcat(buf, " fangs");
     if (part_flags & PART_HORNS		) strcat(buf, " horns");
     if (part_flags & PART_SCALES	) strcat(buf, " scales");
+    /* clang-format on */
 
     return ( buf[0] != '\0' ) ? buf+1 : "none";
 }
@@ -2821,6 +2840,7 @@ char *weapon_bit_name(int weapon_flags)
     static char buf[512];
 
     buf[0] = '\0';
+    /* clang-format off */
     if (weapon_flags & WEAPON_FLAMING	) strcat(buf, " flaming");
     if (weapon_flags & WEAPON_FROST	) strcat(buf, " frost");
     if (weapon_flags & WEAPON_VAMPIRIC	) strcat(buf, " vampiric");
@@ -2829,6 +2849,7 @@ char *weapon_bit_name(int weapon_flags)
     if (weapon_flags & WEAPON_TWO_HANDS ) strcat(buf, " two-handed");
     if (weapon_flags & WEAPON_SHOCKING 	) strcat(buf, " shocking");
     if (weapon_flags & WEAPON_POISON	) strcat(buf, " poison");
+    /* clang-format on */
 
     return ( buf[0] != '\0' ) ? buf+1 : "none";
 }
@@ -2839,10 +2860,12 @@ char *cont_bit_name( int cont_flags)
 
     buf[0] = '\0';
 
+    /* clang-format off */
     if (cont_flags & CONT_CLOSEABLE	) strcat(buf, " closable");
     if (cont_flags & CONT_PICKPROOF	) strcat(buf, " pickproof");
     if (cont_flags & CONT_CLOSED	) strcat(buf, " closed");
     if (cont_flags & CONT_LOCKED	) strcat(buf, " locked");
+    /* clang-format on */
 
     return (buf[0] != '\0' ) ? buf+1 : "none";
 }
@@ -2854,6 +2877,7 @@ char *off_bit_name(int off_flags)
 
     buf[0] = '\0';
 
+    /* clang-format off */
     if (off_flags & OFF_AREA_ATTACK	) strcat(buf, " area attack");
     if (off_flags & OFF_BACKSTAB	) strcat(buf, " backstab");
     if (off_flags & OFF_BASH		) strcat(buf, " bash");
@@ -2875,6 +2899,7 @@ char *off_bit_name(int off_flags)
     if (off_flags & ASSIST_PLAYERS	) strcat(buf, " assist_players");
     if (off_flags & ASSIST_GUARD	) strcat(buf, " assist_guard");
     if (off_flags & ASSIST_VNUM		) strcat(buf, " assist_vnum");
+    /* clang-format on */
 
     return ( buf[0] != '\0' ) ? buf+1 : "none";
 }
@@ -3436,8 +3461,10 @@ void shock_effect(void *vo,int level, int dam, int target)
 
 	switch(obj->item_type)
 	{
-	    default:
-		return;
+	    /* clang-format off */
+	default:
+	    return;
+	    /* clang-format on */
 	   case ITEM_WAND:
 	   case ITEM_STAFF:
 		chance += 10;

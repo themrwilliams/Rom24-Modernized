@@ -77,6 +77,7 @@ typedef void SPELL_FUN	( int sn, int level, CHAR_DATA *ch, void *vo,
 /*
  * String and memory management parameters.
  */
+/* clang-format off */
 #define	MAX_KEY_HASH		 1024
 #define MAX_STRING_LENGTH	 4608
 #define MAX_INPUT_LENGTH	  256
@@ -133,6 +134,7 @@ typedef void SPELL_FUN	( int sn, int level, CHAR_DATA *ch, void *vo,
 #define BAN_ALL			D	
 #define BAN_PERMIT		E
 #define BAN_PERMANENT		F
+/* clang-format on */
 
 struct	ban_data
 {
@@ -465,6 +467,7 @@ struct	kill_data
  * Well known mob virtual numbers.
  * Defined in #MOBILES.
  */
+/* clang-format off */
 #define MOB_VNUM_FIDO		   3090
 #define MOB_VNUM_CITYGUARD	   3060
 #define MOB_VNUM_VAMPIRE	   3404
@@ -1241,6 +1244,7 @@ struct	kill_data
 #define WIZ_NEWBIE		(R)
 #define WIZ_PREFIX		(S)
 #define WIZ_SPAM		(T)
+/* clang-format on */
 
 /*
  * Prototype for a mob.
@@ -1719,6 +1723,7 @@ extern short  gsn_recall;
 /*
  * Utility macros.
  */
+/* clang-format off */
 #define IS_VALID(data)		((data) != NULL && (data)->valid)
 #define VALIDATE(data)		((data)->valid = true)
 #define INVALIDATE(data)	((data)->valid = false)
@@ -1787,6 +1792,7 @@ extern short  gsn_recall;
 #define PERS(ch, looker)	( can_see( looker, (ch) ) ?		\
 				( IS_NPC(ch) ? (ch)->short_descr	\
 				: (ch)->name ) : "someone" )
+/* clang-format on */
 
 /*
  * Structure for a social in the socials table.

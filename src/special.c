@@ -57,6 +57,7 @@ SPEC_FUN	spec_ogre_member;
 SPEC_FUN	spec_patrolman;
 
 /* the function table */
+/* clang-format off */
 const   struct  spec_type    spec_table[] =
 {
     {	"spec_breath_any",		spec_breath_any		},
@@ -83,6 +84,7 @@ const   struct  spec_type    spec_table[] =
     {	"spec_patrolman",		spec_patrolman		},
     {	NULL,				NULL			}
 };
+/* clang-format on */
 
 /*
  * Given a name, return the appropriate spec fun.

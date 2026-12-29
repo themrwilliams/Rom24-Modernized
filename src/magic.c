@@ -103,6 +103,7 @@ void say_spell( CHAR_DATA *ch, int sn )
 	char *	new;
     };
 
+    /* clang-format off */
     static const struct syl_type syl_table[] =
     {
 	{ " ",		" "		},
@@ -137,6 +138,7 @@ void say_spell( CHAR_DATA *ch, int sn )
 	{ "y", "l" }, { "z", "k" },
 	{ "", "" }
     };
+    /* clang-format on */
 
     buf[0]	= '\0';
     for ( pName = skill_table[sn].name; *pName != '\0'; pName += length )
