@@ -53,7 +53,6 @@ SHOP_DATA *shop_last;
 
 CHAR_DATA *char_list;
 char *help_greeting;
-KILL_DATA kill_table[MAX_LEVEL];
 OBJ_DATA *object_list;
 TIME_INFO_DATA time_info;
 WEATHER_DATA weather_info;
@@ -459,10 +458,7 @@ void load_resets( FILE *fp )
 	 */
 	switch ( letter )
 	{
-	default:
-	    bug( "Load_resets: bad command '%c'.", letter );
-	    exit( 1 );
-	    break;
+	default: bug( "Load_resets: bad command '%c'.", letter ); exit( 1 );
 
 	case 'M':
 	    get_mob_index( pReset->arg1 );
@@ -643,7 +639,6 @@ void load_rooms( FILE *fp )
 		}
 
 		pRoomIndex->exit[door] = pexit;
-		pRoomIndex->old_exit[door] = pexit;
 		top_exit++;
 	    }
 	    else if ( letter == 'E' )
@@ -1761,12 +1756,7 @@ char *fread_string( FILE *fp )
 	{
 	default: plast++; break;
 
-	case EOF:
-	    /* temp fix */
-	    bug( "Fread_string: EOF", 0 );
-	    return NULL;
-	    /* exit( 1 ); */
-	    break;
+	case EOF: bug( "Fread_string: EOF", 0 ); return NULL;
 
 	case '\n':
 	    plast++;
@@ -1866,10 +1856,7 @@ char *fread_string_eol( FILE *fp )
 	{
 	default: break;
 
-	case EOF:
-	    bug( "Fread_string_eol  EOF", 0 );
-	    exit( 1 );
-	    break;
+	case EOF: bug( "Fread_string_eol  EOF", 0 ); exit( 1 );
 
 	case '\n':
 	case '\r':
@@ -2532,23 +2519,9 @@ void bug_string( const char *str )
 	}
 
 	log_printf( "[*****] FILE: %s LINE: %d", strArea, iLine );
-	/* RT removed because we don't want bugs shutting the mud
-	if ( ( fp = fopen( "shutdown.txt", "a" ) ) != NULL )
-	{
-	    fprintf( fp, "[*****] %s\n", buf );
-	    fclose( fp );
-	}
-*/
     }
 
     log_printf( "[*****] BUG: %s", str );
-    /* RT removed due to bug-file spamming
-    if ( ( fp = fopen( BUG_FILE, "a" ) ) != NULL )
-    {
-	fprintf( fp, "%s\n", buf );
-	fclose( fp );
-    }
-*/
 
     return;
 }
@@ -2709,7 +2682,6 @@ void load_socials( FILE *fp )
 	social_table[social_count] = social;
 	social_count++;
     }
-    return;
 }
 
 /*
@@ -2853,7 +2825,6 @@ void load_mobiles( FILE *fp )
 
 	g_hash_table_insert( mob_index_hash, GINT_TO_POINTER( vnum ), pMobIndex );
 	top_mob_index++;
-	kill_table[URANGE( 0, pMobIndex->level, MAX_LEVEL - 1 )].number++;
     }
 
     return;

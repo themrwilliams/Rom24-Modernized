@@ -1130,10 +1130,6 @@ void check_killer( CHAR_DATA *ch, CHAR_DATA *victim )
 	    REMOVE_BIT( ch->affected_by, AFF_CHARM );
 	    return;
 	}
-	/*
-	send_to_char( "*** You are now a KILLER!! ***\n\r", ch->master );
-  	SET_BIT(ch->master->act, PLR_KILLER);
-*/
 
 	stop_follower( ch );
 	return;
@@ -1550,7 +1546,6 @@ void raw_kill( CHAR_DATA *victim )
     if ( IS_NPC( victim ) )
     {
 	victim->pIndexData->killed++;
-	kill_table[URANGE( 0, victim->level, MAX_LEVEL - 1 )].killed++;
 	extract_char( victim, true );
 	return;
     }
@@ -1610,22 +1605,6 @@ void group_gain( CHAR_DATA *ch, CHAR_DATA *victim )
 
 	if ( !is_same_group( gch, ch ) || IS_NPC( gch ) )
 	    continue;
-
-	/*	Taken out, add it back if you want it
-	CHAR_DATA *lch = (ch->leader != NULL) ? ch->leader : ch;
-
-	if ( gch->level - lch->level >= 5 )
-	{
-	    send_to_char( "You are too high for this group.\n\r", gch );
-	    continue;
-	}
-
-	if ( gch->level - lch->level <= -5 )
-	{
-	    send_to_char( "You are too low for this group.\n\r", gch );
-	    continue;
-	}
-*/
 
 	xp = xp_compute( gch, victim, group_levels );
 	sprintf( buf, "You receive %d experience points.\n\r", xp );
@@ -2155,13 +2134,7 @@ void do_bash( CHAR_DATA *ch, char *argument )
     chance += ( ch->level - victim->level );
 
     if ( !IS_NPC( victim ) && chance < get_skill( victim, gsn_dodge ) )
-    { /*
-        act("$n tries to bash you, but you dodge it.",ch,NULL,victim,TO_VICT);
-        act("$N dodges your bash, you fall flat on your face.",ch,NULL,victim,TO_CHAR);
-        WAIT_STATE(ch,skill_table[gsn_bash].beats);
-        return;*/
 	chance -= 3 * ( get_skill( victim, gsn_dodge ) - chance );
-    }
 
     /* now the attack */
     if ( number_percent() < chance )
@@ -2444,17 +2417,6 @@ void do_kill( CHAR_DATA *ch, char *argument )
 	send_to_char( "They aren't here.\n\r", ch );
 	return;
     }
-    /*  Allow player killing
-    if ( !IS_NPC(victim) )
-    {
-        if ( !IS_SET(victim->act, PLR_KILLER)
-        &&   !IS_SET(victim->act, PLR_THIEF) )
-        {
-            send_to_char( "You must MURDER a player.\n\r", ch );
-            return;
-        }
-    }
-*/
     if ( victim == ch )
     {
 	send_to_char( "You hit yourself.  Ouch!\n\r", ch );

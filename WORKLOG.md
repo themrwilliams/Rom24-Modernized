@@ -1,5 +1,10 @@
 # Worklog
 
+## 2026-12-29: Dead code
+
+- Remove commented-out code, statements that can never run, and variables and
+  struct fields that were set but never read.
+
 ## 2026-12-29: Code style
 
 - Format all code with clang-format, in a style close to ROM's, but with lines of

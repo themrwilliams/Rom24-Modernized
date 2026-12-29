@@ -713,7 +713,6 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
 
 		temp = fread_word( fp );
 		gn = group_lookup( temp );
-		/* gn    = group_lookup( fread_word( fp ) ); */
 		if ( gn < 0 )
 		{
 		    fprintf( stderr, "%s", temp );
@@ -817,7 +816,6 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
 		value = fread_number( fp );
 		temp = fread_word( fp );
 		sn = skill_lookup( temp );
-		/* sn    = skill_lookup( fread_word( fp ) ); */
 		if ( sn < 0 )
 		{
 		    fprintf( stderr, "%s", temp );

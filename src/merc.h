@@ -45,7 +45,6 @@ typedef struct descriptor_data DESCRIPTOR_DATA;
 typedef struct exit_data EXIT_DATA;
 typedef struct extra_descr_data EXTRA_DESCR_DATA;
 typedef struct help_data HELP_DATA;
-typedef struct kill_data KILL_DATA;
 typedef struct mob_index_data MOB_INDEX_DATA;
 typedef struct note_data NOTE_DATA;
 typedef struct obj_data OBJ_DATA;
@@ -413,15 +412,6 @@ struct affect_data
 #define TO_RESIST  3
 #define TO_VULN	   4
 #define TO_WEAPON  5
-
-/*
- * A kill structure (indexed by level).
- */
-struct kill_data
-{
-    short number;
-    short killed;
-};
 
 /***************************************************************************
  *                                                                         *
@@ -1520,8 +1510,6 @@ struct area_data
     char *credits;
     short age;
     short nplayer;
-    short low_range;
-    short high_range;
     short min_vnum;
     short max_vnum;
     bool empty;
@@ -1537,7 +1525,6 @@ struct room_index_data
     EXTRA_DESCR_DATA *extra_descr;
     AREA_DATA *area;
     EXIT_DATA *exit[6];
-    EXIT_DATA *old_exit[6];
     char *name;
     char *description;
     char *owner;
@@ -1681,12 +1668,9 @@ extern short gsn_recall;
  */
 #define IS_NPC(ch)		(IS_SET((ch)->act, ACT_IS_NPC))
 #define IS_IMMORTAL(ch)		(get_trust(ch) >= LEVEL_IMMORTAL)
-#define IS_HERO(ch)		(get_trust(ch) >= LEVEL_HERO)
 #define IS_TRUSTED(ch,level)	(get_trust((ch)) >= (level))
 #define IS_AFFECTED(ch, sn)	(IS_SET((ch)->affected_by, (sn)))
 
-#define GET_AGE(ch)		((int) (17 + ((ch)->played \
-				    + current_time - (ch)->logon )/72000))
 
 #define IS_GOOD(ch)		(ch->alignment >= 350)
 #define IS_EVIL(ch)		(ch->alignment <= -350)
@@ -1783,7 +1767,6 @@ extern OBJ_DATA *object_list;
 
 extern time_t current_time;
 extern bool fLogAll;
-extern KILL_DATA kill_table[];
 extern TIME_INFO_DATA time_info;
 extern WEATHER_DATA weather_info;
 

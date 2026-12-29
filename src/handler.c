@@ -1725,14 +1725,6 @@ void extract_char( CHAR_DATA *ch, bool fPull )
     OBJ_DATA *obj;
     OBJ_DATA *obj_next;
 
-    /* doesn't seem to be necessary
-    if ( ch->in_room == NULL )
-    {
-	bug( "Extract_char: NULL.", 0 );
-	return;
-    }
-    */
-
     nuke_pets( ch );
     ch->pet = NULL; /* just in case */
 

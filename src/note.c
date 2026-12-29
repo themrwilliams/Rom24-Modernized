@@ -255,7 +255,6 @@ void load_thread( char *name, NOTE_DATA **list, int type, time_t free_time )
     fpArea = fp;
     bug( "Load_notes: bad key word.", 0 );
     exit( 1 );
-    return;
 }
 
 static void append_note( CHAR_DATA *ch, NOTE_DATA *pnote )

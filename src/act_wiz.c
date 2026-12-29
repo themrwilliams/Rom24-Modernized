@@ -1555,7 +1555,6 @@ void do_mfind( CHAR_DATA *ch, char *argument )
     MOB_INDEX_DATA *pMobIndex;
     int vnum;
     int nMatch;
-    bool fAll;
     bool found;
 
     one_argument( argument, arg );
@@ -1565,7 +1564,6 @@ void do_mfind( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    fAll = false; /* !str_cmp( arg, "all" ); */
     found = false;
     nMatch = 0;
 
@@ -1580,7 +1578,7 @@ void do_mfind( CHAR_DATA *ch, char *argument )
 	if ( ( pMobIndex = get_mob_index( vnum ) ) != NULL )
 	{
 	    nMatch++;
-	    if ( fAll || is_name( argument, pMobIndex->player_name ) )
+	    if ( is_name( argument, pMobIndex->player_name ) )
 	    {
 		found = true;
 		sprintf( buf, "[%5d] %s\n\r", pMobIndex->vnum, pMobIndex->short_descr );
@@ -1603,7 +1601,6 @@ void do_ofind( CHAR_DATA *ch, char *argument )
     OBJ_INDEX_DATA *pObjIndex;
     int vnum;
     int nMatch;
-    bool fAll;
     bool found;
 
     one_argument( argument, arg );
@@ -1613,7 +1610,6 @@ void do_ofind( CHAR_DATA *ch, char *argument )
 	return;
     }
 
-    fAll = false; /* !str_cmp( arg, "all" ); */
     found = false;
     nMatch = 0;
 
@@ -1628,7 +1624,7 @@ void do_ofind( CHAR_DATA *ch, char *argument )
 	if ( ( pObjIndex = get_obj_index( vnum ) ) != NULL )
 	{
 	    nMatch++;
-	    if ( fAll || is_name( argument, pObjIndex->name ) )
+	    if ( is_name( argument, pObjIndex->name ) )
 	    {
 		found = true;
 		sprintf( buf, "[%5d] %s\n\r", pObjIndex->vnum, pObjIndex->short_descr );

@@ -2147,7 +2147,6 @@ void do_steal( CHAR_DATA *ch, char *argument )
  */
 CHAR_DATA *find_keeper( CHAR_DATA *ch )
 {
-    /*char buf[MAX_STRING_LENGTH];*/
     CHAR_DATA *keeper;
     SHOP_DATA *pShop;
 
@@ -2164,25 +2163,6 @@ CHAR_DATA *find_keeper( CHAR_DATA *ch )
 	return NULL;
     }
 
-    /*
-     * Undesirables.
-     *
-    if ( !IS_NPC(ch) && IS_SET(ch->act, PLR_KILLER) )
-    {
-	do_function(keeper, &do_say, "Killers are not welcome!");
-	sprintf(buf, "%s the KILLER is over here!\n\r", ch->name);
-	do_function(keeper, &do_yell, buf );
-	return NULL;
-    }
-
-    if ( !IS_NPC(ch) && IS_SET(ch->act, PLR_THIEF) )
-    {
-	do_function(keeper, &do_say, "Thieves are not welcome!");
-	sprintf(buf, "%s the THIEF is over here!\n\r", ch->name);
-	do_function(keeper, &do_yell, buf );
-	return NULL;
-    }
-	*/
     /*
      * Shop hours.
      */

@@ -177,7 +177,6 @@ int main( int argc, char **argv )
      */
     log_string( "Normal termination of game." );
     exit( 0 );
-    return 0;
 }
 
 int init_socket( int port )
@@ -682,11 +681,6 @@ void read_from_buffer( DESCRIPTOR_DATA *d )
 		    wiznet( "$t", d->character, d->incomm, WIZ_SPAM, 0, get_trust( d->character ) );
 
 		d->repeat = 0;
-		/*
-		write_to_descriptor( d->descriptor,
-		    "\n\r*** PUT A LID ON IT!!! ***\n\r", 0 );
-		strcpy( d->incomm, "quit" );
-*/
 	    }
 	}
     }
