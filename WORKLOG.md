@@ -1,5 +1,63 @@
 # Worklog
 
+## 2026-12-31: Dead characters and changing lists
+
+Freeing is already put off to the end of the pulse (2026-12-28, "Memory
+checking"), so these were logic errors, not memory errors: code that carried on
+with something it had just killed, and loops whose saved "next" entry died or
+moved. Every loop over a list and every call that can kill, move or extract was
+reviewed. The rules are in the comment above `extract_obj` in `handler.c`.
+
+New, in `handler.c`:
+
+- `people_in_room` and `next_person` loop over a copy of a room's people, and
+  skip anyone who has died or left. A plain loop stops early when its saved
+  next character leaves, or carries on in the room that character moved to (a
+  dead player moves to the altar).
+- `char_list_next` and `object_list_next` step through the lists of all
+  characters and objects, and pass over extracted entries. The loops that can
+  extract use them (the updates, `call lightning`, `earthquake`, `force all`)
+  where each used to save the next entry and test `IS_VALID` itself.
+- Affects work the same way. `free_affect` no longer frees: it marks the affect
+  as removed, and `free_extracted` frees it at the end of the pulse.
+  `affect_list_next` steps through a list of affects and passes over removed
+  ones. Nothing removes a second affect from inside a loop yet, but an affect
+  that is stripped along with another now can be, where it would have been a
+  use of freed memory. `affect_strip`, the expiry loops and `free_char` use it.
+- `extract_char` and `extract_obj` do nothing the second time. A second
+  `extract_char` used to lower the mob's count again.
+- Extracted things cannot come back: `char_to_room`, `obj_to_char`,
+  `obj_to_room`, `obj_to_obj`, `set_fighting` and `add_follower` refuse them
+  and log a bug. `damage`, `one_hit`, `multi_hit` and `obj_cast_spell` return
+  quietly.
+
+Fixed:
+
+- `move_char`, `enter`: a follower's own follower could drag it a second step.
+- `chain lightning`: when the bolt killed its caster it carried on in the room
+  the caster woke up in. A mob caster would have crashed the server.
+- `aggr_update`: when a victim died or fled, the remaining aggressive mobs were
+  taken from the victim's new room.
+- `mob_hit`: the area attack walked the list of all characters from the first
+  one in the room, so it missed most of the mob's opponents. It now reaches all
+  of them, which makes `area_attack` mobs more dangerous.
+- `check_assist`, `holy word`, the breath spells, `brandish`, `order` and
+  `purge` loop over a copy too.
+- `demonfire` and `ray of truth` no longer curse or blind a victim who died or
+  fled. `one_hit` skips weapon effects if the weapon is gone.
+- Potions, pills and scrolls stop casting once the user, target or object is
+  gone, and a scroll read at itself is not extracted twice.
+- `enter`: a portal used up by a follower is not used or extracted again.
+- `at`: do not sit the character back on furniture the command destroyed.
+- `damage`: a kill no longer clears killer and thief bits on a mob, where they
+  are other flags, and a player who dies by their own hand no longer loots a
+  corpse at the altar.
+- `cast`: no crash if the spell killed a mob caster.
+
+Not changed: a player who dies is alive again at once, so code cannot tell
+unless it compares rooms. A potion's later spells still land on a player its
+first spell killed.
+
 ## 2026-12-29: Stricter compiler warnings
 
 - Build with `-Wextra`, `-Wmissing-prototypes`, `-Wshadow` and `-Wlogical-op`,

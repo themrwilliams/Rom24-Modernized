@@ -820,7 +820,6 @@ void do_at( CHAR_DATA *ch, char *argument )
     ROOM_INDEX_DATA *location;
     ROOM_INDEX_DATA *original;
     OBJ_DATA *on;
-    CHAR_DATA *wch;
 
     argument = one_argument( argument, arg );
 
@@ -852,15 +851,14 @@ void do_at( CHAR_DATA *ch, char *argument )
      * See if 'ch' still exists before continuing!
      * Handles 'at XXXX quit' case.
      */
-    for ( wch = char_list; wch != NULL; wch = wch->next )
+    if ( IS_VALID( ch ) && ch->in_room != NULL )
     {
-	if ( wch == ch )
-	{
-	    char_from_room( ch );
-	    char_to_room( ch, original );
+	char_from_room( ch );
+	char_to_room( ch, original );
+
+	/* The command may have destroyed or moved the furniture. */
+	if ( IS_VALID( on ) && on->in_room == original )
 	    ch->on = on;
-	    break;
-	}
     }
 
     return;
@@ -2277,12 +2275,12 @@ void do_purge( CHAR_DATA *ch, char *argument )
     if ( arg[0] == '\0' )
     {
 	/* 'purge' */
-	CHAR_DATA *vnext;
 	OBJ_DATA *obj_next;
+	g_auto( CHAR_ITER ) people = people_in_room( ch->in_room );
 
-	for ( victim = ch->in_room->people; victim != NULL; victim = vnext )
+	/* Purging a mob also purges its pet. */
+	while ( ( victim = next_person( &people ) ) != NULL )
 	{
-	    vnext = victim->next_in_room;
 	    if ( IS_NPC( victim ) && !IS_SET( victim->act, ACT_NOPURGE ) && victim != ch /* safety precaution */ )
 		extract_char( victim, true );
 	}
@@ -3899,7 +3897,6 @@ void do_force( CHAR_DATA *ch, char *argument )
     if ( !str_cmp( arg, "all" ) )
     {
 	CHAR_DATA *vch;
-	CHAR_DATA *vch_next;
 
 	if ( get_trust( ch ) < MAX_LEVEL - 3 )
 	{
@@ -3907,11 +3904,9 @@ void do_force( CHAR_DATA *ch, char *argument )
 	    return;
 	}
 
-	for ( vch = char_list; vch != NULL; vch = vch_next )
+	for ( vch = char_list; vch != NULL; vch = char_list_next( vch ) )
 	{
-	    vch_next = vch->next;
-
-	    if ( IS_VALID( vch ) && !IS_NPC( vch ) && get_trust( vch ) < get_trust( ch ) )
+	    if ( !IS_NPC( vch ) && get_trust( vch ) < get_trust( ch ) )
 	    {
 		act( buf, ch, argument, vch, TO_VICT );
 		interpret( vch, argument );
@@ -3921,7 +3916,6 @@ void do_force( CHAR_DATA *ch, char *argument )
     else if ( !str_cmp( arg, "players" ) )
     {
 	CHAR_DATA *vch;
-	CHAR_DATA *vch_next;
 
 	if ( get_trust( ch ) < MAX_LEVEL - 2 )
 	{
@@ -3929,11 +3923,9 @@ void do_force( CHAR_DATA *ch, char *argument )
 	    return;
 	}
 
-	for ( vch = char_list; vch != NULL; vch = vch_next )
+	for ( vch = char_list; vch != NULL; vch = char_list_next( vch ) )
 	{
-	    vch_next = vch->next;
-
-	    if ( IS_VALID( vch ) && !IS_NPC( vch ) && get_trust( vch ) < get_trust( ch ) && vch->level < LEVEL_HERO )
+	    if ( !IS_NPC( vch ) && get_trust( vch ) < get_trust( ch ) && vch->level < LEVEL_HERO )
 	    {
 		act( buf, ch, argument, vch, TO_VICT );
 		interpret( vch, argument );
@@ -3943,7 +3935,6 @@ void do_force( CHAR_DATA *ch, char *argument )
     else if ( !str_cmp( arg, "gods" ) )
     {
 	CHAR_DATA *vch;
-	CHAR_DATA *vch_next;
 
 	if ( get_trust( ch ) < MAX_LEVEL - 2 )
 	{
@@ -3951,11 +3942,9 @@ void do_force( CHAR_DATA *ch, char *argument )
 	    return;
 	}
 
-	for ( vch = char_list; vch != NULL; vch = vch_next )
+	for ( vch = char_list; vch != NULL; vch = char_list_next( vch ) )
 	{
-	    vch_next = vch->next;
-
-	    if ( IS_VALID( vch ) && !IS_NPC( vch ) && get_trust( vch ) < get_trust( ch ) && vch->level >= LEVEL_HERO )
+	    if ( !IS_NPC( vch ) && get_trust( vch ) < get_trust( ch ) && vch->level >= LEVEL_HERO )
 	    {
 		act( buf, ch, argument, vch, TO_VICT );
 		interpret( vch, argument );

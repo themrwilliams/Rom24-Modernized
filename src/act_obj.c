@@ -1747,7 +1747,8 @@ void do_quaff( CHAR_DATA *ch, char *argument )
     obj_cast_spell( obj->value[2], obj->value[0], ch, ch, NULL );
     obj_cast_spell( obj->value[3], obj->value[0], ch, ch, NULL );
 
-    extract_obj( obj );
+    if ( IS_VALID( obj ) )
+	extract_obj( obj );
     return;
 }
 
@@ -1811,14 +1812,15 @@ void do_recite( CHAR_DATA *ch, char *argument )
 	check_improve( ch, gsn_scrolls, true, 2 );
     }
 
-    extract_obj( scroll );
+    /* A scroll can be read at itself. */
+    if ( IS_VALID( scroll ) )
+	extract_obj( scroll );
     return;
 }
 
 void do_brandish( CHAR_DATA *ch, char *argument )
 {
     CHAR_DATA *vch;
-    CHAR_DATA *vch_next;
     OBJ_DATA *staff;
     int sn;
 
@@ -1854,10 +1856,11 @@ void do_brandish( CHAR_DATA *ch, char *argument )
 	}
 
 	else
-	    for ( vch = ch->in_room->people; vch; vch = vch_next )
-	    {
-		vch_next = vch->next_in_room;
+	{
+	    g_auto( CHAR_ITER ) people = people_in_room( ch->in_room );
 
+	    while ( ( vch = next_person( &people ) ) != NULL )
+	    {
 		switch ( skill_table[sn].target )
 		{
 		default: bug( "Do_brandish: bad target for sn %d.", sn ); return;
@@ -1886,9 +1889,10 @@ void do_brandish( CHAR_DATA *ch, char *argument )
 		obj_cast_spell( staff->value[3], staff->value[0], ch, vch, NULL );
 		check_improve( ch, gsn_staves, true, 2 );
 	    }
+	}
     }
 
-    if ( --staff->value[2] <= 0 )
+    if ( IS_VALID( staff ) && --staff->value[2] <= 0 )
     {
 	act( "$n's $p blazes bright and is gone.", ch, staff, NULL, TO_ROOM );
 	act( "Your $p blazes bright and is gone.", ch, staff, NULL, TO_CHAR );
@@ -1975,7 +1979,7 @@ void do_zap( CHAR_DATA *ch, char *argument )
 	}
     }
 
-    if ( --wand->value[2] <= 0 )
+    if ( IS_VALID( wand ) && --wand->value[2] <= 0 )
     {
 	act( "$n's $p explodes into fragments.", ch, wand, NULL, TO_ROOM );
 	act( "Your $p explodes into fragments.", ch, wand, NULL, TO_CHAR );

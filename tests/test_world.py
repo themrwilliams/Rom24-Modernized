@@ -97,6 +97,29 @@ class WorldTest(GameTest):
         self.assertNotIn("kitten", boss.run("look"))
         victim.quit()
 
+    def test_followers_of_followers_move_once(self):
+        """A follower's own follower used to drag it along a second time."""
+        alice = self.server.login("Alice", room=TEMPLE)
+        # The room's list is newest first: Bob, then his follower Carol.
+        carol = self.server.login("Carol", room=TEMPLE)
+        bob = self.server.login("Bob", room=TEMPLE)
+        bob.run("follow alice")
+        carol.run("follow bob")
+        alice.run("south")
+        carol.expect("You follow Bob")
+        here = alice.run("look")
+        self.assertIn("Bob", here)
+        self.assertIn("Carol", here)
+
+    def test_chain_lightning_stops_when_the_caster_dies(self):
+        """The bolt used to carry on in the room the dead caster woke up in."""
+        client = self.server.login(
+            "Tester", level=40, room=MONSTER_ROOM, skills=["chain lightning"],
+            extra="HMV  1 1000 1000 1000 1000 1000\n")
+        client.send_line("cast 'chain lightning' monster")
+        client.expect("You have been KILLED")
+        self.assertNotIn("bolt", client.run("look"))
+
     def test_cast_a_spell(self):
         client = self.server.login("Tester", level=20, skills=["armor"])
         self.assertIn("protecting you", client.run("cast armor"))

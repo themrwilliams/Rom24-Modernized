@@ -336,15 +336,12 @@ void gain_condition( CHAR_DATA *ch, int iCond, int value )
 void mobile_update( void )
 {
     CHAR_DATA *ch;
-    CHAR_DATA *ch_next;
     EXIT_DATA *pexit;
     int door;
 
     /* Examine all mobs. */
-    for ( ch = char_list; ch != NULL; ch = ch_next )
+    for ( ch = char_list; ch != NULL; ch = char_list_next( ch ) )
     {
-	ch_next = ch->next;
-
 	if ( !IS_NPC( ch ) || ch->in_room == NULL || IS_AFFECTED( ch, AFF_CHARM ) )
 	    continue;
 
@@ -355,6 +352,9 @@ void mobile_update( void )
 	if ( ch->spec_fun != 0 )
 	{
 	    if ( ( *ch->spec_fun )( ch ) )
+		continue;
+
+	    if ( !IS_VALID( ch ) || ch->in_room == NULL )
 		continue;
 	}
 
@@ -548,7 +548,6 @@ void weather_update( void )
 void char_update( void )
 {
     CHAR_DATA *ch;
-    CHAR_DATA *ch_next;
     CHAR_DATA *ch_quit;
 
     ch_quit = NULL;
@@ -559,15 +558,10 @@ void char_update( void )
     if ( save_number > 29 )
 	save_number = 0;
 
-    for ( ch = char_list; ch != NULL; ch = ch_next )
+    for ( ch = char_list; ch != NULL; ch = char_list_next( ch ) )
     {
 	AFFECT_DATA *paf;
 	AFFECT_DATA *paf_next;
-
-	ch_next = ch->next;
-
-	if ( !IS_VALID( ch ) ) /* extracted earlier in this loop */
-	    continue;
 
 	if ( ch->timer > 30 )
 	    ch_quit = ch;
@@ -644,9 +638,9 @@ void char_update( void )
 	    gain_condition( ch, COND_HUNGER, ch->size > SIZE_MEDIUM ? -2 : -1 );
 	}
 
-	for ( paf = ch->affected; paf != NULL; paf = paf_next )
+	for ( paf = ch->affected; paf != NULL; paf = affect_list_next( paf ) )
 	{
-	    paf_next = paf->next;
+	    paf_next = paf->next; /* to look ahead; it may not outlive the removal */
 	    if ( paf->duration > 0 )
 	    {
 		paf->duration--;
@@ -755,13 +749,8 @@ void char_update( void )
      * Autosave and autoquit.
      * Check that these chars still exist.
      */
-    for ( ch = char_list; ch != NULL; ch = ch_next )
+    for ( ch = char_list; ch != NULL; ch = char_list_next( ch ) )
     {
-	ch_next = ch->next;
-
-	if ( !IS_VALID( ch ) )
-	    continue;
-
 	if ( ch->desc != NULL && ch->desc->descriptor % 30 == save_number )
 	{
 	    save_char_obj( ch );
@@ -783,23 +772,17 @@ void char_update( void )
 void obj_update( void )
 {
     OBJ_DATA *obj;
-    OBJ_DATA *obj_next;
     AFFECT_DATA *paf, *paf_next;
 
-    for ( obj = object_list; obj != NULL; obj = obj_next )
+    for ( obj = object_list; obj != NULL; obj = object_list_next( obj ) )
     {
 	CHAR_DATA *rch;
 	char *message;
 
-	obj_next = obj->next;
-
-	if ( !IS_VALID( obj ) ) /* extracted earlier in this loop */
-	    continue;
-
 	/* go through affects and decrement */
-	for ( paf = obj->affected; paf != NULL; paf = paf_next )
+	for ( paf = obj->affected; paf != NULL; paf = affect_list_next( paf ) )
 	{
-	    paf_next = paf->next;
+	    paf_next = paf->next; /* to look ahead; it may not outlive the removal */
 	    if ( paf->duration > 0 )
 	    {
 		paf->duration--;
@@ -926,24 +909,25 @@ void obj_update( void )
 void aggr_update( void )
 {
     CHAR_DATA *wch;
-    CHAR_DATA *wch_next;
     CHAR_DATA *ch;
-    CHAR_DATA *ch_next;
     CHAR_DATA *vch;
-    CHAR_DATA *vch_next;
     CHAR_DATA *victim;
 
-    for ( wch = char_list; wch != NULL; wch = wch_next )
+    for ( wch = char_list; wch != NULL; wch = char_list_next( wch ) )
     {
-	wch_next = wch->next;
 	if ( IS_NPC( wch ) || wch->level >= LEVEL_IMMORTAL || wch->in_room == NULL || wch->in_room->area->empty )
 	    continue;
 
-	for ( ch = wch->in_room->people; ch != NULL; ch = ch_next )
+	/* An attack can kill its victim or make it flee, so loop over a copy. */
+	g_auto( CHAR_ITER ) people = people_in_room( wch->in_room );
+
+	while ( ( ch = next_person( &people ) ) != NULL )
 	{
 	    int count;
 
-	    ch_next = ch->next_in_room;
+	    /* The mobs here are after wch, who may be gone by now. */
+	    if ( wch->in_room != people.room )
+		break;
 
 	    if ( !IS_NPC( ch ) || !IS_SET( ch->act, ACT_AGGRESSIVE ) || IS_SET( ch->in_room->room_flags, ROOM_SAFE )
 		 || IS_AFFECTED( ch, AFF_CALM ) || ch->fighting != NULL || IS_AFFECTED( ch, AFF_CHARM ) || !IS_AWAKE( ch )
@@ -957,10 +941,8 @@ void aggr_update( void )
 	     */
 	    count = 0;
 	    victim = NULL;
-	    for ( vch = wch->in_room->people; vch != NULL; vch = vch_next )
+	    for ( vch = wch->in_room->people; vch != NULL; vch = vch->next_in_room )
 	    {
-		vch_next = vch->next_in_room;
-
 		if ( !IS_NPC( vch ) && vch->level < LEVEL_IMMORTAL && ch->level >= vch->level - 5
 		     && ( !IS_SET( ch->act, ACT_WIMPY ) || !IS_AWAKE( vch ) ) && can_see( ch, vch ) )
 		{

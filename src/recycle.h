@@ -57,6 +57,7 @@ void free_extra_descr( EXTRA_DESCR_DATA *ed );
 /* affect recycling */
 AFFECT_DATA *new_affect( void );
 void free_affect( AFFECT_DATA *af );
+void free_removed_affects( void );
 
 /* object recycling */
 OBJ_DATA *new_obj( void );

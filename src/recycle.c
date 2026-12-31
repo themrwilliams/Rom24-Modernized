@@ -145,12 +145,36 @@ AFFECT_DATA *new_affect( void )
     return af;
 }
 
+/*
+ * Removed affects, waiting for free_removed_affects.  A loop over a list of
+ * affects may still point to one: see affect_list_next.
+ */
+static AFFECT_DATA *removed_affects;
+
+/*
+ * The affect must already be out of its list.  Its next pointer is left
+ * alone for affect_list_next.
+ */
 void free_affect( AFFECT_DATA *af )
 {
     if ( !IS_VALID( af ) )
 	return;
 
-    free( af );
+    INVALIDATE( af );
+    af->next_removed = removed_affects;
+    removed_affects = af;
+}
+
+/* Only call this from free_extracted. */
+void free_removed_affects( void )
+{
+    AFFECT_DATA *af;
+
+    while ( ( af = removed_affects ) != NULL )
+    {
+	removed_affects = af->next_removed;
+	free( af );
+    }
 }
 
 /* creating and freeing objects */
@@ -166,17 +190,14 @@ OBJ_DATA *new_obj( void )
 
 void free_obj( OBJ_DATA *obj )
 {
-    AFFECT_DATA *paf, *paf_next;
+    AFFECT_DATA *paf;
     EXTRA_DESCR_DATA *ed, *ed_next;
 
     if ( !IS_VALID( obj ) )
 	return;
 
-    for ( paf = obj->affected; paf != NULL; paf = paf_next )
-    {
-	paf_next = paf->next;
+    for ( paf = obj->affected; paf != NULL; paf = paf->next )
 	free_affect( paf );
-    }
     obj->affected = NULL;
 
     for ( ed = obj->extra_descr; ed != NULL; ed = ed_next )
@@ -232,7 +253,6 @@ void free_char( CHAR_DATA *ch )
     OBJ_DATA *obj;
     OBJ_DATA *obj_next;
     AFFECT_DATA *paf;
-    AFFECT_DATA *paf_next;
 
     if ( !IS_VALID( ch ) )
 	return;
@@ -246,11 +266,8 @@ void free_char( CHAR_DATA *ch )
 	extract_obj( obj );
     }
 
-    for ( paf = ch->affected; paf != NULL; paf = paf_next )
-    {
-	paf_next = paf->next;
+    for ( paf = ch->affected; paf != NULL; paf = affect_list_next( paf ) )
 	affect_remove( ch, paf );
-    }
 
     free_string( ch->name );
     free_string( ch->short_descr );

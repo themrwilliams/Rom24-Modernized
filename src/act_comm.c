@@ -1426,6 +1426,13 @@ void add_follower( CHAR_DATA *ch, CHAR_DATA *master )
 	return;
     }
 
+    /* Nothing would clear a pointer to or from an extracted char. */
+    if ( !IS_VALID( ch ) || !IS_VALID( master ) )
+    {
+	bug( "Add_follower: extracted char.", 0 );
+	return;
+    }
+
     ch->master = master;
     ch->leader = NULL;
 
@@ -1510,7 +1517,6 @@ void do_order( CHAR_DATA *ch, char *argument )
     char arg[MAX_INPUT_LENGTH], arg2[MAX_INPUT_LENGTH];
     CHAR_DATA *victim;
     CHAR_DATA *och;
-    CHAR_DATA *och_next;
     bool found;
     bool fAll;
 
@@ -1562,11 +1568,12 @@ void do_order( CHAR_DATA *ch, char *argument )
 	}
     }
 
-    found = false;
-    for ( och = ch->in_room->people; och != NULL; och = och_next )
-    {
-	och_next = och->next_in_room;
+    /* An order can kill or move anyone here, so loop over a copy. */
+    g_auto( CHAR_ITER ) people = people_in_room( ch->in_room );
 
+    found = false;
+    while ( ( och = next_person( &people ) ) != NULL )
+    {
 	if ( IS_AFFECTED( och, AFF_CHARM ) && och->master == ch && ( fAll || och == victim ) )
 	{
 	    found = true;

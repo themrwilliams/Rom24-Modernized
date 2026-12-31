@@ -59,8 +59,7 @@ void violence_update( void )
     CHAR_DATA *ch;
     CHAR_DATA *victim;
 
-    /* Don't save ch->next up front: that mob may be killed and freed below. */
-    for ( ch = char_list; ch != NULL; ch = ch->next )
+    for ( ch = char_list; ch != NULL; ch = char_list_next( ch ) )
     {
 	if ( ( victim = ch->fighting ) == NULL || ch->in_room == NULL )
 	    continue;
@@ -85,11 +84,14 @@ void violence_update( void )
 /* for auto assisting */
 void check_assist( CHAR_DATA *ch, CHAR_DATA *victim )
 {
-    CHAR_DATA *rch, *rch_next;
+    CHAR_DATA *rch;
+    g_auto( CHAR_ITER ) people = people_in_room( ch->in_room );
 
-    for ( rch = ch->in_room->people; rch != NULL; rch = rch_next )
+    while ( ( rch = next_person( &people ) ) != NULL )
     {
-	rch_next = rch->next_in_room;
+	/* An assistant may have ended the fight. */
+	if ( ch->fighting != victim || ch->in_room != people.room )
+	    break;
 
 	if ( IS_AWAKE( rch ) && rch->fighting == NULL )
 	{
@@ -167,6 +169,9 @@ void multi_hit( CHAR_DATA *ch, CHAR_DATA *victim, int dt )
 {
     int chance;
 
+    if ( !IS_VALID( ch ) || !IS_VALID( victim ) )
+	return;
+
     /* decrement the wait */
     if ( ch->desc == NULL )
 	ch->wait = UMAX( 0, ch->wait - PULSE_VIOLENCE );
@@ -229,7 +234,7 @@ void multi_hit( CHAR_DATA *ch, CHAR_DATA *victim, int dt )
 void mob_hit( CHAR_DATA *ch, CHAR_DATA *victim, int dt )
 {
     int chance, number;
-    CHAR_DATA *vch, *vch_next;
+    CHAR_DATA *vch;
 
     one_hit( ch, victim, dt );
 
@@ -240,9 +245,10 @@ void mob_hit( CHAR_DATA *ch, CHAR_DATA *victim, int dt )
 
     if ( IS_SET( ch->off_flags, OFF_AREA_ATTACK ) )
     {
-	for ( vch = ch->in_room->people; vch != NULL; vch = vch_next )
+	g_auto( CHAR_ITER ) people = people_in_room( ch->in_room );
+
+	while ( ( vch = next_person( &people ) ) != NULL )
 	{
-	    vch_next = vch->next;
 	    if ( ( vch != victim && vch->fighting == ch ) )
 		one_hit( ch, vch, dt );
 	}
@@ -372,7 +378,7 @@ void one_hit( CHAR_DATA *ch, CHAR_DATA *victim, int dt )
     sn = -1;
 
     /* just in case */
-    if ( victim == ch || ch == NULL || victim == NULL )
+    if ( victim == ch || !IS_VALID( ch ) || !IS_VALID( victim ) )
 	return;
 
     /*
@@ -543,7 +549,7 @@ void one_hit( CHAR_DATA *ch, CHAR_DATA *victim, int dt )
     result = damage( ch, victim, dam, dt, dam_type, true );
 
     /* but do we have a funky weapon? */
-    if ( result && wield != NULL )
+    if ( result && IS_VALID( wield ) )
     {
 	if ( ch->fighting == victim && IS_WEAPON_STAT( wield, WEAPON_POISON ) )
 	{
@@ -629,7 +635,7 @@ bool damage( CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, bo
     OBJ_DATA *corpse;
     bool immune;
 
-    if ( victim->position == POS_DEAD )
+    if ( !IS_VALID( ch ) || !IS_VALID( victim ) || victim->position == POS_DEAD )
 	return false;
 
     /*
@@ -824,7 +830,7 @@ bool damage( CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, bo
 
 	raw_kill( victim );
 	/* dump the flags */
-	if ( ch != victim && !IS_NPC( ch ) && !is_same_clan( ch, victim ) )
+	if ( ch != victim && !IS_NPC( ch ) && !IS_NPC( victim ) && !is_same_clan( ch, victim ) )
 	{
 	    if ( IS_SET( victim->act, PLR_KILLER ) )
 		REMOVE_BIT( victim->act, PLR_KILLER );
@@ -834,7 +840,8 @@ bool damage( CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, bo
 
 	/* RT new auto commands */
 
-	if ( !IS_NPC( ch ) && ( corpse = get_obj_list( ch, "corpse", ch->in_room->contents ) ) != NULL
+	/* Someone who killed themselves is no longer in the room with the corpse. */
+	if ( !IS_NPC( ch ) && ch != victim && ( corpse = get_obj_list( ch, "corpse", ch->in_room->contents ) ) != NULL
 	     && corpse->item_type == ITEM_CORPSE_NPC && can_see_obj( ch, corpse ) )
 	{
 	    OBJ_DATA *coins;
@@ -1276,6 +1283,13 @@ void set_fighting( CHAR_DATA *ch, CHAR_DATA *victim )
     if ( ch->fighting != NULL )
     {
 	bug( "Set_fighting: already fighting", 0 );
+	return;
+    }
+
+    /* Nothing would clear a pointer to or from an extracted char. */
+    if ( !IS_VALID( ch ) || !IS_VALID( victim ) )
+    {
+	bug( "Set_fighting: extracted char.", 0 );
 	return;
     }
 

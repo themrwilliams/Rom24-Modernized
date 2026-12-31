@@ -477,22 +477,13 @@ void do_cast( CHAR_DATA *ch, char *argument )
 	check_improve( ch, sn, true, 1 );
     }
 
+    /* The victim fights back, if both are still here after the spell. */
     if ( ( skill_table[sn].target == TAR_CHAR_OFFENSIVE || ( skill_table[sn].target == TAR_OBJ_CHAR_OFF && target == TARGET_CHAR ) )
-	 && victim != ch && victim->master != ch )
+	 && victim != ch && IS_VALID( ch ) && IS_VALID( victim ) && victim->master != ch && ch->in_room != NULL
+	 && victim->in_room == ch->in_room && victim->fighting == NULL )
     {
-	CHAR_DATA *vch;
-	CHAR_DATA *vch_next;
-
-	for ( vch = ch->in_room->people; vch; vch = vch_next )
-	{
-	    vch_next = vch->next_in_room;
-	    if ( victim == vch && victim->fighting == NULL )
-	    {
-		check_killer( victim, ch );
-		multi_hit( victim, ch, TYPE_UNDEFINED );
-		break;
-	    }
-	}
+	check_killer( victim, ch );
+	multi_hit( victim, ch, TYPE_UNDEFINED );
     }
 
     return;
@@ -507,6 +498,11 @@ void obj_cast_spell( int sn, int level, CHAR_DATA *ch, CHAR_DATA *victim, OBJ_DA
     int target = TARGET_NONE;
 
     if ( sn <= 0 )
+	return;
+
+    /* An earlier spell from the same object may have killed or destroyed them. */
+    if ( !IS_VALID( ch ) || ch->in_room == NULL || ( victim != NULL && ( !IS_VALID( victim ) || victim->in_room == NULL ) )
+	 || ( obj != NULL && !IS_VALID( obj ) ) )
 	return;
 
     if ( sn >= MAX_SKILL || skill_table[sn].spell_fun == 0 )
@@ -609,22 +605,13 @@ void obj_cast_spell( int sn, int level, CHAR_DATA *ch, CHAR_DATA *victim, OBJ_DA
     target_name = "";
     ( *skill_table[sn].spell_fun )( sn, level, ch, vo, target );
 
+    /* The victim fights back, if both are still here after the spell. */
     if ( ( skill_table[sn].target == TAR_CHAR_OFFENSIVE || ( skill_table[sn].target == TAR_OBJ_CHAR_OFF && target == TARGET_CHAR ) )
-	 && victim != ch && victim->master != ch )
+	 && victim != ch && IS_VALID( ch ) && IS_VALID( victim ) && victim->master != ch && ch->in_room != NULL
+	 && victim->in_room == ch->in_room && victim->fighting == NULL )
     {
-	CHAR_DATA *vch;
-	CHAR_DATA *vch_next;
-
-	for ( vch = ch->in_room->people; vch; vch = vch_next )
-	{
-	    vch_next = vch->next_in_room;
-	    if ( victim == vch && victim->fighting == NULL )
-	    {
-		check_killer( victim, ch );
-		multi_hit( victim, ch, TYPE_UNDEFINED );
-		break;
-	    }
-	}
+	check_killer( victim, ch );
+	multi_hit( victim, ch, TYPE_UNDEFINED );
     }
 
     return;

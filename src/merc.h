@@ -56,6 +56,18 @@ typedef struct room_index_data ROOM_INDEX_DATA;
 typedef struct shop_data SHOP_DATA;
 typedef struct time_info_data TIME_INFO_DATA;
 typedef struct weather_data WEATHER_DATA;
+typedef struct char_iter CHAR_ITER;
+
+/*
+ * The people in a room, for a loop that may kill or move them.
+ * See people_in_room.
+ */
+struct char_iter
+{
+    CHAR_DATA **list; /* NULL-terminated copy of the room's list */
+    int pos;
+    ROOM_INDEX_DATA *room;
+};
 
 /*
  * Function types.
@@ -396,6 +408,7 @@ struct note_data
 struct affect_data
 {
     AFFECT_DATA *next;
+    AFFECT_DATA *next_removed; /* waiting to be freed */
     bool valid;
     short where;
     short type;
@@ -1953,6 +1966,13 @@ void obj_from_obj( OBJ_DATA *obj );
 void extract_obj( OBJ_DATA *obj );
 void extract_char( CHAR_DATA *ch, bool fPull );
 void free_extracted( void );
+CHAR_DATA *char_list_next( CHAR_DATA *ch );
+OBJ_DATA *object_list_next( OBJ_DATA *obj );
+AFFECT_DATA *affect_list_next( AFFECT_DATA *paf );
+CHAR_ITER people_in_room( ROOM_INDEX_DATA *room );
+CHAR_DATA *next_person( CHAR_ITER *iter );
+void char_iter_clear( CHAR_ITER *iter );
+G_DEFINE_AUTO_CLEANUP_CLEAR_FUNC( CHAR_ITER, char_iter_clear )
 CHAR_DATA *get_char_room( CHAR_DATA *ch, char *argument );
 CHAR_DATA *get_char_world( CHAR_DATA *ch, char *argument );
 OBJ_DATA *get_obj_type( OBJ_INDEX_DATA *pObjIndexData );

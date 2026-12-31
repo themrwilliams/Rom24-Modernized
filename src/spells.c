@@ -208,7 +208,6 @@ void spell_burning_hands( int sn, int level, CHAR_DATA *ch, void *vo, int target
 void spell_call_lightning( int sn, int level, CHAR_DATA *ch, void *vo, int target )
 {
     CHAR_DATA *vch;
-    CHAR_DATA *vch_next;
     int dam;
 
     if ( !IS_OUTSIDE( ch ) )
@@ -228,9 +227,8 @@ void spell_call_lightning( int sn, int level, CHAR_DATA *ch, void *vo, int targe
     send_to_char( "Mota's lightning strikes your foes!\n\r", ch );
     act( "$n calls Mota's lightning to strike $s foes!", ch, NULL, NULL, TO_ROOM );
 
-    for ( vch = char_list; vch != NULL; vch = vch_next )
+    for ( vch = char_list; vch != NULL; vch = char_list_next( vch ) )
     {
-	vch_next = vch->next;
 	if ( vch->in_room == NULL )
 	    continue;
 	if ( vch->in_room == ch->in_room )
@@ -498,7 +496,8 @@ void spell_cause_serious( int sn, int level, CHAR_DATA *ch, void *vo, int target
 void spell_chain_lightning( int sn, int level, CHAR_DATA *ch, void *vo, int target )
 {
     CHAR_DATA *victim = (CHAR_DATA *) vo;
-    CHAR_DATA *tmp_vict, *last_vict, *next_vict;
+    CHAR_DATA *tmp_vict, *last_vict;
+    ROOM_INDEX_DATA *room = ch->in_room;
     bool found;
     int dam;
 
@@ -518,10 +517,11 @@ void spell_chain_lightning( int sn, int level, CHAR_DATA *ch, void *vo, int targ
     /* new targets */
     while ( level > 0 )
     {
+	g_auto( CHAR_ITER ) people = people_in_room( room );
+
 	found = false;
-	for ( tmp_vict = ch->in_room->people; tmp_vict != NULL; tmp_vict = next_vict )
+	while ( ( tmp_vict = next_person( &people ) ) != NULL )
 	{
-	    next_vict = tmp_vict->next_in_room;
 	    if ( !is_safe_spell( ch, tmp_vict, true ) && tmp_vict != last_vict )
 	    {
 		found = true;
@@ -538,9 +538,6 @@ void spell_chain_lightning( int sn, int level, CHAR_DATA *ch, void *vo, int targ
 
 	if ( !found ) /* no target found, hit the caster */
 	{
-	    if ( ch == NULL )
-		return;
-
 	    if ( last_vict == ch ) /* no double hits */
 	    {
 		act( "The bolt seems to have fizzled out.", ch, NULL, NULL, TO_ROOM );
@@ -556,7 +553,9 @@ void spell_chain_lightning( int sn, int level, CHAR_DATA *ch, void *vo, int targ
 		dam /= 3;
 	    damage( ch, ch, dam, sn, DAM_LIGHTNING, true );
 	    level -= 4; /* decrement damage */
-	    if ( ch == NULL )
+
+	    /* It may have killed the caster. */
+	    if ( !IS_VALID( ch ) || ch->in_room != room )
 		return;
 	}
 	/* now go back and find more targets */
@@ -1032,7 +1031,10 @@ void spell_demonfire( int sn, int level, CHAR_DATA *ch, void *vo, int target )
     if ( saves_spell( level, victim, DAM_NEGATIVE ) )
 	dam /= 2;
     damage( ch, victim, dam, sn, DAM_NEGATIVE, true );
-    spell_curse( gsn_curse, 3 * level / 4, ch, (void *) victim, TARGET_CHAR );
+
+    /* The victim may be dead or have fled. */
+    if ( IS_VALID( victim ) && victim->in_room == ch->in_room )
+	spell_curse( gsn_curse, 3 * level / 4, ch, (void *) victim, TARGET_CHAR );
 }
 
 void spell_detect_evil( int sn, int level, CHAR_DATA *ch, void *vo, int target )
@@ -1427,14 +1429,12 @@ void spell_dispel_magic( int sn, int level, CHAR_DATA *ch, void *vo, int target 
 void spell_earthquake( int sn, int level, CHAR_DATA *ch, void *vo, int target )
 {
     CHAR_DATA *vch;
-    CHAR_DATA *vch_next;
 
     send_to_char( "The earth trembles beneath your feet!\n\r", ch );
     act( "$n makes the earth tremble and shiver.", ch, NULL, NULL, TO_ROOM );
 
-    for ( vch = char_list; vch != NULL; vch = vch_next )
+    for ( vch = char_list; vch != NULL; vch = char_list_next( vch ) )
     {
-	vch_next = vch->next;
 	if ( vch->in_room == NULL )
 	    continue;
 	if ( vch->in_room == ch->in_room )
@@ -1532,18 +1532,13 @@ void spell_enchant_armor( int sn, int level, CHAR_DATA *ch, void *vo, int target
 
     if ( result < ( fail / 3 ) ) /* item disenchanted */
     {
-	AFFECT_DATA *paf_next;
-
 	act( "$p glows brightly, then fades...oops.", ch, obj, NULL, TO_CHAR );
 	act( "$p glows brightly, then fades.", ch, obj, NULL, TO_ROOM );
 	obj->enchanted = true;
 
 	/* remove all affects */
-	for ( paf = obj->affected; paf != NULL; paf = paf_next )
-	{
-	    paf_next = paf->next;
+	for ( paf = obj->affected; paf != NULL; paf = paf->next )
 	    free_affect( paf );
-	}
 	obj->affected = NULL;
 
 	/* clear all flags */
@@ -1721,18 +1716,13 @@ void spell_enchant_weapon( int sn, int level, CHAR_DATA *ch, void *vo, int targe
 
     if ( result < ( fail / 2 ) ) /* item disenchanted */
     {
-	AFFECT_DATA *paf_next;
-
 	act( "$p glows brightly, then fades...oops.", ch, obj, NULL, TO_CHAR );
 	act( "$p glows brightly, then fades.", ch, obj, NULL, TO_ROOM );
 	obj->enchanted = true;
 
 	/* remove all affects */
-	for ( paf = obj->affected; paf != NULL; paf = paf_next )
-	{
-	    paf_next = paf->next;
+	for ( paf = obj->affected; paf != NULL; paf = paf->next )
 	    free_affect( paf );
-	}
 	obj->affected = NULL;
 
 	/* clear all flags */
@@ -2362,9 +2352,9 @@ void spell_heat_metal( int sn, int level, CHAR_DATA *ch, void *vo, int target )
 void spell_holy_word( int sn, int level, CHAR_DATA *ch, void *vo, int target )
 {
     CHAR_DATA *vch;
-    CHAR_DATA *vch_next;
     int dam;
     int bless_num, curse_num, frenzy_num;
+    g_auto( CHAR_ITER ) people = people_in_room( ch->in_room );
 
     bless_num = skill_lookup( "bless" );
     curse_num = skill_lookup( "curse" );
@@ -2373,10 +2363,8 @@ void spell_holy_word( int sn, int level, CHAR_DATA *ch, void *vo, int target )
     act( "$n utters a word of divine power!", ch, NULL, NULL, TO_ROOM );
     send_to_char( "You utter a word of divine power.\n\r", ch );
 
-    for ( vch = ch->in_room->people; vch != NULL; vch = vch_next )
+    while ( ( vch = next_person( &people ) ) != NULL )
     {
-	vch_next = vch->next_in_room;
-
 	if ( ( IS_GOOD( ch ) && IS_GOOD( vch ) ) || ( IS_EVIL( ch ) && IS_EVIL( vch ) ) || ( IS_NEUTRAL( ch ) && IS_NEUTRAL( vch ) ) )
 	{
 	    send_to_char( "You feel full more powerful.\n\r", vch );
@@ -3063,7 +3051,10 @@ void spell_ray_of_truth( int sn, int level, CHAR_DATA *ch, void *vo, int target 
     dam = ( dam * align * align ) / 1000000;
 
     damage( ch, victim, dam, sn, DAM_HOLY, true );
-    spell_blindness( gsn_blindness, 3 * level / 4, ch, (void *) victim, TARGET_CHAR );
+
+    /* The victim may be dead or have fled. */
+    if ( IS_VALID( victim ) && victim->in_room == ch->in_room )
+	spell_blindness( gsn_blindness, 3 * level / 4, ch, (void *) victim, TARGET_CHAR );
 }
 
 void spell_recharge( int sn, int level, CHAR_DATA *ch, void *vo, int target )
@@ -3552,7 +3543,8 @@ void spell_acid_breath( int sn, int level, CHAR_DATA *ch, void *vo, int target )
 void spell_fire_breath( int sn, int level, CHAR_DATA *ch, void *vo, int target )
 {
     CHAR_DATA *victim = (CHAR_DATA *) vo;
-    CHAR_DATA *vch, *vch_next;
+    CHAR_DATA *vch;
+    g_auto( CHAR_ITER ) people = people_in_room( victim->in_room );
     int dam, hp_dam, dice_dam;
     int hpch;
 
@@ -3567,10 +3559,8 @@ void spell_fire_breath( int sn, int level, CHAR_DATA *ch, void *vo, int target )
     dam = UMAX( hp_dam + dice_dam / 10, dice_dam + hp_dam / 10 );
     fire_effect( victim->in_room, level, dam / 2, TARGET_ROOM );
 
-    for ( vch = victim->in_room->people; vch != NULL; vch = vch_next )
+    while ( ( vch = next_person( &people ) ) != NULL )
     {
-	vch_next = vch->next_in_room;
-
 	if ( is_safe_spell( ch, vch, true ) || ( IS_NPC( vch ) && IS_NPC( ch ) && ( ch->fighting != vch || vch->fighting != ch ) ) )
 	    continue;
 
@@ -3606,7 +3596,8 @@ void spell_fire_breath( int sn, int level, CHAR_DATA *ch, void *vo, int target )
 void spell_frost_breath( int sn, int level, CHAR_DATA *ch, void *vo, int target )
 {
     CHAR_DATA *victim = (CHAR_DATA *) vo;
-    CHAR_DATA *vch, *vch_next;
+    CHAR_DATA *vch;
+    g_auto( CHAR_ITER ) people = people_in_room( victim->in_room );
     int dam, hp_dam, dice_dam, hpch;
 
     act( "$n breathes out a freezing cone of frost!", ch, NULL, victim, TO_NOTVICT );
@@ -3620,10 +3611,8 @@ void spell_frost_breath( int sn, int level, CHAR_DATA *ch, void *vo, int target 
     dam = UMAX( hp_dam + dice_dam / 10, dice_dam + hp_dam / 10 );
     cold_effect( victim->in_room, level, dam / 2, TARGET_ROOM );
 
-    for ( vch = victim->in_room->people; vch != NULL; vch = vch_next )
+    while ( ( vch = next_person( &people ) ) != NULL )
     {
-	vch_next = vch->next_in_room;
-
 	if ( is_safe_spell( ch, vch, true ) || ( IS_NPC( vch ) && IS_NPC( ch ) && ( ch->fighting != vch || vch->fighting != ch ) ) )
 	    continue;
 
@@ -3659,8 +3648,8 @@ void spell_frost_breath( int sn, int level, CHAR_DATA *ch, void *vo, int target 
 void spell_gas_breath( int sn, int level, CHAR_DATA *ch, void *vo, int target )
 {
     CHAR_DATA *vch;
-    CHAR_DATA *vch_next;
     int dam, hp_dam, dice_dam, hpch;
+    g_auto( CHAR_ITER ) people = people_in_room( ch->in_room );
 
     act( "$n breathes out a cloud of poisonous gas!", ch, NULL, NULL, TO_ROOM );
     act( "You breath out a cloud of poisonous gas.", ch, NULL, NULL, TO_CHAR );
@@ -3672,10 +3661,8 @@ void spell_gas_breath( int sn, int level, CHAR_DATA *ch, void *vo, int target )
     dam = UMAX( hp_dam + dice_dam / 10, dice_dam + hp_dam / 10 );
     poison_effect( ch->in_room, level, dam, TARGET_ROOM );
 
-    for ( vch = ch->in_room->people; vch != NULL; vch = vch_next )
+    while ( ( vch = next_person( &people ) ) != NULL )
     {
-	vch_next = vch->next_in_room;
-
 	if ( is_safe_spell( ch, vch, true ) || ( IS_NPC( ch ) && IS_NPC( vch ) && ( ch->fighting == vch || vch->fighting == ch ) ) )
 	    continue;
 

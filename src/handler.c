@@ -1101,11 +1101,9 @@ void affect_remove_obj( OBJ_DATA *obj, AFFECT_DATA *paf )
 void affect_strip( CHAR_DATA *ch, int sn )
 {
     AFFECT_DATA *paf;
-    AFFECT_DATA *paf_next;
 
-    for ( paf = ch->affected; paf != NULL; paf = paf_next )
+    for ( paf = ch->affected; paf != NULL; paf = affect_list_next( paf ) )
     {
-	paf_next = paf->next;
 	if ( paf->type == sn )
 	    affect_remove( ch, paf );
     }
@@ -1205,6 +1203,12 @@ void char_to_room( CHAR_DATA *ch, ROOM_INDEX_DATA *pRoomIndex )
 {
     OBJ_DATA *obj;
 
+    if ( !IS_VALID( ch ) )
+    {
+	bug( "Char_to_room: extracted char.", 0 );
+	return;
+    }
+
     if ( pRoomIndex == NULL )
     {
 	ROOM_INDEX_DATA *room;
@@ -1282,6 +1286,12 @@ void char_to_room( CHAR_DATA *ch, ROOM_INDEX_DATA *pRoomIndex )
  */
 void obj_to_char( OBJ_DATA *obj, CHAR_DATA *ch )
 {
+    if ( !IS_VALID( obj ) )
+    {
+	bug( "Obj_to_char: extracted obj.", 0 );
+	return;
+    }
+
     obj->next_content = ch->carrying;
     ch->carrying = obj;
     obj->carried_by = ch;
@@ -1570,6 +1580,12 @@ void obj_from_room( OBJ_DATA *obj )
  */
 void obj_to_room( OBJ_DATA *obj, ROOM_INDEX_DATA *pRoomIndex )
 {
+    if ( !IS_VALID( obj ) )
+    {
+	bug( "Obj_to_room: extracted obj.", 0 );
+	return;
+    }
+
     obj->next_content = pRoomIndex->contents;
     pRoomIndex->contents = obj;
     obj->in_room = pRoomIndex;
@@ -1583,6 +1599,20 @@ void obj_to_room( OBJ_DATA *obj, ROOM_INDEX_DATA *pRoomIndex )
  */
 void obj_to_obj( OBJ_DATA *obj, OBJ_DATA *obj_to )
 {
+    if ( !IS_VALID( obj ) )
+    {
+	bug( "Obj_to_obj: extracted obj.", 0 );
+	return;
+    }
+
+    /* Nothing would ever free it there. */
+    if ( !IS_VALID( obj_to ) )
+    {
+	bug( "Obj_to_obj: extracted container.", 0 );
+	extract_obj( obj );
+	return;
+    }
+
     obj->next_content = obj_to->contains;
     obj_to->contains = obj;
     obj->in_obj = obj_to;
@@ -1659,6 +1689,24 @@ void obj_from_obj( OBJ_DATA *obj )
  * Extracted characters and objects.  They are out of the game and no longer
  * IS_VALID, but are not freed until free_extracted: the code that extracted
  * them, or a loop above it, often still has a pointer to them.
+ *
+ * So after anything that can kill, such as damage or a spell, a pointer is
+ * safe to read but may be to something extracted.  Test IS_VALID before
+ * acting on it again.  Extracted things cannot be put back into the game:
+ * char_to_room, obj_to_char, obj_to_room, obj_to_obj, set_fighting and
+ * add_follower refuse them.  A dead player is not extracted, but moved to
+ * another room.
+ *
+ * Loops need the same care, as the body may extract or move the entry saved
+ * as "next":
+ *  - char_list and object_list: when the body can extract anything, step
+ *    with char_list_next and object_list_next.
+ *  - the people in a room: when the body can kill or move anyone, loop with
+ *    people_in_room and next_person.  A plain loop over next_in_room would
+ *    stop early, or carry on in the room its next entry moved to.
+ *  - object lists (next_content): saving the next entry is safe only if the
+ *    body takes nothing but the current object out of the list.
+ *  - affects: when the body can remove any, step with affect_list_next.
  */
 static CHAR_DATA *extracted_chars;
 static OBJ_DATA *extracted_objs;
@@ -1670,6 +1718,12 @@ void extract_obj( OBJ_DATA *obj )
 {
     OBJ_DATA *obj_content;
     OBJ_DATA *obj_next;
+
+    if ( !IS_VALID( obj ) )
+    {
+	bug( "Extract_obj: obj %d already extracted.", obj->pIndexData->vnum );
+	return;
+    }
 
     if ( obj->in_room != NULL )
 	obj_from_room( obj );
@@ -1710,6 +1764,7 @@ void extract_obj( OBJ_DATA *obj )
 
     --obj->pIndexData->count;
 
+    /* obj->next is left alone for object_list_next. */
     INVALIDATE( obj );
     obj->next_extracted = extracted_objs;
     extracted_objs = obj;
@@ -1724,6 +1779,12 @@ void extract_char( CHAR_DATA *ch, bool fPull )
     CHAR_DATA *wch;
     OBJ_DATA *obj;
     OBJ_DATA *obj_next;
+
+    if ( !IS_VALID( ch ) )
+    {
+	bug( "Extract_char: already extracted.", 0 );
+	return;
+    }
 
     nuke_pets( ch );
     ch->pet = NULL; /* just in case */
@@ -1795,6 +1856,7 @@ void extract_char( CHAR_DATA *ch, bool fPull )
 	ch->desc = NULL;
     }
 
+    /* ch->next is left alone for char_list_next. */
     INVALIDATE( ch );
     ch->next_extracted = extracted_chars;
     extracted_chars = ch;
@@ -1823,6 +1885,110 @@ void free_extracted( void )
 	VALIDATE( obj );
 	free_obj( obj );
     }
+
+    /* Last: freeing a character or object removes its affects. */
+    free_removed_affects();
+}
+
+/*
+ * Step to the next character in the game, for a loop whose body may extract
+ * any of them, the current one included:
+ *
+ *	for ( ch = char_list; ch != NULL; ch = char_list_next( ch ) )
+ *
+ * This relies on extract_char leaving an extracted character's next pointer
+ * alone, and on free_extracted not running before the loop ends: from an
+ * extracted character the pointers still lead back to the live list.  New
+ * characters go on the front of the list, so the loop does not reach them.
+ */
+CHAR_DATA *char_list_next( CHAR_DATA *ch )
+{
+    do
+	ch = ch->next;
+    while ( ch != NULL && !IS_VALID( ch ) );
+
+    return ch;
+}
+
+/*
+ * The same for the affects of a character or object, where removing one
+ * affect may remove others.  A removed affect is not freed before the end of
+ * the pulse either: see free_affect.
+ */
+AFFECT_DATA *affect_list_next( AFFECT_DATA *paf )
+{
+    do
+	paf = paf->next;
+    while ( paf != NULL && !IS_VALID( paf ) );
+
+    return paf;
+}
+
+/* The same for object_list. */
+OBJ_DATA *object_list_next( OBJ_DATA *obj )
+{
+    do
+	obj = obj->next;
+    while ( obj != NULL && !IS_VALID( obj ) );
+
+    return obj;
+}
+
+/*
+ * Start a loop over the people in a room, for a body that may kill or move
+ * any of them:
+ *
+ *	g_auto( CHAR_ITER ) people = people_in_room( room );
+ *
+ *	while ( ( vch = next_person( &people ) ) != NULL )
+ *
+ * The loop is over a copy of the list.  It leaves out anyone who has died
+ * or left the room by the time their turn comes, and anyone who arrived
+ * after it began.  The copy is freed when "people" goes out of scope.
+ */
+CHAR_ITER people_in_room( ROOM_INDEX_DATA *room )
+{
+    CHAR_ITER iter = { .room = room };
+    CHAR_DATA *ch;
+    int count = 0;
+
+    if ( room == NULL )
+	return iter;
+
+    for ( ch = room->people; ch != NULL; ch = ch->next_in_room )
+	count++;
+
+    iter.list = g_new( CHAR_DATA *, count + 1 );
+    count = 0;
+    for ( ch = room->people; ch != NULL; ch = ch->next_in_room )
+	iter.list[count++] = ch;
+    iter.list[count] = NULL;
+
+    return iter;
+}
+
+CHAR_DATA *next_person( CHAR_ITER *iter )
+{
+    CHAR_DATA *ch;
+
+    if ( iter->list == NULL )
+	return NULL;
+
+    /* Extracted characters are not freed before the end of the pulse. */
+    while ( ( ch = iter->list[iter->pos] ) != NULL )
+    {
+	iter->pos++;
+	if ( IS_VALID( ch ) && ch->in_room == iter->room )
+	    return ch;
+    }
+
+    return NULL;
+}
+
+void char_iter_clear( CHAR_ITER *iter )
+{
+    g_free( iter->list );
+    iter->list = NULL;
 }
 
 /*

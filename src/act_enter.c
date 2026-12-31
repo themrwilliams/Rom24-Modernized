@@ -60,7 +60,7 @@ void do_enter( CHAR_DATA *ch, char *argument )
     {
 	ROOM_INDEX_DATA *old_room;
 	OBJ_DATA *portal;
-	CHAR_DATA *fch, *fch_next;
+	CHAR_DATA *fch;
 
 	old_room = ch->in_room;
 
@@ -143,11 +143,13 @@ void do_enter( CHAR_DATA *ch, char *argument )
 	if ( old_room == location )
 	    return;
 
-	for ( fch = old_room->people; fch != NULL; fch = fch_next )
-	{
-	    fch_next = fch->next_in_room;
+	/* A follower takes its own followers along, so loop over a copy. */
+	g_auto( CHAR_ITER ) people = people_in_room( old_room );
 
-	    if ( portal == NULL || portal->value[0] == -1 )
+	while ( ( fch = next_person( &people ) ) != NULL )
+	{
+	    /* The last follower through a portal out of charges destroys it. */
+	    if ( !IS_VALID( portal ) || portal->value[0] == -1 )
 		/* no following through dead portals */
 		continue;
 
@@ -169,7 +171,7 @@ void do_enter( CHAR_DATA *ch, char *argument )
 	    }
 	}
 
-	if ( portal != NULL && portal->value[0] == -1 )
+	if ( IS_VALID( portal ) && portal->value[0] == -1 )
 	{
 	    act( "$p fades out of existence.", ch, portal, NULL, TO_CHAR );
 	    if ( ch->in_room == old_room )

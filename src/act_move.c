@@ -57,7 +57,6 @@ bool has_key( CHAR_DATA *ch, int key );
 void move_char( CHAR_DATA *ch, int door, bool follow )
 {
     CHAR_DATA *fch;
-    CHAR_DATA *fch_next;
     ROOM_INDEX_DATA *in_room;
     ROOM_INDEX_DATA *to_room;
     EXIT_DATA *pexit;
@@ -183,10 +182,11 @@ void move_char( CHAR_DATA *ch, int door, bool follow )
     if ( in_room == to_room ) /* no circular follows */
 	return;
 
-    for ( fch = in_room->people; fch != NULL; fch = fch_next )
-    {
-	fch_next = fch->next_in_room;
+    /* A follower takes its own followers along, so loop over a copy. */
+    g_auto( CHAR_ITER ) people = people_in_room( in_room );
 
+    while ( ( fch = next_person( &people ) ) != NULL )
+    {
 	if ( fch->master == ch && IS_AFFECTED( fch, AFF_CHARM ) && fch->position < POS_STANDING )
 	    do_function( fch, &do_stand, "" );
 
